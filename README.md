@@ -1,0 +1,114 @@
+# نور | Noor — Online Quran Teaching Platform
+
+Arabic-first (RTL) platform for live online Quran classes with an English (LTR) toggle:
+**حفظ** (memorization), **تلاوة وتجويد** (recitation & tajweed), **قاعدة نورانية**
+(Noorani Qaida for kids/beginners) and **عربي لغير الناطقين** (Arabic for non-natives).
+
+Calendly-style booking (track → teacher or "any available" → free trial or monthly
+package → timezone-aware slots → details → confirmation with booking reference),
+1-on-1 and small-group classes (capacity + seats left), double-booking prevention,
+student dashboard with package balance and memorization progress, and a
+teacher/admin panel with schedule management, lesson status, meeting links and a
+simulated reminders outbox.
+
+## Stack
+
+| Layer | Choice |
+|---|---|
+| Framework | SvelteKit 3 / Svelte 5 (runes) |
+| Styling | Tailwind CSS v4, shadcn-svelte / Bits UI owned components, Lucide icons |
+| Fonts | Cairo (headings) + Tajawal (body) + Inter fallback, no Arabic letter-spacing |
+| API | Hono typed routes + Zod validation, mounted at `/api/*` |
+| Auth | Better Auth (email + password) |
+| Data | Drizzle ORM + Cloudflare D1 (libSQL file locally, same schema) |
+| Client data | TanStack Query / Table / Form |
+| Infra | Alchemy v2 (`alchemy.run.ts`, local state) on Cloudflare free tier |
+| Tests | Vitest (slot generation, overlap/group capacity, package balance) |
+
+Design: deep emerald/teal + warm sand/gold, subtle geometric pattern, dark mode,
+mobile-first with bottom-nav dashboards and stacked cards (audited at
+320/360/390/414px — no horizontal overflow or clipped text).
+
+## Quick start
+
+```bash
+bun install        # or pnpm install (pnpm 10.34.10)
+cp .env.example .env
+bun run dev        # http://localhost:5173
+```
+
+The database self-provisions on first request: the bundled Drizzle migration is
+applied and demo data is seeded (7 teachers, 8 packages, students, past/upcoming
+lessons, progress, reminders) unless `SEED_DEMO=false`.
+
+### Demo accounts (seeded, documented on purpose)
+
+| Role | Email | Password |
+|---|---|---|
+| Student | `demo@noor.app` | `demo1234` |
+| Teacher / admin | `teacher@noor.app` | `demo1234` |
+
+## Scripts
+
+```bash
+bun run dev            # dev server
+bun run check          # svelte-check (0 errors)
+bun run test           # vitest unit tests
+bun run build          # production build (adapter-cloudflare)
+bun run db:generate    # drizzle-kit generate migrations
+bun run db:migrate:local
+bun run screenshots    # screenshots + mobile layout audit (dev server must run)
+```
+
+## Routes
+
+- `/` landing (hero, how it works, tracks, teachers, pricing, FAQ, demo testimonials)
+- `/teachers` directory with track/language filters · `/pricing` packages
+- `/book` booking flow (`?trial=1`, `?track=`, `?teacher=`, `?package=`, `?mode=`)
+- `/contact` WhatsApp/email/phone + form · `/login` · `/signup`
+- `/dashboard`, `/dashboard/lessons`, `/dashboard/progress` (student)
+- `/teacher`, `/teacher/lessons`, `/teacher/students`, `/teacher/schedule`,
+  `/teacher/packages` (teacher/admin, incl. reminders outbox)
+- API: `GET /api/health|teachers|packages|availability`, `POST /api/bookings`
+  (201 + reference, 409 `slot_taken`/`group_full`), `POST /api/contact`,
+  `GET /api/me`, `POST /api/me/progress`, `PATCH /api/lessons/:id/cancel|reschedule`,
+  `GET /api/admin/overview`, `PATCH /api/admin/lessons/:id`,
+  `GET|PUT /api/admin/availability`
+
+## Pricing model
+
+Monthly packages of 4/8/12/20 live 45-minute sessions. 1-on-1: $48/$88/$120/$180
+($12→$9 per session); group (≤6 students): $24/$44/$60/$90. Approximate EGP
+equivalents are shown next to USD prices. A free 30-minute trial class is the
+main entry point. A session is reserved from the package balance at booking and
+returned on cancellation before class; completion/no-show keeps it consumed.
+
+## Configuration
+
+- **Contact details** (WhatsApp/email/phone placeholders): one editable place —
+  `src/lib/config.ts` (`SITE`), used by the contact page, footer and buttons.
+- **Env**: see `.env.example` (`BETTER_AUTH_SECRET`, `BETTER_AUTH_URL`,
+  `SEED_DEMO`, `DATABASE_URL`, optional reminder provider keys).
+- **Reminders** are written to an outbox table with `simulated` status and are
+  webhook-ready (`REMINDER_WEBHOOK_URL` / WhatsApp / email keys plug in later).
+
+## Deploy (Cloudflare free tier via Alchemy)
+
+```bash
+# .env: BETTER_AUTH_SECRET, BETTER_AUTH_URL=https://<your-worker>.workers.dev,
+#       CLOUDFLARE_ACCOUNT_ID, SEED_DEMO=true
+ALCHEMY_DEPLOY=1 CI=true CLOUDFLARE_API_TOKEN=<workers+d1 token> bunx alchemy deploy --stage prod
+```
+
+Notes: `alchemy.run.ts` uses `Alchemy.localState()` and declares no D1
+`migrations` option — the app bootstrap migrates + seeds on first request.
+`vite.config.ts` skips adapter-cloudflare and externalizes `cloudflare:workers`
+when `ALCHEMY_DEPLOY=1`. A manual path (`bun run build && cf deploy` with
+`cloudflare.config.ts`) is kept as a fallback.
+
+## Screenshots
+
+See `docs/screenshots/` (desktop, mobile 390 and 320). Regenerate with
+`BASE_URL=http://localhost:5173 bun run screenshots` while the dev server runs;
+the script also audits every main page at 320/360/390/414px for horizontal
+overflow and clipped text (bounding-box checks).

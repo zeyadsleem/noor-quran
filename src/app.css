@@ -1,0 +1,194 @@
+@import 'tailwindcss';
+
+@custom-variant dark (&:is(.dark *));
+
+@theme inline {
+	--color-background: var(--background);
+	--color-foreground: var(--foreground);
+	--color-card: var(--card);
+	--color-card-foreground: var(--card-foreground);
+	--color-popover: var(--popover);
+	--color-popover-foreground: var(--popover-foreground);
+	--color-primary: var(--primary);
+	--color-primary-foreground: var(--primary-foreground);
+	--color-secondary: var(--secondary);
+	--color-secondary-foreground: var(--secondary-foreground);
+	--color-muted: var(--muted);
+	--color-muted-foreground: var(--muted-foreground);
+	--color-accent: var(--accent);
+	--color-accent-foreground: var(--accent-foreground);
+	--color-destructive: var(--destructive);
+	--color-border: var(--border);
+	--color-input: var(--input);
+	--color-ring: var(--ring);
+	--color-brand: var(--brand);
+	--color-brand-2: var(--brand-2);
+	--color-gold: var(--gold);
+	--color-sand: var(--sand);
+	--color-ink: var(--ink);
+	--radius-lg: var(--radius);
+	--radius-md: calc(var(--radius) - 2px);
+	--radius-sm: calc(var(--radius) - 4px);
+	--font-sans: 'Tajawal', 'Inter', system-ui, sans-serif;
+	--font-display: 'Cairo', 'Tajawal', 'Inter', system-ui, sans-serif;
+}
+
+:root {
+	--radius: 1rem;
+	--background: oklch(0.975 0.012 95);
+	--foreground: oklch(0.22 0.03 185);
+	--card: oklch(0.998 0.004 95);
+	--card-foreground: oklch(0.22 0.03 185);
+	--popover: oklch(0.998 0.004 95);
+	--popover-foreground: oklch(0.22 0.03 185);
+	--primary: oklch(0.46 0.1 178);
+	--primary-foreground: oklch(0.99 0.01 120);
+	--secondary: oklch(0.94 0.02 150);
+	--secondary-foreground: oklch(0.3 0.05 185);
+	--muted: oklch(0.95 0.014 110);
+	--muted-foreground: oklch(0.47 0.03 190);
+	--accent: oklch(0.92 0.045 165);
+	--accent-foreground: oklch(0.3 0.07 180);
+	--destructive: oklch(0.56 0.21 25);
+	--border: oklch(0.9 0.018 150);
+	--input: oklch(0.87 0.02 150);
+	--ring: oklch(0.55 0.11 178);
+	--brand: oklch(0.48 0.11 178);
+	--brand-2: oklch(0.36 0.09 195);
+	--gold: oklch(0.76 0.14 78);
+	--sand: oklch(0.93 0.04 88);
+	--ink: oklch(0.24 0.045 200);
+	--shadow-soft: 0 1px 2px oklch(0.25 0.04 190 / 0.05), 0 8px 24px -12px oklch(0.25 0.04 190 / 0.14);
+	--shadow-lift: 0 2px 4px oklch(0.25 0.04 190 / 0.06), 0 20px 44px -16px oklch(0.3 0.06 185 / 0.28);
+}
+
+.dark {
+	--background: oklch(0.155 0.022 200);
+	--foreground: oklch(0.94 0.014 160);
+	--card: oklch(0.2 0.028 200);
+	--card-foreground: oklch(0.94 0.014 160);
+	--popover: oklch(0.215 0.03 200);
+	--popover-foreground: oklch(0.94 0.014 160);
+	--primary: oklch(0.66 0.12 172);
+	--primary-foreground: oklch(0.15 0.04 190);
+	--secondary: oklch(0.255 0.033 200);
+	--secondary-foreground: oklch(0.92 0.015 160);
+	--muted: oklch(0.24 0.028 200);
+	--muted-foreground: oklch(0.72 0.025 185);
+	--accent: oklch(0.3 0.05 180);
+	--accent-foreground: oklch(0.92 0.02 165);
+	--destructive: oklch(0.65 0.2 25);
+	--border: oklch(1 0 0 / 9%);
+	--input: oklch(1 0 0 / 14%);
+	--ring: oklch(0.66 0.12 172);
+	--brand: oklch(0.68 0.13 172);
+	--brand-2: oklch(0.58 0.1 205);
+	--gold: oklch(0.8 0.14 80);
+	--sand: oklch(0.3 0.04 85);
+	--ink: oklch(0.92 0.02 170);
+	--shadow-soft: 0 1px 2px oklch(0 0 0 / 0.3), 0 8px 24px -12px oklch(0 0 0 / 0.45);
+	--shadow-lift: 0 2px 4px oklch(0 0 0 / 0.35), 0 20px 44px -16px oklch(0 0 0 / 0.6);
+}
+
+@layer base {
+	* { border-color: var(--color-border); }
+	html { scroll-behavior: smooth; -webkit-text-size-adjust: 100%; }
+	body {
+		background: var(--color-background);
+		color: var(--color-foreground);
+		font-family: var(--font-sans);
+		line-height: 1.7;
+		-webkit-font-smoothing: antialiased;
+		overflow-x: clip;
+	}
+	/* Arabic script must never be letter-spaced: tracking breaks letter joining. */
+	h1, h2, h3, h4 { font-family: var(--font-display); letter-spacing: normal; }
+	::selection { background: oklch(0.72 0.12 172 / 0.35); }
+	:focus-visible { outline: 2px solid var(--color-ring); outline-offset: 2px; }
+	img, svg, video { max-width: 100%; }
+	/* Grid/flex children must shrink below content size or RTL pages clip at the left edge. */
+	:where(.grid) > * { min-width: 0; }
+	h1, h2, h3, h4, p { overflow-wrap: break-word; }
+}
+
+@utility font-display { font-family: var(--font-display); }
+
+@utility text-gradient {
+	background: linear-gradient(115deg, var(--brand), var(--brand-2) 62%, var(--gold));
+	-webkit-background-clip: text;
+	background-clip: text;
+	color: transparent;
+}
+
+@utility glass {
+	background: color-mix(in oklch, var(--card) 86%, transparent);
+	backdrop-filter: blur(16px) saturate(1.4);
+	border: 1px solid color-mix(in oklch, var(--border) 85%, transparent);
+}
+
+@utility shadow-soft { box-shadow: var(--shadow-soft); }
+@utility shadow-lift { box-shadow: var(--shadow-lift); }
+
+@utility pattern-bg {
+	background-image:
+		radial-gradient(oklch(0.55 0.1 178 / 0.14) 1.2px, transparent 1.3px),
+		radial-gradient(oklch(0.76 0.14 78 / 0.12) 1.2px, transparent 1.3px);
+	background-size: 34px 34px, 34px 34px;
+	background-position: 0 0, 17px 17px;
+}
+
+@utility mesh-bg {
+	background:
+		radial-gradient(62rem 32rem at 88% -12%, oklch(0.68 0.13 172 / 0.26), transparent 62%),
+		radial-gradient(46rem 26rem at 2% -4%, oklch(0.8 0.13 82 / 0.22), transparent 58%),
+		radial-gradient(42rem 26rem at 55% 112%, oklch(0.55 0.1 200 / 0.16), transparent 62%),
+		var(--background);
+}
+
+@utility brand-panel {
+	background:
+		radial-gradient(36rem 20rem at 110% -20%, oklch(0.78 0.13 82 / 0.35), transparent 60%),
+		radial-gradient(30rem 22rem at -10% 115%, oklch(0.62 0.13 165 / 0.5), transparent 62%),
+		linear-gradient(150deg, oklch(0.42 0.1 180), oklch(0.3 0.085 198));
+	color: oklch(0.98 0.01 140);
+}
+
+@keyframes floaty {
+	0%, 100% { transform: translateY(0); }
+	50% { transform: translateY(-8px); }
+}
+@utility animate-floaty { animation: floaty 6s ease-in-out infinite; }
+
+@keyframes fade-up {
+	from { opacity: 0; transform: translateY(16px); }
+	to { opacity: 1; transform: translateY(0); }
+}
+@utility animate-fade-up { animation: fade-up 0.65s cubic-bezier(0.22, 1, 0.36, 1) both; }
+
+@media (prefers-reduced-motion: reduce) {
+	.animate-floaty, .animate-fade-up { animation: none; }
+	html { scroll-behavior: auto; }
+}
+
+/* Noor: deeper emerald + warm sand, subtle eight-point-star geometry */
+:root {
+	--primary: oklch(0.42 0.1 168);
+	--brand: oklch(0.42 0.1 168);
+	--brand-2: oklch(0.32 0.08 190);
+	--gold: oklch(0.74 0.13 80);
+	--sand: oklch(0.94 0.035 90);
+}
+@utility geo-pattern {
+	background-image:
+		linear-gradient(45deg, transparent 46%, oklch(0.74 0.13 80 / 0.14) 46%, oklch(0.74 0.13 80 / 0.14) 54%, transparent 54%),
+		linear-gradient(-45deg, transparent 46%, oklch(0.74 0.13 80 / 0.14) 46%, oklch(0.74 0.13 80 / 0.14) 54%, transparent 54%),
+		linear-gradient(0deg, transparent 46%, oklch(1 0 0 / 0.05) 46%, oklch(1 0 0 / 0.05) 54%, transparent 54%),
+		linear-gradient(90deg, transparent 46%, oklch(1 0 0 / 0.05) 46%, oklch(1 0 0 / 0.05) 54%, transparent 54%);
+	background-size: 44px 44px;
+}
+@utility geo-pattern-light {
+	background-image:
+		linear-gradient(45deg, transparent 47%, oklch(0.42 0.1 168 / 0.07) 47%, oklch(0.42 0.1 168 / 0.07) 53%, transparent 53%),
+		linear-gradient(-45deg, transparent 47%, oklch(0.42 0.1 168 / 0.07) 47%, oklch(0.42 0.1 168 / 0.07) 53%, transparent 53%);
+	background-size: 40px 40px;
+}

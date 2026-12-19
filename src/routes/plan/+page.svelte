@@ -102,7 +102,7 @@
 				</div>
 			</div>
 			<div class="min-w-0">
-				<img src="/img/hero-mushaf.webp" width="1600" height="760" alt={i18n.pick('مصحف مفتوح على رحل خشبي', 'An open mushaf on a wooden rehal')} class="arch-card aspect-[4/3] w-full border border-amber-100/25 object-cover shadow-lift lg:aspect-[5/4]" />
+				<img src="/img/hero-mushaf.webp" width="1600" height="900" alt={i18n.pick('مصحف مفتوح على رحل خشبي', 'An open mushaf on a wooden rehal')} class="arch-card aspect-[4/3] w-full border border-amber-100/25 object-cover object-center shadow-lift lg:aspect-[5/4]" />
 				<div class="mt-5 grid grid-cols-3 gap-3 text-center">
 					{#each [['٣٠', '30', 'جزءًا كاملًا', 'full ajza'], ['ورد', 'Daily', 'جديد كل يوم', 'new wird daily'], ['سرد', 'Recitation', 'دوري لكل جزء', 'of every juz']] as s}
 						<div class="rounded-2xl border border-amber-100/20 bg-white/5 px-2 py-3">

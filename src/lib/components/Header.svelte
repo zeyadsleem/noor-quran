@@ -64,7 +64,7 @@
 				<LocaleToggle />
 			</span>
 			<span
-				class="block [&>button]:border-white/20 [&>button]:bg-white/10 [&>button]:text-[var(--cream)] [&>button]:shadow-none"
+				class="hidden xl:block [&>button]:border-white/20 [&>button]:bg-white/10 [&>button]:text-[var(--cream)] [&>button]:shadow-none"
 			>
 				<ThemeToggle />
 			</span>
@@ -146,7 +146,7 @@
 						{i18n.t('nav_login')}
 					</a>
 				{/if}
-				<div class="flex min-h-12 items-center justify-between px-3 min-[480px]:hidden">
+				<div class="flex min-h-12 items-center justify-between px-3">
 					<span class="text-sm font-semibold text-white/70">{i18n.pick('المظهر', 'Appearance')}</span>
 					<span
 						class="[&>button]:border-white/20 [&>button]:bg-white/10 [&>button]:text-[var(--cream)] [&>button]:shadow-none"

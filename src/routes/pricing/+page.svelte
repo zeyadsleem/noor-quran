@@ -64,7 +64,7 @@
 			</h1>
 			<div class="ornament-line mx-auto mt-6 w-44"></div>
 			<p class="mx-auto mt-5 max-w-2xl text-[oklch(0.9_0.02_110)]">
-				{i18n.pick('حصص مباشرة مدتها ٤٥ دقيقة مع الشيخ محمد الكومي. الباقات الفردية من ١١٠ إلى ١٥٠ جنيهًا للحصة، والجماعية بنصف السعر تقريبًا. كل الأسعار بالجنيه المصري.', 'Live 45-minute sessions with Sheikh Mohamed El-Koumi. 1-on-1 from 110–150 EGP per session; group at about half. All prices in Egyptian pounds.')}
+				{i18n.pick('حصص مباشرة مدتها ٤٥ دقيقة مع الشيخ محمد الكومي. الباقات الفردية من ٥٥ إلى ٧٥ جنيهًا للحصة، والجماعية بنصف السعر تقريبًا. كل الأسعار بالجنيه المصري.', 'Live 45-minute sessions with Sheikh Mohamed El-Koumi. 1-on-1 from 55–75 EGP per session; group at about half. All prices in Egyptian pounds.')}
 			</p>
 
 			<div class="mx-auto mt-9 flex max-w-2xl flex-col items-center gap-4 rounded-3xl border border-gold/50 bg-white/5 px-6 py-5 text-center sm:flex-row sm:text-start">

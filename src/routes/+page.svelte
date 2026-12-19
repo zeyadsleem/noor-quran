@@ -189,16 +189,16 @@
 						src="/img/hero-mushaf.webp"
 						alt={i18n.pick('مصحف مفتوح على صفحات القرآن الكريم', 'An open mushaf showing pages of the Quran')}
 						width="1600"
-						height="760"
+						height="900"
 						fetchpriority="high"
-						class="h-64 w-full object-cover object-[68%_center] min-[480px]:h-80 lg:h-[30rem] lg:object-[72%_center]"
+						class="h-64 w-full object-cover object-center min-[480px]:h-80 lg:h-[30rem]"
 					/>
 					<div
 						class="absolute inset-0 bg-gradient-to-t from-[oklch(0.14_0.035_168/0.88)] via-transparent to-transparent"
 						aria-hidden="true"
 					></div>
 					<figcaption class="absolute inset-x-0 bottom-0 px-4 pb-4 text-center sm:px-8 sm:pb-5">
-						<p class="font-ayah inline-block max-w-full rounded-full border border-gold/35 bg-[oklch(0.1_0.03_168/0.55)] px-4 py-1.5 text-[clamp(1.05rem,3.6vw,1.45rem)] leading-relaxed text-[var(--cream)] backdrop-blur-sm sm:px-5">
+						<p class="font-ayah keep-cream inline-block max-w-full rounded-full border border-gold/35 bg-[oklch(0.1_0.03_168/0.55)] px-4 py-1.5 text-[clamp(1.05rem,3.6vw,1.45rem)] leading-relaxed text-[var(--cream)] backdrop-blur-sm sm:px-5">
 							﴿ خَيْرُكُمْ مَنْ تَعَلَّمَ الْقُرْآنَ وَعَلَّمَهُ ﴾
 						</p>
 					</figcaption>

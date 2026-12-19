@@ -19,9 +19,9 @@ Qaida for kids/beginners (قاعدة نورانية), and Arabic for non-natives
   A sticky confirm bar keeps it one-thumb friendly on phones.
 - **1-on-1 and group pricing**: monthly packages of 4/8/12/20 live 45-minute
   sessions with the one teacher, Sheikh Mohamed El-Koumi (graduate of the Faculty
-  of Education in Tafahna Al-Ashraf, Al-Azhar University); 1-on-1 at 110–150
-  EGP/session (600/1,100/1,500/2,200 EGP monthly), small groups (≤6, live "seats
-  left") at roughly half (300/550/750/1,100 EGP). Egyptian pounds only. Free 30-minute trial
+  of Education in Tafahna Al-Ashraf, Al-Azhar University); 1-on-1 at 55–75
+  EGP/session (300/550/750/1,100 EGP monthly), small groups (≤6, live "seats
+  left") at roughly half (150/275/375/550 EGP). Egyptian pounds only. Free 30-minute trial
   as the conversion entry point.
 - **No double-booking, by construction**: slot/overlap/group-capacity rules are
   pure, unit-tested functions shared by availability and booking; a taken slot

@@ -24,7 +24,7 @@
 	];
 </script>
 
-<footer class="panel-deep relative mt-20 overflow-hidden">
+<footer class="panel-keep relative mt-20 overflow-hidden">
 	<div class="pattern-star pointer-events-none absolute inset-0 opacity-60" aria-hidden="true"></div>
 	<div class="ornament-line relative" aria-hidden="true"></div>
 	<div

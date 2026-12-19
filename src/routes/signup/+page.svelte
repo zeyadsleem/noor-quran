@@ -45,7 +45,7 @@
 				<div class="relative flex h-full flex-col p-6 sm:p-8">
 					<p class="font-ayah text-xl leading-9 text-gold">﴿خَيْرُكُمْ مَنْ تَعَلَّمَ الْقُرْآنَ وَعَلَّمَهُ﴾</p>
 					<h2 class="mt-2 font-display text-2xl font-black leading-snug">{i18n.pick('ابدأ رحلتك مع القرآن خطوة بخطوة', 'Start your Quran journey, step by step')}</h2>
-					<img src="/img/hero-mushaf.webp" width="1600" height="760" alt={i18n.pick('مصحف مفتوح', 'An open mushaf')} class="arch-top mt-5 aspect-[16/9] w-full border border-gold/40 object-cover shadow-lift lg:aspect-auto lg:min-h-0 lg:flex-1" loading="lazy" />
+					<img src="/img/hero-mushaf.webp" width="1600" height="900" alt={i18n.pick('مصحف مفتوح', 'An open mushaf')} class="arch-top mt-5 aspect-[16/9] w-full border border-gold/40 object-cover object-center shadow-lift lg:aspect-auto lg:min-h-0 lg:flex-1" loading="lazy" />
 					<ul class="mt-5 grid gap-2.5 text-sm font-semibold text-white/85">
 						<li class="flex items-center gap-2.5"><BookOpenCheck class="h-5 w-5 shrink-0 text-gold" />{i18n.pick('خطة حفظ ومراجعة على مقاس مستواك', 'A memorization & review plan matched to your level')}</li>
 						<li class="flex items-center gap-2.5"><Flame class="h-5 w-5 shrink-0 text-gold" />{i18n.pick('ورد يومي وسلسلة أيام تحفّزك', 'A daily wird and streak to keep you going')}</li>

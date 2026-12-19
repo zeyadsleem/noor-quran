@@ -5,7 +5,7 @@
 
 <a href="/" class="flex min-h-11 min-w-0 items-center gap-2 sm:gap-2.5" aria-label="Noor home">
 	<span
-		class="panel-deep relative flex h-10 w-10 shrink-0 items-center justify-center overflow-hidden rounded-xl shadow-lift ring-1 ring-gold/50 sm:h-11 sm:w-11"
+		class="panel-keep relative flex h-10 w-10 shrink-0 items-center justify-center overflow-hidden rounded-xl shadow-lift ring-1 ring-gold/50 sm:h-11 sm:w-11"
 	>
 		<span class="pattern-star absolute inset-0 opacity-70"></span>
 		<!-- Gold eight-point star (khatam): two squares, one rotated 45°, around a centre dot -->

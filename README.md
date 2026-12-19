@@ -80,8 +80,8 @@ bun run screenshots    # screenshots + mobile layout audit (dev server must run)
 ## Pricing model
 
 Monthly packages of 4/8/12/20 live 45-minute sessions, priced in Egyptian
-pounds only. 1-on-1: 600/1,100/1,500/2,200 EGP; group (≤6 students):
-300/550/750/1,100 EGP. A free 30-minute trial class is the
+pounds only. 1-on-1: 300/550/750/1,100 EGP; group (≤6 students):
+150/275/375/550 EGP. A free 30-minute trial class is the
 main entry point. A session is reserved from the package balance at booking and
 returned on cancellation before class; completion/no-show keeps it consumed.
 

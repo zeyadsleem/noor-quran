@@ -13,14 +13,14 @@ const TEACHERS = [
 ];
 
 const PACKAGES = [
-	{ slug: 'ind-4', nameAr: 'الأساسية', nameEn: 'Starter', mode: 'individual', sessions: 4, priceUsd: 0, priceEgp: 600, popular: false },
-	{ slug: 'ind-8', nameAr: 'المنتظمة', nameEn: 'Regular', mode: 'individual', sessions: 8, priceUsd: 0, priceEgp: 1100, popular: true },
-	{ slug: 'ind-12', nameAr: 'المكثفة', nameEn: 'Intensive', mode: 'individual', sessions: 12, priceUsd: 0, priceEgp: 1500, popular: false },
-	{ slug: 'ind-20', nameAr: 'رحلة الحفظ', nameEn: 'Hifz Journey', mode: 'individual', sessions: 20, priceUsd: 0, priceEgp: 2200, popular: false },
-	{ slug: 'grp-4', nameAr: 'جماعية أساسية', nameEn: 'Group Starter', mode: 'group', sessions: 4, priceUsd: 0, priceEgp: 300, popular: false },
-	{ slug: 'grp-8', nameAr: 'جماعية منتظمة', nameEn: 'Group Regular', mode: 'group', sessions: 8, priceUsd: 0, priceEgp: 550, popular: true },
-	{ slug: 'grp-12', nameAr: 'جماعية مكثفة', nameEn: 'Group Intensive', mode: 'group', sessions: 12, priceUsd: 0, priceEgp: 750, popular: false },
-	{ slug: 'grp-20', nameAr: 'جماعية رحلة الحفظ', nameEn: 'Group Hifz Journey', mode: 'group', sessions: 20, priceUsd: 0, priceEgp: 1100, popular: false }
+	{ slug: 'ind-4', nameAr: 'الأساسية', nameEn: 'Starter', mode: 'individual', sessions: 4, priceUsd: 0, priceEgp: 300, popular: false },
+	{ slug: 'ind-8', nameAr: 'المنتظمة', nameEn: 'Regular', mode: 'individual', sessions: 8, priceUsd: 0, priceEgp: 550, popular: true },
+	{ slug: 'ind-12', nameAr: 'المكثفة', nameEn: 'Intensive', mode: 'individual', sessions: 12, priceUsd: 0, priceEgp: 750, popular: false },
+	{ slug: 'ind-20', nameAr: 'رحلة الحفظ', nameEn: 'Hifz Journey', mode: 'individual', sessions: 20, priceUsd: 0, priceEgp: 1100, popular: false },
+	{ slug: 'grp-4', nameAr: 'جماعية أساسية', nameEn: 'Group Starter', mode: 'group', sessions: 4, priceUsd: 0, priceEgp: 150, popular: false },
+	{ slug: 'grp-8', nameAr: 'جماعية منتظمة', nameEn: 'Group Regular', mode: 'group', sessions: 8, priceUsd: 0, priceEgp: 275, popular: true },
+	{ slug: 'grp-12', nameAr: 'جماعية مكثفة', nameEn: 'Group Intensive', mode: 'group', sessions: 12, priceUsd: 0, priceEgp: 375, popular: false },
+	{ slug: 'grp-20', nameAr: 'جماعية رحلة الحفظ', nameEn: 'Group Hifz Journey', mode: 'group', sessions: 20, priceUsd: 0, priceEgp: 550, popular: false }
 ];
 
 let refCounter = 1000;

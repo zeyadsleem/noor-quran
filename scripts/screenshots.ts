@@ -170,7 +170,15 @@ if (!process.env.AUDIT_ONLY) {
 	console.log(`theme light: dark=${st.dark} stored=${st.stored} color=${st.bodyColor} bg=${st.bodyBg}`);
 	if (st.dark) throw new Error('light mode still has .dark class');
 	// Click the real toggle in the header
-	await page.click('button[aria-label="تبديل المظهر"]');
+	await page.click('button[aria-label="Menu"]');
+	await new Promise((r) => setTimeout(r, 400));
+	await page.evaluate(() => {
+		const btn = [...document.querySelectorAll('button[aria-label="تبديل المظهر"]')].find(
+			(b) => (b as HTMLElement).offsetParent !== null
+		) as HTMLElement | undefined;
+		if (!btn) throw new Error('no visible theme toggle in mobile menu');
+		btn.click();
+	});
 	await new Promise((r) => setTimeout(r, 600));
 	st = await themeState();
 	console.log(`theme after toggle click: dark=${st.dark} stored=${st.stored} color=${st.bodyColor} bg=${st.bodyBg}`);
@@ -199,6 +207,16 @@ if (!process.env.AUDIT_ONLY) {
 	st = await themeState();
 	console.log(`theme back to light: dark=${st.dark} stored=${st.stored} color=${st.bodyColor} bg=${st.bodyBg}`);
 	if (st.dark) throw new Error('could not switch back to light');
+	// Light-theme set (fully customized ivory theme): mobile + desktop key pages
+	await login('demo@noor.app');
+	await page.setViewport({ width: 390, height: 844, deviceScaleFactor: 2, isMobile: true });
+	await shot('33-pricing-mobile-light', '/pricing');
+	await shot('34-booking-mobile-light', '/book?trial=1');
+	await shot('35-about-mobile-light', '/about');
+	await shot('36-dashboard-mobile-light', '/dashboard');
+	await page.setViewport({ width: 1440, height: 900, deviceScaleFactor: 1 });
+	await shot('37-dashboard-light', '/dashboard');
+	await shot('38-about-light', '/about');
 }
 
 // Mobile audits across widths and main pages

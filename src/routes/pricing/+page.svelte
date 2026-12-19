@@ -11,7 +11,8 @@
 	let { data }: { data: PageData } = $props();
 	let mode = $state<'individual' | 'group'>('individual');
 	const shown = $derived(data.packages.filter((p) => p.mode === mode));
-	const per = (priceUsd: number, sessions: number) => Math.round((priceUsd / sessions) * 10) / 10;
+	const per = (priceEgp: number, sessions: number) => Math.round(priceEgp / sessions);
+	const fmtEgp = (n: number) => n.toLocaleString(i18n.ar ? 'ar-EG' : 'en-US');
 
 	type Pair = readonly [string, string];
 	// Comparison rows: label + whether a package (by session count / mode) includes it.
@@ -39,7 +40,7 @@
 		},
 		{
 			q: ['كيف أدفع وأفعّل باقتي؟', 'How do I pay and activate my package?'],
-			a: ['تواصل معنا عبر واتساب بعد اختيار الباقة، وسنرشدك لطريقة الدفع المناسبة لبلدك ونفعّل رصيد حصصك فور التأكيد. الأسعار بالدولار مع ما يعادلها تقريبًا بالجنيه المصري.', 'Message us on WhatsApp after choosing a package; we will guide you to the payment method for your country and activate your session balance on confirmation. Prices are in USD with approximate EGP equivalents.']
+			a: ['تواصل معنا عبر واتساب بعد اختيار الباقة، وسنرشدك لطريقة الدفع المناسبة لبلدك ونفعّل رصيد حصصك فور التأكيد. الأسعار بالجنيه المصري.', 'Message us on WhatsApp after choosing a package; we will guide you to the payment method for your country and activate your session balance on confirmation. Prices are in Egyptian pounds (EGP).']
 		},
 		{
 			q: ['هل أستطيع تغيير مساري أو معلّمي لاحقًا؟', 'Can I change my track or teacher later?'],
@@ -63,7 +64,7 @@
 			</h1>
 			<div class="ornament-line mx-auto mt-6 w-44"></div>
 			<p class="mx-auto mt-5 max-w-2xl text-[oklch(0.9_0.02_110)]">
-				{i18n.pick('حصص مباشرة مدتها ٤٥ دقيقة. الباقات الفردية من ٨ إلى ١٢ دولارًا للحصة، والجماعية بنصف السعر تقريبًا. الأسعار بالدولار مع ما يعادلها تقريبًا بالجنيه المصري.', 'Live 45-minute sessions. 1-on-1 from $8–12 per session; group at about half. Prices in USD with approximate EGP equivalents.')}
+				{i18n.pick('حصص مباشرة مدتها ٤٥ دقيقة مع الشيخ محمد الكومي. الباقات الفردية من ١١٠ إلى ١٥٠ جنيهًا للحصة، والجماعية بنصف السعر تقريبًا. كل الأسعار بالجنيه المصري.', 'Live 45-minute sessions with Sheikh Mohamed El-Koumi. 1-on-1 from 110–150 EGP per session; group at about half. All prices in Egyptian pounds.')}
 			</p>
 
 			<div class="mx-auto mt-9 flex max-w-2xl flex-col items-center gap-4 rounded-3xl border border-gold/50 bg-white/5 px-6 py-5 text-center sm:flex-row sm:text-start">
@@ -103,12 +104,11 @@
 								{pkg.sessions} {i18n.pick('حصة مباشرة', 'live sessions')} · {pkg.durationMin} {i18n.pick('دقيقة', 'min')} · {pkg.mode === 'group' ? i18n.t('group') : i18n.t('individual')}
 							</p>
 							<p class="mt-5">
-								<span class="font-display text-[2.6rem] font-black leading-none {pkg.popular ? 'text-gold-grad' : ''}" dir="ltr">${pkg.priceUsd}</span>
+								<span class="font-display text-[2.6rem] font-black leading-none {pkg.popular ? 'text-gold-grad' : ''}" dir="ltr">{fmtEgp(pkg.priceEgp)}</span> <span class="text-sm font-bold">{i18n.pick('ج.م', 'EGP')}</span>
 								<span class="text-sm {pkg.popular ? 'text-[oklch(0.87_0.02_110)]' : 'text-muted-foreground'}">/ {i18n.pick('شهريًا', 'month')}</span>
 							</p>
 							<p class="mt-1.5 text-sm {pkg.popular ? 'text-[oklch(0.87_0.02_110)]' : 'text-muted-foreground'}">
-								<span dir="ltr">${per(pkg.priceUsd, pkg.sessions)}</span> {i18n.pick('للحصة', 'per session')}
-								{#if pkg.priceEgp}· <span dir="ltr">≈ {pkg.priceEgp.toLocaleString('en-US')} EGP</span>{/if}
+								<span dir="ltr">{fmtEgp(per(pkg.priceEgp, pkg.sessions))}</span> {i18n.pick('ج.م للحصة', 'EGP per session')}
 							</p>
 							<div class="ornament-line my-5"></div>
 							<ul class="grid flex-1 grid-cols-1 content-start gap-2.5 text-sm">
@@ -168,8 +168,8 @@
 							<td class="px-4 py-3.5 font-semibold">{i18n.pick('السعر الشهري', 'Monthly price')}</td>
 							{#each shown as pkg}
 								<td class="px-4 py-3.5 text-center">
-									<span class="font-display font-black" dir="ltr">${pkg.priceUsd}</span>
-									<span class="block text-xs text-muted-foreground" dir="ltr">${per(pkg.priceUsd, pkg.sessions)} / {i18n.pick('حصة', 'session')}</span>
+									<span class="font-display font-black" dir="ltr">{fmtEgp(pkg.priceEgp)}</span> <span class="text-sm font-bold">{i18n.pick('ج.م', 'EGP')}</span>
+									<span class="block text-xs text-muted-foreground" dir="ltr">{fmtEgp(per(pkg.priceEgp, pkg.sessions))} {i18n.pick('ج.م', 'EGP')} / {i18n.pick('حصة', 'session')}</span>
 								</td>
 							{/each}
 						</tr>

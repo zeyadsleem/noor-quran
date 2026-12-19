@@ -325,7 +325,7 @@
 	{/each}
 </div>
 {#if !data.progress.length}
-	<p class="arch-card pattern-star-light mt-3 border border-dashed border-gold/40 bg-card px-5 pb-10 pt-14 text-center text-muted-foreground shadow-soft">{i18n.pick('لا توجد سور مسجلة بعد — أضف أول سورة من النموذج بالأسفل وابدأ وردك.', 'No surahs recorded yet — add your first below and start your wird.')}</p>
+	<p class="arch-card pattern-star-light mt-3 border border-dashed border-gold/40 bg-card px-5 pb-6 pt-6 text-center text-muted-foreground shadow-soft">{i18n.pick('لا توجد سور مسجلة بعد — أضف أول سورة من النموذج بالأسفل وابدأ وردك.', 'No surahs recorded yet — add your first below and start your wird.')}</p>
 {/if}
 
 <section class="pattern-star-light mt-8 rounded-[1.75rem] border border-gold/30 bg-card p-5 shadow-soft sm:p-6">

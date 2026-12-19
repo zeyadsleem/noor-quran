@@ -98,7 +98,7 @@
 			{#each upcoming.slice(0, 4) as lesson}<LessonCard {lesson} />{/each}
 		</div>
 	{:else}
-		<div class="arch-card pattern-star-light mt-3 border border-dashed border-gold/40 bg-card px-5 pb-10 pt-14 text-center shadow-soft">
+		<div class="arch-card pattern-star-light mt-3 border border-dashed border-gold/40 bg-card px-5 pb-6 pt-6 text-center shadow-soft">
 			<p class="font-display font-bold">{i18n.pick('لا توجد حصص قادمة', 'No upcoming classes')}</p>
 			<p class="mt-1 text-sm text-muted-foreground">{i18n.pick('احجز حصتك التالية واستمر في رحلتك مع القرآن.', 'Book your next class and keep going.')}</p>
 			<Button href="/book" class="mt-4">{i18n.pick('احجز الآن', 'Book now')}</Button>

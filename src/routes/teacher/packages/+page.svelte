@@ -33,7 +33,7 @@
 			</div>
 			<p class="mt-2 text-sm">
 				{i18n.ar ? s.packageNameAr : s.packageNameEn} · {s.mode === 'group' ? i18n.t('group') : i18n.t('individual')}
-				· <span dir="ltr">${s.priceUsd}</span>
+				· <span dir="ltr">{s.priceEgp.toLocaleString(i18n.ar ? 'ar-EG' : 'en-US')}</span> {i18n.pick('ج.م', 'EGP')}
 			</p>
 			<div class="mt-2 h-2.5 overflow-hidden rounded-full bg-secondary" role="progressbar" aria-valuenow={usagePercent(s.totalSessions, s.usedSessions)} aria-valuemin="0" aria-valuemax="100">
 				<div class="gold-cta h-full rounded-full" style="width:{usagePercent(s.totalSessions, s.usedSessions)}%"></div>
@@ -45,7 +45,7 @@
 	{/each}
 </div>
 {#if !data.subscriptions.length}
-	<p class="arch-card pattern-star-light mt-6 border border-dashed border-gold/40 bg-card px-5 pb-10 pt-14 text-center text-muted-foreground shadow-soft">{i18n.pick('لا توجد اشتراكات بعد.', 'No subscriptions yet.')}</p>
+	<p class="arch-card pattern-star-light mt-6 border border-dashed border-gold/40 bg-card px-5 pb-6 pt-6 text-center text-muted-foreground shadow-soft">{i18n.pick('لا توجد اشتراكات بعد.', 'No subscriptions yet.')}</p>
 {/if}
 
 <section class="mt-10">

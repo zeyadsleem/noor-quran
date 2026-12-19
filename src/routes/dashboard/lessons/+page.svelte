@@ -27,7 +27,7 @@
 	{#if upcoming.length}
 		<div class="mt-3 grid gap-3">{#each upcoming as lesson}<LessonCard {lesson} />{/each}</div>
 	{:else}
-		<p class="arch-card pattern-star-light mt-3 border border-dashed border-gold/40 bg-card px-5 pb-8 pt-12 text-center text-muted-foreground shadow-soft">{i18n.pick('لا توجد حصص قادمة.', 'No upcoming classes.')}</p>
+		<p class="arch-card pattern-star-light mt-3 border border-dashed border-gold/40 bg-card px-5 pb-6 pt-6 text-center text-muted-foreground shadow-soft">{i18n.pick('لا توجد حصص قادمة.', 'No upcoming classes.')}</p>
 	{/if}
 </section>
 
@@ -36,6 +36,6 @@
 	{#if past.length}
 		<div class="mt-3 grid gap-3">{#each past as lesson}<LessonCard {lesson} />{/each}</div>
 	{:else}
-		<p class="arch-card pattern-star-light mt-3 border border-dashed border-gold/40 bg-card px-5 pb-8 pt-12 text-center text-muted-foreground shadow-soft">{i18n.pick('لا توجد حصص سابقة بعد.', 'No past classes yet.')}</p>
+		<p class="arch-card pattern-star-light mt-3 border border-dashed border-gold/40 bg-card px-5 pb-6 pt-6 text-center text-muted-foreground shadow-soft">{i18n.pick('لا توجد حصص سابقة بعد.', 'No past classes yet.')}</p>
 	{/if}
 </section>

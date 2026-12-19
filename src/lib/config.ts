@@ -6,8 +6,8 @@
 export const SITE = {
 	nameAr: 'نور',
 	nameEn: 'Noor',
-	taglineAr: 'تعلّم القرآن الكريم أونلاين مع معلّمين متخصصين',
-	taglineEn: 'Learn the Quran online with specialist teachers',
+	taglineAr: 'تعلّم القرآن الكريم أونلاين مع الشيخ محمد الكومي',
+	taglineEn: 'Learn the Quran online with Sheikh Mohamed El-Koumi',
 	whatsapp: '+20 100 000 0000', // placeholder — edit me
 	whatsappLink: 'https://wa.me/201000000000', // placeholder — edit me
 	email: 'hello@noor-quran.example', // placeholder — edit me

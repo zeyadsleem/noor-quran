@@ -12,9 +12,9 @@
 		{ href: '/plan', ar: 'خطة الحفظ', en: 'Memorization plan' },
 		{ href: '/library', ar: 'المكتبة والمسارات', en: 'Library & tracks' },
 		{ href: '/halaqat', ar: 'الحلقات المباشرة', en: 'Live halaqat' },
-		{ href: '/teachers', ar: 'المعلّمون', en: 'Teachers' },
+		{ href: '/teachers', ar: 'الشيخ محمد الكومي', en: 'Sheikh Mohamed El-Koumi' },
 		{ href: '/pricing', ar: 'الباقات', en: 'Packages' },
-		{ href: '/about', ar: 'عن المعلّم', en: 'About the teacher' }
+		{ href: '/about', ar: 'عن الشيخ محمد الكومي', en: 'About Sheikh Mohamed' }
 	];
 	const help = [
 		{ href: '/book?trial=1', ar: 'حصة تجريبية مجانية', en: 'Free trial class' },

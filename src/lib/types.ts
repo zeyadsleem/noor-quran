@@ -7,7 +7,7 @@ export interface TeacherDTO {
 }
 export interface PackageDTO {
 	id: string; slug: string; nameAr: string; nameEn: string; mode: string;
-	sessions: number; durationMin: number; priceUsd: number; priceEgp: number; popular: boolean;
+	sessions: number; durationMin: number; priceEgp: number; popular: boolean;
 }
 export interface LessonDTO {
 	id: string; referenceCode: string; track: string; mode: string; isTrial: boolean;

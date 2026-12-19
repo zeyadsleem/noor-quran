@@ -48,6 +48,7 @@ async function bootstrap() {
 	if (getEnv().SEED_DEMO === 'false') return;
 	// seedDemo is resumable/idempotent and returns fast once complete.
 	const student = await ensureUser(DEMO_STUDENT_EMAIL, 'طالب تجريبي');
-	const teacher = await ensureUser(DEMO_TEACHER_EMAIL, 'أحمد سامي');
+	const teacher = await ensureUser(DEMO_TEACHER_EMAIL, 'الشيخ محمد الكومي');
+	if (teacher.name !== 'الشيخ محمد الكومي') await db.update(s.user).set({ name: 'الشيخ محمد الكومي' }).where(eq(s.user.id, teacher.id));
 	await seedDemo(db, student.id, teacher.id);
 }

@@ -197,6 +197,7 @@
    Deliberately unlike Mawid (emerald/sand SaaS): dark reverent panels, gold CTAs,
    eight-point-star geometry, arch-shaped cards, Amiri for ayah quotes. ===== */
 :root {
+	color-scheme: light;
 	--background: oklch(0.965 0.018 92);
 	--foreground: oklch(0.19 0.03 165);
 	--card: oklch(0.995 0.008 95);
@@ -213,10 +214,35 @@
 	--ring: oklch(0.62 0.12 82);
 }
 .dark {
+	/* Must re-declare every var the v2 :root block above sets: :root and .dark
+	   have equal specificity, so the later v2 :root would otherwise win and
+	   leave dark ink text on the dark background. */
+	color-scheme: dark;
 	--background: oklch(0.12 0.03 168);
+	--foreground: oklch(0.94 0.014 160);
 	--card: oklch(0.17 0.04 168);
+	--card-foreground: oklch(0.94 0.014 160);
+	--popover: oklch(0.19 0.04 168);
+	--popover-foreground: oklch(0.94 0.014 160);
+	--primary: oklch(0.62 0.1 165);
+	--primary-foreground: oklch(0.13 0.04 168);
+	--secondary: oklch(0.23 0.04 168);
+	--secondary-foreground: oklch(0.92 0.015 160);
+	--muted: oklch(0.21 0.035 168);
+	--muted-foreground: oklch(0.74 0.025 175);
+	--accent: oklch(0.27 0.05 168);
+	--accent-foreground: oklch(0.92 0.02 165);
+	--brand: oklch(0.66 0.11 165);
+	--brand-2: oklch(0.55 0.09 180);
+	--gold: oklch(0.78 0.13 82);
+	--gold-2: oklch(0.7 0.12 78);
+	--sand: oklch(0.26 0.04 90);
 	--deep: oklch(0.1 0.03 168);
 	--deep-2: oklch(0.16 0.045 165);
+	--border: oklch(1 0 0 / 12%);
+	--input: oklch(1 0 0 / 18%);
+	--ring: oklch(0.72 0.13 82);
+	--ink: oklch(0.92 0.02 170);
 }
 @utility font-ayah { font-family: 'Amiri', 'Cairo', serif; }
 @utility panel-deep {
@@ -239,7 +265,7 @@
 	color: oklch(0.2 0.05 80);
 	box-shadow: 0 10px 24px -10px oklch(0.66 0.13 78 / 0.65), inset 0 1px 0 oklch(1 0 0 / 0.45);
 }
-@utility arch-card { border-radius: 7rem 7rem 1.25rem 1.25rem; }
+@utility arch-card { border-radius: 3.25rem 3.25rem 1.25rem 1.25rem; }
 @utility arch-top { border-radius: 999px 999px 1.25rem 1.25rem; }
 @utility ornament-line {
 	height: 1px;
@@ -249,4 +275,8 @@
 @utility text-gold-grad {
 	background: linear-gradient(100deg, oklch(0.82 0.13 88), oklch(0.64 0.13 76));
 	-webkit-background-clip: text; background-clip: text; color: transparent;
+}
+
+.dark .pattern-star-light {
+	background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='72' height='72' viewBox='0 0 72 72'%3E%3Cg fill='none' stroke='%23c9a24b' stroke-opacity='0.1'%3E%3Crect x='18' y='18' width='36' height='36'/%3E%3Crect x='18' y='18' width='36' height='36' transform='rotate(45 36 36)'/%3E%3Ccircle cx='36' cy='36' r='5'/%3E%3C/g%3E%3C/svg%3E");
 }

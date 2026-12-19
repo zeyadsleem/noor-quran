@@ -131,6 +131,10 @@ await shot('08-teacher-students', '/teacher/students');
 await login('demo@noor.app');
 await page.setViewport({ width: 390, height: 844, deviceScaleFactor: 2, isMobile: true });
 await shot('09-landing-mobile', '/');
+await page.evaluate(() => { const el = [...document.querySelectorAll('h3')].find((e) => e.textContent?.includes('ورد اليوم')); el?.scrollIntoView({ block: 'center' }); });
+await new Promise((r) => setTimeout(r, 600));
+await page.screenshot({ path: join(outDir, '31-wird-mobile.png') });
+console.log('✓ 31-wird-mobile.png (landing wird card)');
 await shot('10-booking-mobile', '/book?trial=1');
 await shot('11-dashboard-mobile', '/dashboard');
 await page.setViewport({ width: 320, height: 700, deviceScaleFactor: 2, isMobile: true });
@@ -144,6 +148,59 @@ await shot('21-plan-mobile', '/plan');
 await shot('22-progress-mobile', '/dashboard/progress');
 
 }
+// ---- Dark mode: toggle actually switches, persists, readable contrast ----
+async function setTheme(mode: 'light' | 'dark') {
+	await page.goto(`${base}/`, { waitUntil: 'networkidle2' });
+	await page.evaluate((m) => localStorage.setItem('mode-watcher-mode', m), mode);
+	await page.reload({ waitUntil: 'networkidle2' });
+	await new Promise((r) => setTimeout(r, 500));
+}
+async function themeState() {
+	return page.evaluate(() => ({
+		dark: document.documentElement.classList.contains('dark'),
+		stored: localStorage.getItem('mode-watcher-mode'),
+		bodyColor: getComputedStyle(document.body).color,
+		bodyBg: getComputedStyle(document.body).backgroundColor
+	}));
+}
+if (!process.env.AUDIT_ONLY) {
+	await page.setViewport({ width: 390, height: 844, deviceScaleFactor: 2, isMobile: true });
+	await setTheme('light');
+	let st = await themeState();
+	console.log(`theme light: dark=${st.dark} stored=${st.stored} color=${st.bodyColor} bg=${st.bodyBg}`);
+	if (st.dark) throw new Error('light mode still has .dark class');
+	// Click the real toggle in the header
+	await page.click('button[aria-label="تبديل المظهر"]');
+	await new Promise((r) => setTimeout(r, 600));
+	st = await themeState();
+	console.log(`theme after toggle click: dark=${st.dark} stored=${st.stored} color=${st.bodyColor} bg=${st.bodyBg}`);
+	if (!st.dark || st.stored !== 'dark') throw new Error('toggle did not switch+persist dark');
+	await page.reload({ waitUntil: 'networkidle2' });
+	await new Promise((r) => setTimeout(r, 500));
+	st = await themeState();
+	console.log(`theme after reload: dark=${st.dark} stored=${st.stored}`);
+	if (!st.dark) throw new Error('dark mode did not persist across reload');
+	// Dark screenshots: mobile + desktop key pages
+	await shot('23-landing-mobile-dark', '/');
+	await page.evaluate(() => { const el = [...document.querySelectorAll('h3')].find((e) => e.textContent?.includes('ورد اليوم')); el?.scrollIntoView({ block: 'center' }); });
+	await new Promise((r) => setTimeout(r, 600));
+	await page.screenshot({ path: join(outDir, '32-wird-mobile-dark.png') });
+	console.log('✓ 32-wird-mobile-dark.png (landing wird card, dark)');
+	await shot('24-pricing-mobile-dark', '/pricing');
+	await shot('25-booking-mobile-dark', '/book?trial=1');
+	await login('demo@noor.app');
+	await shot('26-dashboard-mobile-dark', '/dashboard');
+	await page.setViewport({ width: 1440, height: 900, deviceScaleFactor: 1 });
+	await shot('27-landing-dark', '/');
+	await shot('28-pricing-dark', '/pricing');
+	await shot('29-teachers-dark', '/teachers');
+	await shot('30-about-dark', '/about');
+	await setTheme('light');
+	st = await themeState();
+	console.log(`theme back to light: dark=${st.dark} stored=${st.stored} color=${st.bodyColor} bg=${st.bodyBg}`);
+	if (st.dark) throw new Error('could not switch back to light');
+}
+
 // Mobile audits across widths and main pages
 let failures = 0;
 await login('demo@noor.app');

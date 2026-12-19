@@ -28,5 +28,5 @@
 {#if shown.length}
 	<div class="mt-4 grid gap-4">{#each shown as lesson}<AdminLessonCard {lesson} />{/each}</div>
 {:else}
-	<p class="arch-card pattern-star-light mt-4 border border-dashed border-gold/40 bg-card px-5 pb-10 pt-14 text-center text-muted-foreground shadow-soft">{i18n.pick('لا توجد حصص هنا.', 'No classes here.')}</p>
+	<p class="arch-card pattern-star-light mt-4 border border-dashed border-gold/40 bg-card px-5 pb-6 pt-6 text-center text-muted-foreground shadow-soft">{i18n.pick('لا توجد حصص هنا.', 'No classes here.')}</p>
 {/if}

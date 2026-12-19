@@ -4,11 +4,12 @@
 	import type { PackageDTO } from '#lib/types.ts';
 	import { i18n } from '#lib/i18n.svelte.ts';
 	let { pkg }: { pkg: PackageDTO } = $props();
-	const per = $derived(Math.round((pkg.priceUsd / pkg.sessions) * 10) / 10);
+	const per = $derived(Math.round(pkg.priceEgp / pkg.sessions));
+	const fmtEgp = (n: number) => n.toLocaleString(i18n.ar ? 'ar-EG' : 'en-US');
 </script>
 
 <article
-	class="arch-card relative flex h-full flex-col overflow-hidden px-6 pb-6 pt-10 shadow-soft transition duration-300 hover:-translate-y-0.5 hover:shadow-lift {pkg.popular
+	class="arch-card relative flex h-full flex-col overflow-hidden px-6 pb-6 pt-7 shadow-soft transition duration-300 hover:-translate-y-0.5 hover:shadow-lift {pkg.popular
 		? 'panel-deep ring-1 ring-gold/60'
 		: 'border border-gold/30 bg-card'}"
 >
@@ -36,20 +37,19 @@
 		<p class="mt-4 text-center">
 			<span
 				class="font-display text-5xl font-black {pkg.popular ? 'text-gold-grad' : ''}"
-				dir="ltr">${pkg.priceUsd}</span
-			>
+				dir="ltr">{fmtEgp(pkg.priceEgp)}</span>
+			<span class="ms-1.5 text-base font-bold {pkg.popular ? 'text-white/80' : 'text-muted-foreground'}">{i18n.pick('ج.م', 'EGP')}</span>
 			<span class="text-sm {pkg.popular ? 'text-white/70' : 'text-muted-foreground'}"
 				>/ {i18n.pick('شهريًا', 'month')}</span
 			>
 		</p>
 		<p class="mt-1 text-center text-sm {pkg.popular ? 'text-white/70' : 'text-muted-foreground'}">
-			<span dir="ltr">${per}</span>
+			<span dir="ltr">{fmtEgp(per)}</span> {i18n.pick('ج.م', 'EGP')}
 			{i18n.pick('للحصة', 'per session')}
-			{#if pkg.priceEgp}· <span dir="ltr">≈ {pkg.priceEgp.toLocaleString('en-US')} EGP</span>{/if}
 		</p>
 		<div class="ornament-line mx-auto my-5 w-24" aria-hidden="true"></div>
 		<ul class="grid flex-1 content-start gap-2.5 text-sm">
-			{#each [i18n.pick('معلّم ثابت تتابع معه تقدمك', 'A consistent teacher who follows your progress'), i18n.pick('تذكير قبل كل حصة', 'Reminder before every class'), i18n.pick('إعادة جدولة مرنة قبل الموعد', 'Flexible rescheduling before class time'), pkg.mode === 'group' ? i18n.pick('مجموعة صغيرة حتى ٦ طلاب', 'Small group of up to 6 students') : i18n.pick('خطة شخصية حسب مستواك وهدفك', 'A personal plan for your level and goal')] as f}
+			{#each [i18n.pick('الشيخ محمد الكومي يتابع تقدمك بنفسه', 'Sheikh Mohamed El-Koumi follows your progress personally'), i18n.pick('تذكير قبل كل حصة', 'Reminder before every class'), i18n.pick('إعادة جدولة مرنة قبل الموعد', 'Flexible rescheduling before class time'), pkg.mode === 'group' ? i18n.pick('مجموعة صغيرة حتى ٦ طلاب', 'Small group of up to 6 students') : i18n.pick('خطة شخصية حسب مستواك وهدفك', 'A personal plan for your level and goal')] as f}
 				<li class="flex items-start gap-2.5">
 					<span
 						class="mt-0.5 flex h-5 w-5 shrink-0 items-center justify-center rounded-full {pkg.popular

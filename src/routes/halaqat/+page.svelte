@@ -14,14 +14,14 @@
 
 	type Pair = readonly [string, string];
 	const schedule: { day: Pair; time: Pair; title: Pair; track: Pair; teacher: Pair; seats: Pair }[] = [
-		{ day: ['السبت', 'Saturday'], time: ['١٠:٠٠ صباحًا', '10:00 AM'], title: ['حلقة القاعدة النورانية للأطفال', 'Noorani Qaida halaqa for kids'], track: ['قاعدة نورانية', 'Noorani Qaida'], teacher: ['فاطمة نور', 'Fatima Nour'], seats: ['حتى ٦ طلاب', 'Up to 6 students'] },
-		{ day: ['السبت', 'Saturday'], time: ['٧:٠٠ مساءً', '7:00 PM'], title: ['حلقة حفظ جزء عمّ وتبارك', 'Juz Amma & Tabarak hifz halaqa'], track: ['حفظ', 'Memorization'], teacher: ['أحمد سامي', 'Ahmed Samy'], seats: ['حتى ٦ طلاب', 'Up to 6 students'] },
-		{ day: ['الأحد', 'Sunday'], time: ['٥:٠٠ مساءً', '5:00 PM'], title: ['حلقة تحفة الأطفال — أحكام التجويد', 'Tuhfat al-Atfal — tajweed rules'], track: ['تلاوة وتجويد', 'Recitation & Tajweed'], teacher: ['خديجة عمر', 'Khadija Omar'], seats: ['حتى ٦ طلاب', 'Up to 6 students'] },
-		{ day: ['الاثنين', 'Monday'], time: ['٨:٠٠ مساءً', '8:00 PM'], title: ['حلقة ورد الحفظ اليومي للكبار', 'Daily wird halaqa for adults'], track: ['حفظ', 'Memorization'], teacher: ['عمر فاروق', 'Omar Farouk'], seats: ['حتى ٦ طلاب', 'Up to 6 students'] },
-		{ day: ['الثلاثاء', 'Tuesday'], time: ['٤:٠٠ عصرًا', '4:00 PM'], title: ['حلقة تصحيح التلاوة من المصحف', 'Mushaf recitation correction'], track: ['تلاوة وتجويد', 'Recitation & Tajweed'], teacher: ['يوسف حسن', 'Yusuf Hassan'], seats: ['حتى ٦ طلاب', 'Up to 6 students'] },
-		{ day: ['الأربعاء', 'Wednesday'], time: ['٦:٠٠ مساءً', '6:00 PM'], title: ['حلقة العربية لغير الناطقين بها', 'Arabic for non-natives halaqa'], track: ['عربي لغير الناطقين', 'Arabic for non-natives'], teacher: ['مريم علي', 'Maryam Ali'], seats: ['حتى ٦ طلاب', 'Up to 6 students'] },
-		{ day: ['الخميس', 'Thursday'], time: ['٧:٣٠ مساءً', '7:30 PM'], title: ['حلقة سرد ومراجعة الأجزاء', 'Ajza recitation & revision halaqa'], track: ['حفظ', 'Memorization'], teacher: ['أحمد سامي', 'Ahmed Samy'], seats: ['حتى ٦ طلاب', 'Up to 6 students'] },
-		{ day: ['الجمعة', 'Friday'], time: ['١١:٠٠ صباحًا', '11:00 AM'], title: ['حلقة سورة الكهف تلاوة وتدبرًا', 'Surah Al-Kahf recitation halaqa'], track: ['تلاوة وتجويد', 'Recitation & Tajweed'], teacher: ['بلال كريم', 'Bilal Karim'], seats: ['حتى ٦ طلاب', 'Up to 6 students'] }
+		{ day: ['السبت', 'Saturday'], time: ['١٠:٠٠ صباحًا', '10:00 AM'], title: ['حلقة القاعدة النورانية للأطفال', 'Noorani Qaida halaqa for kids'], track: ['قاعدة نورانية', 'Noorani Qaida'], teacher: ['الشيخ محمد الكومي', 'Sheikh Mohamed El-Koumi'], seats: ['حتى ٦ طلاب', 'Up to 6 students'] },
+		{ day: ['السبت', 'Saturday'], time: ['٧:٠٠ مساءً', '7:00 PM'], title: ['حلقة حفظ جزء عمّ وتبارك', 'Juz Amma & Tabarak hifz halaqa'], track: ['حفظ', 'Memorization'], teacher: ['الشيخ محمد الكومي', 'Sheikh Mohamed El-Koumi'], seats: ['حتى ٦ طلاب', 'Up to 6 students'] },
+		{ day: ['الأحد', 'Sunday'], time: ['٥:٠٠ مساءً', '5:00 PM'], title: ['حلقة تحفة الأطفال — أحكام التجويد', 'Tuhfat al-Atfal — tajweed rules'], track: ['تلاوة وتجويد', 'Recitation & Tajweed'], teacher: ['الشيخ محمد الكومي', 'Sheikh Mohamed El-Koumi'], seats: ['حتى ٦ طلاب', 'Up to 6 students'] },
+		{ day: ['الاثنين', 'Monday'], time: ['٨:٠٠ مساءً', '8:00 PM'], title: ['حلقة ورد الحفظ اليومي للكبار', 'Daily wird halaqa for adults'], track: ['حفظ', 'Memorization'], teacher: ['الشيخ محمد الكومي', 'Sheikh Mohamed El-Koumi'], seats: ['حتى ٦ طلاب', 'Up to 6 students'] },
+		{ day: ['الثلاثاء', 'Tuesday'], time: ['٤:٠٠ عصرًا', '4:00 PM'], title: ['حلقة تصحيح التلاوة من المصحف', 'Mushaf recitation correction'], track: ['تلاوة وتجويد', 'Recitation & Tajweed'], teacher: ['الشيخ محمد الكومي', 'Sheikh Mohamed El-Koumi'], seats: ['حتى ٦ طلاب', 'Up to 6 students'] },
+		{ day: ['الأربعاء', 'Wednesday'], time: ['٦:٠٠ مساءً', '6:00 PM'], title: ['حلقة العربية لغير الناطقين بها', 'Arabic for non-natives halaqa'], track: ['عربي لغير الناطقين', 'Arabic for non-natives'], teacher: ['الشيخ محمد الكومي', 'Sheikh Mohamed El-Koumi'], seats: ['حتى ٦ طلاب', 'Up to 6 students'] },
+		{ day: ['الخميس', 'Thursday'], time: ['٧:٣٠ مساءً', '7:30 PM'], title: ['حلقة سرد ومراجعة الأجزاء', 'Ajza recitation & revision halaqa'], track: ['حفظ', 'Memorization'], teacher: ['الشيخ محمد الكومي', 'Sheikh Mohamed El-Koumi'], seats: ['حتى ٦ طلاب', 'Up to 6 students'] },
+		{ day: ['الجمعة', 'Friday'], time: ['١١:٠٠ صباحًا', '11:00 AM'], title: ['حلقة سورة الكهف تلاوة وتدبرًا', 'Surah Al-Kahf recitation halaqa'], track: ['تلاوة وتجويد', 'Recitation & Tajweed'], teacher: ['الشيخ محمد الكومي', 'Sheikh Mohamed El-Koumi'], seats: ['حتى ٦ طلاب', 'Up to 6 students'] }
 	];
 
 	const steps: { icon: typeof CalendarCheck; title: Pair; desc: Pair }[] = [
@@ -139,7 +139,7 @@
 		<div class="ornament-line mx-auto mt-5 w-44"></div>
 		<div class="mt-12 grid grid-cols-1 gap-5 sm:grid-cols-2 xl:grid-cols-4">
 			{#each steps as step, i}
-				<article class="arch-top border bg-card px-6 pb-7 pt-11 text-center shadow-soft">
+				<article class="arch-top border bg-card px-6 pb-7 pt-6 text-center shadow-soft">
 					<span class="panel-deep mx-auto flex h-14 w-14 items-center justify-center rounded-full border border-gold/50">
 						<step.icon class="h-6 w-6 text-amber-200" />
 					</span>

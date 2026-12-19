@@ -13,7 +13,7 @@
 </script>
 
 <article
-	class="arch-card relative flex h-full flex-col overflow-hidden border border-gold/30 bg-card px-5 pb-5 pt-9 shadow-soft transition duration-300 hover:-translate-y-0.5 hover:shadow-lift"
+	class="arch-card relative flex h-full flex-col overflow-hidden border border-gold/30 bg-card px-5 pb-5 pt-6 shadow-soft transition duration-300 hover:-translate-y-0.5 hover:shadow-lift"
 >
 	<div class="pattern-star-light pointer-events-none absolute inset-x-0 top-0 h-28 opacity-80" aria-hidden="true"></div>
 	<div class="relative text-center">

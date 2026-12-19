@@ -64,7 +64,7 @@
 				<LocaleToggle />
 			</span>
 			<span
-				class="hidden min-[480px]:block [&>button]:border-white/20 [&>button]:bg-white/10 [&>button]:text-[var(--cream)] [&>button]:shadow-none"
+				class="block [&>button]:border-white/20 [&>button]:bg-white/10 [&>button]:text-[var(--cream)] [&>button]:shadow-none"
 			>
 				<ThemeToggle />
 			</span>
@@ -85,7 +85,7 @@
 			{/if}
 			<a
 				href="/book?trial=1"
-				class="gold-cta font-display flex min-h-11 items-center whitespace-nowrap rounded-full px-2.5 text-[13px] font-black transition hover:brightness-105 active:scale-[0.98] min-[400px]:px-4 sm:text-sm"
+				class="gold-cta font-display hidden min-h-11 min-[480px]:flex items-center whitespace-nowrap rounded-full px-2.5 text-[13px] font-black transition hover:brightness-105 active:scale-[0.98] min-[400px]:px-4 sm:text-sm"
 			>
 				{i18n.pick('ابدأ مجانًا', 'Start free')}
 			</a>

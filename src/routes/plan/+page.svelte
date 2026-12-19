@@ -150,7 +150,7 @@
 			<h3 class="mt-16 text-center font-display text-[clamp(1.3rem,4vw,1.8rem)] font-black">{i18n.pick('اختر إيقاعك — والمدد تقريبية مع المراجعة', 'Choose your pace — durations are approximate, revision included')}</h3>
 			<div class="mt-7 grid grid-cols-1 gap-4 sm:grid-cols-3">
 				{#each paces as pace, i}
-					<article class="arch-top border bg-card px-5 pb-6 pt-10 text-center shadow-soft {i === 1 ? 'border-gold/70 ring-2 ring-gold/30' : ''}">
+					<article class="arch-top border bg-card px-5 pb-6 pt-6 text-center shadow-soft {i === 1 ? 'border-gold/70 ring-2 ring-gold/30' : ''}">
 						<BookOpen class="mx-auto h-6 w-6 text-primary" />
 						<p class="mt-3 font-display text-lg font-black">{i18n.pick(...pace.amount)}</p>
 						<p class="mt-1 font-display font-bold text-gold-grad">{i18n.pick(...pace.time)}</p>
@@ -219,7 +219,7 @@
 					<p class="font-display text-sm font-bold text-primary">{i18n.pick('ابدأ اليوم', 'Start today')}</p>
 					<h2 class="mt-1 font-display text-[clamp(1.4rem,4.5vw,2rem)] font-black">{i18n.pick('حصتك التجريبية الأولى مجانية', 'Your first trial class is free')}</h2>
 					<p class="mt-2 max-w-xl text-muted-foreground">
-						{i18n.pick('حصة تجريبية ٣٠ دقيقة نحدد فيها مستواك ومقدار وردك، ثم تختار باقتك: حصص فردية مباشرة ٤٥ دقيقة من ٨ دولارات للحصة.', 'A 30-minute trial to assess your level and set your wird, then choose your package: live 45-minute 1-on-1 sessions from $8 per session.')}
+						{i18n.pick('حصة تجريبية ٣٠ دقيقة نحدد فيها مستواك ومقدار وردك، ثم تختار باقتك: حصص فردية مباشرة ٤٥ دقيقة مع الشيخ محمد الكومي من ١١٠ جنيهات للحصة.', 'A 30-minute trial to assess your level and set your wird, then choose your package: live 45-minute 1-on-1 sessions with Sheikh Mohamed El-Koumi from 110 EGP per session.')}
 					</p>
 				</div>
 				<div class="grid grid-cols-1 gap-3">

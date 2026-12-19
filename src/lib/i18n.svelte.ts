@@ -3,7 +3,7 @@ import type { Locale } from '#lib/shared/format.ts';
 const dict = {
 	ar: {
 		brand: 'نور', brandSub: 'Noor Quran',
-		nav_tracks: 'المسارات', nav_plan: 'خطة الحفظ', nav_library: 'المكتبة والمسارات', nav_halaqat: 'الحلقات المباشرة', nav_about: 'عن المعلّم', nav_teachers: 'المعلّمون', nav_pricing: 'الباقات',
+		nav_tracks: 'المسارات', nav_plan: 'خطة الحفظ', nav_library: 'المكتبة والمسارات', nav_halaqat: 'الحلقات المباشرة', nav_about: 'عن الشيخ محمد', nav_teachers: 'الشيخ محمد الكومي', nav_pricing: 'الباقات',
 		nav_faq: 'الأسئلة الشائعة', nav_contact: 'تواصل معنا', nav_login: 'تسجيل الدخول',
 		nav_trial: 'حصة تجريبية مجانية', nav_dashboard: 'لوحتي', nav_teacher: 'لوحة المعلّم',
 		nav_logout: 'تسجيل الخروج', book_now: 'احجز الآن', free: 'مجاني',
@@ -14,7 +14,7 @@ const dict = {
 	},
 	en: {
 		brand: 'Noor', brandSub: 'نور للقرآن',
-		nav_tracks: 'Tracks', nav_plan: 'Memorization plan', nav_library: 'Library & tracks', nav_halaqat: 'Live halaqat', nav_about: 'About the teacher', nav_teachers: 'Teachers', nav_pricing: 'Packages',
+		nav_tracks: 'Tracks', nav_plan: 'Memorization plan', nav_library: 'Library & tracks', nav_halaqat: 'Live halaqat', nav_about: 'About the Sheikh', nav_teachers: 'Sheikh Mohamed', nav_pricing: 'Packages',
 		nav_faq: 'FAQ', nav_contact: 'Contact', nav_login: 'Sign in',
 		nav_trial: 'Free trial class', nav_dashboard: 'My dashboard', nav_teacher: 'Teacher panel',
 		nav_logout: 'Sign out', book_now: 'Book now', free: 'Free',

@@ -110,7 +110,7 @@
 			<div class="mt-12 grid grid-cols-1 gap-5 sm:grid-cols-2 xl:grid-cols-4">
 				{#each TRACKS as track}
 					{@const Icon = trackIcons[track.id]}
-					<article class="arch-card flex h-full flex-col border bg-card px-6 pb-7 pt-12 text-center shadow-soft transition hover:border-gold/60 hover:shadow-lift">
+					<article class="arch-card flex h-full flex-col border bg-card px-6 pb-7 pt-6 text-center shadow-soft transition hover:border-gold/60 hover:shadow-lift">
 						<span class="panel-deep mx-auto flex h-16 w-16 items-center justify-center rounded-full border border-gold/50">
 							<Icon class="h-7 w-7 text-amber-200" />
 						</span>

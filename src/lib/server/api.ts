@@ -42,7 +42,7 @@ export function createApi(platform?: App.Platform | null) {
 		.get('/packages', async (c) => {
 			const rows = await db.select().from(s.packages)
 				.where(eq(s.packages.active, true)).orderBy(asc(s.packages.sort));
-			return c.json({ packages: rows });
+			return c.json({ packages: rows.map(({ priceUsd: _legacyUsd, ...pkg }) => pkg) });
 		})
 		.get('/availability', zValidator('query', z.object({
 			teacherId: z.string().min(1), track: trackEnum,
@@ -235,7 +235,7 @@ export function createApi(platform?: App.Platform | null) {
 				subscriptions: subs.map((r) => ({
 					id: r.sub.id, studentName: r.sub.studentName, studentEmail: r.sub.studentEmail,
 					packageNameAr: r.pkg.nameAr, packageNameEn: r.pkg.nameEn, mode: r.pkg.mode,
-					priceUsd: r.pkg.priceUsd, totalSessions: r.sub.totalSessions,
+					priceEgp: r.pkg.priceEgp, totalSessions: r.sub.totalSessions,
 					usedSessions: r.sub.usedSessions,
 					remaining: remainingSessions(r.sub.totalSessions, r.sub.usedSessions),
 					status: r.sub.status, createdAt: r.sub.createdAt.toISOString()

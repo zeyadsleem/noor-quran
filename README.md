@@ -4,7 +4,9 @@ Arabic-first (RTL) platform for live online Quran classes with an English (LTR) 
 **حفظ** (memorization), **تلاوة وتجويد** (recitation & tajweed), **قاعدة نورانية**
 (Noorani Qaida for kids/beginners) and **عربي لغير الناطقين** (Arabic for non-natives).
 
-Calendly-style booking (track → teacher or "any available" → free trial or monthly
+One teacher: **الشيخ محمد الكومي** (Sheikh Mohamed El-Koumi), graduate of the
+Faculty of Education in Tafahna Al-Ashraf, Al-Azhar University, who follows every
+student personally. Calendly-style booking (track → free trial or monthly
 package → timezone-aware slots → details → confirmation with booking reference),
 1-on-1 and small-group classes (capacity + seats left), double-booking prevention,
 student dashboard with package balance and memorization progress, and a
@@ -38,7 +40,7 @@ bun run dev        # http://localhost:5173
 ```
 
 The database self-provisions on first request: the bundled Drizzle migration is
-applied and demo data is seeded (7 teachers, 8 packages, students, past/upcoming
+applied and demo data is seeded (1 teacher — Sheikh Mohamed El-Koumi, 8 packages, students, past/upcoming
 lessons, progress, reminders) unless `SEED_DEMO=false`.
 
 ### Demo accounts (seeded, documented on purpose)
@@ -62,14 +64,14 @@ bun run screenshots    # screenshots + mobile layout audit (dev server must run)
 
 ## Routes
 
-- `/` landing (hero, how it works, tracks, teachers, pricing, FAQ, demo testimonials)
-- `/teachers` directory with track/language filters · `/pricing` packages
+- `/` landing (hero, how it works, tracks, the sheikh, pricing, FAQ, demo testimonials)
+- `/teachers` Sheikh Mohamed El-Koumi profile (the one teacher) · `/pricing` packages
 - `/book` booking flow (`?trial=1`, `?track=`, `?teacher=`, `?package=`, `?mode=`)
 - `/contact` WhatsApp/email/phone + form · `/login` · `/signup`
 - `/dashboard`, `/dashboard/lessons`, `/dashboard/progress` (student)
 - `/teacher`, `/teacher/lessons`, `/teacher/students`, `/teacher/schedule`,
   `/teacher/packages` (teacher/admin, incl. reminders outbox)
-- API: `GET /api/health|teachers|packages|availability`, `POST /api/bookings`
+- API: `GET /api/health|teachers|packages|availability` (teachers returns the single sheikh), `POST /api/bookings`
   (201 + reference, 409 `slot_taken`/`group_full`), `POST /api/contact`,
   `GET /api/me`, `POST /api/me/progress`, `PATCH /api/lessons/:id/cancel|reschedule`,
   `GET /api/admin/overview`, `PATCH /api/admin/lessons/:id`,
@@ -77,9 +79,9 @@ bun run screenshots    # screenshots + mobile layout audit (dev server must run)
 
 ## Pricing model
 
-Monthly packages of 4/8/12/20 live 45-minute sessions. 1-on-1: $48/$88/$120/$180
-($12→$9 per session); group (≤6 students): $24/$44/$60/$90. Approximate EGP
-equivalents are shown next to USD prices. A free 30-minute trial class is the
+Monthly packages of 4/8/12/20 live 45-minute sessions, priced in Egyptian
+pounds only. 1-on-1: 600/1,100/1,500/2,200 EGP; group (≤6 students):
+300/550/750/1,100 EGP. A free 30-minute trial class is the
 main entry point. A session is reserved from the package balance at booking and
 returned on cancellation before class; completion/no-show keeps it consumed.
 

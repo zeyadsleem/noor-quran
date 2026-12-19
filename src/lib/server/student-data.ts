@@ -67,7 +67,7 @@ export async function loadAdmin(locals: App.Locals, platform?: App.Platform | nu
 		students: [...students.values()],
 		subscriptions: subs.map((r) => ({
 			id: r.sub.id, studentName: r.sub.studentName, studentEmail: r.sub.studentEmail,
-			packageNameAr: r.pkg.nameAr, packageNameEn: r.pkg.nameEn, mode: r.pkg.mode, priceUsd: r.pkg.priceUsd,
+			packageNameAr: r.pkg.nameAr, packageNameEn: r.pkg.nameEn, mode: r.pkg.mode, priceEgp: r.pkg.priceEgp,
 			totalSessions: r.sub.totalSessions, usedSessions: r.sub.usedSessions,
 			remaining: remainingSessions(r.sub.totalSessions, r.sub.usedSessions), status: r.sub.status
 		})),

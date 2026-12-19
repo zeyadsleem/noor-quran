@@ -67,5 +67,5 @@
 	{/each}
 </div>
 {#if !filtered.length}
-	<p class="arch-card pattern-star-light mt-5 border border-dashed border-gold/40 bg-card px-5 pb-10 pt-14 text-center text-muted-foreground shadow-soft">{i18n.pick('لا يوجد طلاب مطابقون.', 'No matching students.')}</p>
+	<p class="arch-card pattern-star-light mt-5 border border-dashed border-gold/40 bg-card px-5 pb-6 pt-6 text-center text-muted-foreground shadow-soft">{i18n.pick('لا يوجد طلاب مطابقون.', 'No matching students.')}</p>
 {/if}

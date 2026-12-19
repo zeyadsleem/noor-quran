@@ -34,7 +34,6 @@
 
 	// Hero counters (demo-labelled in the UI; fallbacks keep the strip sensible before seeding)
 	const studentsTotal = $derived(data.teachers.reduce((s, t) => s + t.studentsCount, 0) || 1200);
-	const teachersTotal = $derived(data.teachers.length || 12);
 	const avgRating = $derived(
 		data.teachers.length
 			? data.teachers.reduce((s, t) => s + t.rating, 0) / data.teachers.length
@@ -85,13 +84,13 @@
 		{ qAr: 'هل الحصة التجريبية مجانية فعلًا؟', qEn: 'Is the trial class really free?', aAr: 'نعم، حصة تجريبية مجانية مدتها ٣٠ دقيقة لتحديد مستواك والتعرف على المعلّم وطريقة التدريس قبل اختيار أي باقة.', aEn: 'Yes — a free 30-minute trial to assess your level and meet your teacher before choosing any package.' },
 		{ qAr: 'ما الفرق بين الفردي والجماعي؟', qEn: '1-on-1 vs group?', aAr: 'الفردي خطة شخصية كاملة مع المعلّم. الجماعي مجموعة صغيرة حتى ٦ طلاب في نفس المسار والمستوى تقريبًا، بسعر أقل.', aEn: '1-on-1 is a fully personal plan. Group classes are small (up to 6 students) in the same track at a similar level, for less.' },
 		{ qAr: 'هل أستطيع تغيير موعد الحصة؟', qEn: 'Can I reschedule?', aAr: 'نعم، من لوحتك يمكنك إعادة جدولة أو إلغاء أي حصة قادمة قبل موعدها، ويعود رصيد الحصة إلى باقتك عند الإلغاء.', aEn: 'Yes — reschedule or cancel any upcoming class from your dashboard before it starts; cancelling returns the session to your package balance.' },
-		{ qAr: 'بأي لغات يتم التدريس؟', qEn: 'Which languages do teachers speak?', aAr: 'معلّمونا يدرّسون بالعربية، وكثير منهم بالإنجليزية أيضًا، وبعضهم بالفرنسية أو الأردية. يمكنك تصفية المعلّمين حسب اللغة.', aEn: 'Our teachers teach in Arabic, many also in English, and some in French or Urdu. Filter the directory by language.' },
-		{ qAr: 'كيف أدفع؟', qEn: 'How do I pay?', aAr: 'الباقات شهرية بالدولار مع ما يعادلها تقريبًا بالجنيه المصري. تواصل معنا عبر واتساب لإتمام الدفع وتفعيل باقتك.', aEn: 'Monthly packages in USD with an approximate EGP equivalent. Message us on WhatsApp to complete payment and activate your package.' }
+		{ qAr: 'من الذي سيعلّمني؟', qEn: 'Who will teach me?', aAr: 'الشيخ محمد الكومي بنفسه، خريج كلية التربية بتفهنا الأشراف، جامعة الأزهر. هو من يتابع وردك وتسميعك ومراجعتك من أول حصة.', aEn: 'Sheikh Mohamed El-Koumi himself, a graduate of the Faculty of Education in Tafahna Al-Ashraf, Al-Azhar University. He follows your wird, recitation and revision from the first class.' },
+		{ qAr: 'كيف أدفع؟', qEn: 'How do I pay?', aAr: 'الباقات شهرية بالجنيه المصري. تواصل معنا عبر واتساب لإتمام الدفع وتفعيل باقتك.', aEn: 'Monthly packages priced in Egyptian pounds (EGP). Message us on WhatsApp to complete payment and activate your package.' }
 	];
 	const testimonials = [
 		{ nameAr: 'أم آدم — القاهرة', nameEn: 'Umm Adam — Cairo', textAr: 'ابني كان يرفض الحفظ، وبعد شهرين مع القاعدة النورانية صار يقرأ بنفسه ويطلب الحصة.', textEn: 'My son used to resist memorizing; after two months of Noorani Qaida he reads by himself and asks for class.' },
 		{ nameAr: 'خالد — الرياض', nameEn: 'Khalid — Riyadh', textAr: 'خطة الحفظ المرنة ناسبت دوامي، والمتابعة الأسبوعية خلّت المراجعة ثابتة ما بتتقطعش.', textEn: 'The flexible memorization plan fits my work, and weekly follow-up keeps my revision consistent.' },
-		{ nameAr: 'Sarah — London', nameEn: 'Sarah — London', textAr: 'بدأت العربية من الصفر، والآن أقرأ السور القصيرة وأفهم معانيها. المعلّمة صبورة جدًا.', textEn: 'I started Arabic from zero and now read short surahs and understand them. My teacher is so patient.' }
+		{ nameAr: 'Sarah — London', nameEn: 'Sarah — London', textAr: 'بدأت العربية من الصفر، والآن أقرأ السور القصيرة وأفهم معانيها. الشيخ محمد صبور جدًا.', textEn: 'I started Arabic from zero and now read short surahs and understand them. Sheikh Mohamed is so patient.' }
 	];
 </script>
 
@@ -121,8 +120,8 @@
 				</h1>
 				<p class="mt-4 max-w-xl text-base leading-8 text-white/75 sm:text-lg sm:leading-9">
 					{i18n.pick(
-						'وردٌ يومي محسوب، مراجعة لا تنقطع، وحصص مباشرة فردية وجماعية مع معلّمين متخصصين في الحفظ والتلاوة والتجويد والقاعدة النورانية — من أي مكان في العالم.',
-						'A measured daily wird, revision that never breaks, and live 1-on-1 and group classes with specialist teachers in memorization, recitation, tajweed and Noorani Qaida — from anywhere in the world.'
+						'وردٌ يومي محسوب، مراجعة لا تنقطع، وحصص مباشرة فردية وجماعية مع الشيخ محمد الكومي، خريج كلية التربية بتفهنا الأشراف، جامعة الأزهر — يتابعك بنفسه في الحفظ والتلاوة والتجويد والقاعدة النورانية.',
+						'A measured daily wird, revision that never breaks, and live 1-on-1 and group classes with Sheikh Mohamed El-Koumi, graduate of the Faculty of Education in Tafahna Al-Ashraf, Al-Azhar University — following you personally.'
 					)}
 				</p>
 				<p class="font-ayah mt-6 text-[clamp(1.35rem,4.5vw,1.8rem)] leading-relaxed text-[var(--cream)]">
@@ -154,7 +153,7 @@
 				</ul>
 				<!-- Counters (demo) -->
 				<div class="mt-10 border-t border-white/10 pt-6">
-					<dl class="grid max-w-lg grid-cols-3 gap-4">
+					<dl class="grid max-w-lg grid-cols-3 gap-3 text-center sm:gap-4">
 						<div>
 							<dd class="font-display text-gold-grad text-2xl font-black sm:text-3xl" dir="ltr">
 								{fmt(studentsTotal)}+
@@ -162,14 +161,14 @@
 							<dt class="mt-1 text-xs leading-5 text-white/60">{i18n.pick('طالب وطالبة', 'students')}</dt>
 						</div>
 						<div>
-							<dd class="font-display text-gold-grad text-2xl font-black sm:text-3xl" dir="ltr">
-								{fmt(teachersTotal)}
+							<dd class="font-display text-gold-grad whitespace-nowrap text-base font-black leading-9 min-[400px]:text-lg sm:text-xl">
+								{i18n.pick('متابعة شخصية', 'Personal follow-up')}
 							</dd>
-							<dt class="mt-1 text-xs leading-5 text-white/60">{i18n.pick('معلّم ومعلّمة', 'teachers')}</dt>
+							<dt class="mt-1 text-xs leading-5 text-white/60">{i18n.pick('من الشيخ محمد الكومي بنفسه', 'by Sheikh Mohamed El-Koumi himself')}</dt>
 						</div>
 						<div>
 							<dd
-								class="font-display text-gold-grad flex items-center gap-1 text-2xl font-black sm:text-3xl"
+								class="font-display text-gold-grad flex items-center justify-center gap-1 text-2xl font-black sm:text-3xl"
 								dir="ltr"
 							>
 								{avgRating.toFixed(1)}<Star class="h-5 w-5 fill-gold text-gold" />
@@ -177,7 +176,7 @@
 							<dt class="mt-1 text-xs leading-5 text-white/60">{i18n.pick('متوسط التقييم', 'average rating')}</dt>
 						</div>
 					</dl>
-					<p class="mt-3 text-[11px] text-white/40">
+					<p class="mt-3 max-w-lg text-center text-[11px] text-white/40">
 						{i18n.pick('أرقام تجريبية للعرض', 'Demo figures for illustration')}
 					</p>
 				</div>
@@ -192,17 +191,16 @@
 						width="1600"
 						height="760"
 						fetchpriority="high"
-						class="h-64 w-full object-cover min-[480px]:h-80 lg:h-[30rem]"
+						class="h-64 w-full object-cover object-[68%_center] min-[480px]:h-80 lg:h-[30rem] lg:object-[72%_center]"
 					/>
 					<div
 						class="absolute inset-0 bg-gradient-to-t from-[oklch(0.14_0.035_168/0.88)] via-transparent to-transparent"
 						aria-hidden="true"
 					></div>
-					<figcaption class="absolute inset-x-0 bottom-0 px-5 pb-5 text-center sm:px-8">
-						<p class="font-ayah text-[clamp(1.2rem,4vw,1.6rem)] leading-relaxed text-[var(--cream)]">
+					<figcaption class="absolute inset-x-0 bottom-0 px-4 pb-4 text-center sm:px-8 sm:pb-5">
+						<p class="font-ayah inline-block max-w-full rounded-full border border-gold/35 bg-[oklch(0.1_0.03_168/0.55)] px-4 py-1.5 text-[clamp(1.05rem,3.6vw,1.45rem)] leading-relaxed text-[var(--cream)] backdrop-blur-sm sm:px-5">
 							﴿ خَيْرُكُمْ مَنْ تَعَلَّمَ الْقُرْآنَ وَعَلَّمَهُ ﴾
 						</p>
-						<div class="ornament-line mx-auto mt-3 w-28" aria-hidden="true"></div>
 					</figcaption>
 				</figure>
 			</div>
@@ -231,7 +229,7 @@
 					class="ornament-line absolute inset-x-16 top-10 hidden md:block"
 					aria-hidden="true"
 				></div>
-				{#each [{ icon: CalendarCheck, nAr: '١', nEn: '1', tAr: 'احجز حصتك التجريبية', tEn: 'Book your free trial', dAr: 'اختر المسار والمعلّم والوقت المناسب لمنطقتك الزمنية في أقل من دقيقة.', dEn: 'Pick a track, teacher and a time that suits your timezone in under a minute.' }, { icon: Video, nAr: '٢', nEn: '2', tAr: 'قابل معلّمك وحدّد مستواك', tEn: 'Meet your teacher, set your level', dAr: 'حصة فيديو مباشرة لتحديد مستواك ووضع خطة ورد يومية تناسب هدفك ووقتك.', dEn: 'A live video class to assess your level and set a daily wird plan for your goal and schedule.' }, { icon: TrendingUp, nAr: '٣', nEn: '3', tAr: 'تابع وردك ومراجعتك', tEn: 'Follow your wird & revision', dAr: 'ما حفظته، ما تراجعه، ومواعيد حصصك القادمة — كلها في لوحة واحدة واضحة.', dEn: 'What you memorized, what you revise, and your upcoming classes — all in one clear dashboard.' }] as step}
+				{#each [{ icon: CalendarCheck, nAr: '١', nEn: '1', tAr: 'احجز حصتك التجريبية', tEn: 'Book your free trial', dAr: 'اختر المسار والوقت المناسب لمنطقتك الزمنية في أقل من دقيقة، وحصتك مع الشيخ محمد الكومي.', dEn: 'Pick a track and a time that suits your timezone in under a minute — your class is with Sheikh Mohamed El-Koumi.' }, { icon: Video, nAr: '٢', nEn: '2', tAr: 'قابل الشيخ محمد وحدّد مستواك', tEn: 'Meet Sheikh Mohamed, set your level', dAr: 'حصة فيديو مباشرة لتحديد مستواك ووضع خطة ورد يومية تناسب هدفك ووقتك.', dEn: 'A live video class to assess your level and set a daily wird plan for your goal and schedule.' }, { icon: TrendingUp, nAr: '٣', nEn: '3', tAr: 'تابع وردك ومراجعتك', tEn: 'Follow your wird & revision', dAr: 'ما حفظته، ما تراجعه، ومواعيد حصصك القادمة — كلها في لوحة واحدة واضحة.', dEn: 'What you memorized, what you revise, and your upcoming classes — all in one clear dashboard.' }] as step}
 					{@const Icon = step.icon}
 					<div
 						class="relative rounded-[1.75rem] border border-gold/25 bg-card p-6 pt-8 text-center shadow-soft"
@@ -282,7 +280,7 @@
 				{#each TRACKS as t, i}
 					{@const Icon = trackIcons[i]}
 					<article
-						class="arch-card relative flex h-full flex-col overflow-hidden border border-gold/30 bg-card px-5 pb-5 pt-9 text-center shadow-soft transition duration-300 hover:-translate-y-0.5 hover:shadow-lift"
+						class="arch-card relative flex h-full flex-col overflow-hidden border border-gold/30 bg-card px-5 pb-5 pt-6 text-center shadow-soft transition duration-300 hover:-translate-y-0.5 hover:shadow-lift"
 					>
 						<div
 							class="pattern-star-light pointer-events-none absolute inset-x-0 top-0 h-28 opacity-80"
@@ -361,7 +359,7 @@
 					</div>
 				</div>
 				<div
-					class="arch-card relative bg-[var(--cream)] px-5 pb-5 pt-9 text-[oklch(0.19_0.03_165)] shadow-lift ring-1 ring-gold/50 sm:px-6"
+					class="relative rounded-[1.75rem] bg-[var(--cream)] px-5 py-5 text-[oklch(0.19_0.03_165)] shadow-lift ring-1 ring-gold/50 sm:px-6"
 				>
 					<div class="flex items-center justify-between gap-3">
 						<h3 class="font-display font-black">{i18n.pick('ورد اليوم — مثال', "Today's wird — example")}</h3>
@@ -369,11 +367,11 @@
 							{i18n.pick('عرض تجريبي', 'Demo preview')}
 						</Badge>
 					</div>
-					<div class="ornament-line my-4" aria-hidden="true"></div>
+					<div class="ornament-line my-3" aria-hidden="true"></div>
 					<ul class="grid gap-2">
 						{#each wirdRows as row}
 							<li
-								class="flex min-h-14 items-center gap-3 rounded-2xl border border-gold/25 bg-white/70 px-3.5 py-2.5"
+								class="flex min-h-12 items-center gap-3 rounded-2xl border border-gold/25 bg-white/70 px-3.5 py-2"
 							>
 								<span
 									class="flex h-7 w-7 shrink-0 items-center justify-center rounded-full {row.done
@@ -394,7 +392,7 @@
 							</li>
 						{/each}
 					</ul>
-					<div class="mt-5">
+					<div class="mt-4">
 						<div class="flex items-center justify-between text-xs font-bold">
 							<span>{i18n.pick('إنجاز اليوم', "Today's progress")}</span>
 							<span dir="ltr">50%</span>
@@ -487,24 +485,24 @@
 			<div class="flex flex-wrap items-end justify-between gap-4">
 				<div class="min-w-0">
 					<p class="text-sm font-black text-amber-700 dark:text-amber-400">
-						{i18n.pick('أهل القرآن', 'People of the Quran')}
+						{i18n.pick('معلّمك في نور', 'Your teacher at Noor')}
 					</p>
 					<h2 class="font-display mt-2 text-[clamp(1.6rem,5vw,2.4rem)] font-black">
-						{i18n.pick('معلّمون يرافقونك في الرحلة', 'Teachers who walk with you')}
+						{i18n.pick('تعرّف على الشيخ محمد الكومي', 'Meet Sheikh Mohamed El-Koumi')}
 					</h2>
 					<p class="mt-1 text-muted-foreground">
-						{i18n.pick('اختر معلّمك حسب المسار واللغة والمواعيد.', 'Choose by track, language and availability.')}
+						{i18n.pick('خريج كلية التربية بتفهنا الأشراف، جامعة الأزهر — يتابع كل طالب بنفسه، من أول ورد إلى إتمام الحفظ.', 'Graduate of the Faculty of Education in Tafahna Al-Ashraf, Al-Azhar University — he follows every student personally, from the first wird to completing memorization.')}
 					</p>
 				</div>
 				<div class="flex flex-wrap gap-2">
 					<Button href="/about" variant="outline" class="rounded-full">{i18n.t('nav_about')}</Button>
 					<Button href="/teachers" variant="outline" class="rounded-full">
-						{i18n.pick('كل المعلّمين', 'All teachers')}
+						{i18n.pick('صفحة الشيخ محمد', 'Sheikh Mohamed profile')}
 					</Button>
 				</div>
 			</div>
-			<div class="mt-10 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
-				{#each data.teachers.slice(0, 3) as teacher}<TeacherCard {teacher} />{/each}
+			<div class="mx-auto mt-10 max-w-xl">
+				{#each data.teachers.slice(0, 1) as teacher}<TeacherCard {teacher} />{/each}
 			</div>
 		</div>
 	</section>
@@ -521,8 +519,8 @@
 				</h2>
 				<p class="mx-auto mt-2 max-w-xl text-muted-foreground">
 					{i18n.pick(
-						'ابدأ بحصة تجريبية مجانية، ثم اختر عدد الحصص المناسب. الأسعار بالدولار مع ما يعادلها تقريبًا بالجنيه.',
-						'Start with a free trial, then pick your session count. Prices in USD with approximate EGP equivalents.'
+						'ابدأ بحصة تجريبية مجانية، ثم اختر عدد الحصص المناسب. كل الأسعار بالجنيه المصري.',
+						'Start with a free trial, then pick your session count. All prices in Egyptian pounds (EGP).'
 					)}
 				</p>
 				<div class="mx-auto mt-4 flex w-40 items-center gap-2" aria-hidden="true">
@@ -586,7 +584,7 @@
 		<div class="mt-10 grid gap-4 md:grid-cols-3">
 			{#each testimonials as t}
 				<article
-					class="arch-card relative overflow-hidden border border-gold/30 bg-card px-6 pb-6 pt-9 shadow-soft"
+					class="arch-card relative overflow-hidden border border-gold/30 bg-card px-6 pb-6 pt-6 shadow-soft"
 				>
 					<div
 						class="pattern-star-light pointer-events-none absolute inset-x-0 top-0 h-24 opacity-80"
@@ -666,8 +664,8 @@
 				</h2>
 				<p class="mx-auto mt-3 max-w-lg leading-8 text-white/75">
 					{i18n.pick(
-						'٣٠ دقيقة مع معلّم متخصص، بدون أي التزام. اختر وقتك الآن وابدأ أول ورد.',
-						'30 minutes with a specialist teacher, no commitment. Pick your time now and start your first wird.'
+						'٣٠ دقيقة مع الشيخ محمد الكومي، بدون أي التزام. اختر وقتك الآن وابدأ أول ورد.',
+						'30 minutes with Sheikh Mohamed El-Koumi, no commitment. Pick your time now and start your first wird.'
 					)}
 				</p>
 				<div class="mt-7 flex flex-col justify-center gap-3 min-[480px]:flex-row">

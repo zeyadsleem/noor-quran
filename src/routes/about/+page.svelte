@@ -52,7 +52,7 @@
 	];
 </script>
 
-<svelte:head><title>{i18n.pick('عن المعلّم | نور', 'About the teacher | Noor')}</title></svelte:head>
+<svelte:head><title>{i18n.pick('عن الشيخ محمد الكومي | نور', 'About Sheikh Mohamed El-Koumi | Noor')}</title></svelte:head>
 <Header user={data.user} role={data.role} />
 
 <main>
@@ -61,10 +61,10 @@
 		<div class="pattern-star absolute inset-0" aria-hidden="true"></div>
 		<div class="relative mx-auto grid w-full max-w-7xl grid-cols-1 items-center gap-10 px-4 py-14 sm:px-6 lg:grid-cols-[1.1fr_0.9fr] lg:py-20">
 			<div class="min-w-0">
-				<p class="font-display text-sm font-bold text-gold-grad">{i18n.pick('عن المعلّم', 'About the teacher')}</p>
+				<p class="font-display text-sm font-bold text-gold-grad">{i18n.pick('عن الشيخ محمد الكومي', 'About Sheikh Mohamed El-Koumi')}</p>
 				<h1 class="mt-3 font-display text-[clamp(2rem,7vw,3.4rem)] font-black leading-[1.3]">
-					{i18n.pick('أحمد سامي', 'Ahmed Samy')}<br />
-					<span class="text-gold-grad">{i18n.pick('معلّم حفظ وتجويد', 'Memorization & tajweed teacher')}</span>
+					{i18n.pick('الشيخ محمد الكومي', 'Sheikh Mohamed El-Koumi')}<br />
+					<span class="text-gold-grad">{i18n.pick('خريج كلية التربية بتفهنا الأشراف، جامعة الأزهر', 'Graduate of the Faculty of Education in Tafahna Al-Ashraf, Al-Azhar University')}</span>
 				</h1>
 				<div class="ornament-line mt-6 w-44"></div>
 				<p class="font-ayah mt-6 text-[clamp(1.25rem,4vw,1.7rem)] leading-[2]">
@@ -76,7 +76,7 @@
 				</p>
 				<div class="mt-8 flex flex-wrap gap-3">
 					<a href="/book?trial=1" class="gold-cta inline-flex min-h-12 items-center rounded-full px-7 font-display font-black">{i18n.pick('احجز حصة تجريبية معي', 'Book a trial class with me')}</a>
-					<a href="/teachers" class="inline-flex min-h-12 items-center rounded-full border border-amber-100/40 px-7 font-display font-bold text-amber-50 transition hover:bg-white/10">{i18n.pick('تعرّف على باقي المعلّمين', 'Meet the other teachers')}</a>
+					<a href="/plan" class="inline-flex min-h-12 items-center rounded-full border border-amber-100/40 px-7 font-display font-bold text-amber-50 transition hover:bg-white/10">{i18n.pick('شاهد خطة الحفظ', 'See the memorization plan')}</a>
 				</div>
 			</div>
 			<div class="mx-auto w-full max-w-md min-w-0 lg:max-w-none">
@@ -89,7 +89,7 @@
 	<section class="mx-auto w-full max-w-6xl px-4 pt-12 sm:px-6">
 		<div class="grid grid-cols-2 gap-4 lg:grid-cols-4">
 			{#each stats as stat}
-				<div class="arch-top border bg-card px-4 pb-6 pt-9 text-center shadow-soft">
+				<div class="arch-top border bg-card px-4 pb-6 pt-6 text-center shadow-soft">
 					<p class="font-display text-[clamp(1.8rem,6vw,2.6rem)] font-black text-gold-grad">{i18n.pick(...stat.value)}</p>
 					<p class="mt-1 text-sm text-muted-foreground">{i18n.pick(...stat.label)}</p>
 				</div>
@@ -107,7 +107,7 @@
 				<div class="mt-6 grid grid-cols-1 gap-4 text-muted-foreground">
 					<p>{i18n.pick('تعلّمت القرآن في حلقات المسجد صغيرًا: وردٌ يومي صغير، وتسميع على الشيخ، ومراجعة لا تُترك مهما ضاق الوقت. تلك الطريقة البسيطة الثابتة هي التي صنعت حفظًا بقي، وهي نفسها ما أبني عليه حصصي اليوم.', 'I learned the Quran in mosque halaqat as a child: a small daily wird, recitation to the sheikh, and revision never dropped however tight time was. That simple, steady method made memorization that lasted — and it is what my classes are built on today.')}</p>
 					<p>{i18n.pick('على مدى سنوات من التعليم المباشر وعبر الإنترنت، رافقت أطفالًا يبدؤون من الحروف، وكبارًا مشغولين يسرقون نصف ساعة يوميًا لوردهم، وطلابًا أتمّوا أجزاء كاملة سردًا ومراجعة. القاسم المشترك بين كل من نجح لم يكن السرعة، بل الثبات.', 'Over years of teaching in person and online, I have accompanied children starting from the letters, busy adults carving out half an hour a day for their wird, and students who completed whole ajza in recitation and revision. What everyone who succeeded shared was not speed — it was steadiness.')}</p>
-					<p>{i18n.pick('لذلك أسّست «نور» على فكرة واحدة: منهج واضح المستويات، ومعلّم ثابت يعرف طالبَه، ومتابعة مكتوبة تجعل التقدّم مرئيًا أسبوعًا بعد أسبوع.', 'That is why Noor is built on one idea: a curriculum with clear levels, a consistent teacher who knows the student, and written follow-up that makes progress visible week after week.')}</p>
+					<p>{i18n.pick('أنا الشيخ محمد الكومي، خريج كلية التربية بتفهنا الأشراف، جامعة الأزهر. لذلك أسّست «نور» على فكرة واحدة: منهج واضح المستويات، ومعلّم واحد ثابت يعرف طالبَه ويتابعه بنفسه، ومتابعة مكتوبة تجعل التقدّم مرئيًا أسبوعًا بعد أسبوع.', 'I am Sheikh Mohamed El-Koumi, a graduate of the Faculty of Education in Tafahna Al-Ashraf, Al-Azhar University. That is why Noor is built on one idea: a curriculum with clear levels, one consistent teacher who knows and follows the student personally, and written follow-up that makes progress visible week after week.')}</p>
 				</div>
 			</div>
 
@@ -138,7 +138,7 @@
 		<div class="ornament-line mx-auto mt-5 w-44"></div>
 		<div class="mt-12 grid grid-cols-1 gap-5 sm:grid-cols-2 xl:grid-cols-4">
 			{#each principles as principle}
-				<article class="arch-top border bg-card px-6 pb-7 pt-11 text-center shadow-soft">
+				<article class="arch-top border bg-card px-6 pb-7 pt-6 text-center shadow-soft">
 					<span class="panel-deep mx-auto flex h-14 w-14 items-center justify-center rounded-full border border-gold/50">
 						<principle.icon class="h-6 w-6 text-amber-200" />
 					</span>

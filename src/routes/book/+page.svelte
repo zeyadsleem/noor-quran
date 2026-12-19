@@ -29,7 +29,7 @@
 
 	const userTz = Intl.DateTimeFormat().resolvedOptions().timeZone || 'Africa/Cairo';
 	let track = $state(data.preset.track || 'hifz');
-	let teacherId = $state(data.preset.teacher || 'any');
+	let teacherId = $state(data.teachers[0]?.id ?? 'any');
 	let mode = $state<'individual' | 'group'>(data.preset.mode === 'group' ? 'group' : 'individual');
 	let isTrial = $state(data.preset.trial);
 	let packageId = $state(data.preset.package || '');
@@ -44,7 +44,7 @@
 	const days = $derived(Array.from({ length: 14 }, (_, i) => addDays(localDateStr(new Date(), 'Africa/Cairo'), i)));
 
 	$effect(() => {
-		if (teacherId !== 'any' && !teachersForTrack.some((t) => t.id === teacherId)) teacherId = 'any';
+		if (data.teachers[0] && teacherId !== data.teachers[0].id) teacherId = data.teachers[0].id;
 		if (!isTrial && !packagesForMode.some((p) => p.id === packageId)) {
 			packageId = packagesForMode.find((p) => p.popular)?.id ?? packagesForMode[0]?.id ?? '';
 		}
@@ -131,7 +131,7 @@
 
 <main class="pattern-star-light mx-auto w-full max-w-5xl px-4 pb-32 pt-6 sm:px-6 lg:pb-14">
 	{#if success}
-		<div class="panel-deep arch-top relative mx-auto max-w-xl overflow-hidden border border-gold/30 p-6 pt-10 text-center shadow-lift sm:p-8 sm:pt-12">
+		<div class="panel-deep arch-top relative mx-auto max-w-xl overflow-hidden border border-gold/30 p-6 pt-6 text-center shadow-lift sm:p-8 sm:pt-6">
 			<div class="pattern-star pointer-events-none absolute inset-0" aria-hidden="true"></div>
 			<div class="relative">
 			<CircleCheck class="mx-auto h-14 w-14 text-gold" />
@@ -160,7 +160,7 @@
 			<div class="relative">
 				<p class="font-ayah text-lg leading-8 text-gold/90">﴿خَيْرُكُمْ مَنْ تَعَلَّمَ الْقُرْآنَ وَعَلَّمَهُ﴾</p>
 				<h1 class="mt-1 font-display text-[clamp(1.7rem,6vw,2.6rem)] font-black">{isTrial ? i18n.pick('حجز حصة تعريفية', 'Book an intro class') : i18n.pick('احجز حصتك', 'Book your class')}</h1>
-				<p class="mt-1.5 max-w-xl text-sm leading-7 text-white/75">{i18n.pick('خمس خطوات قصيرة: المسار، المعلّم، الباقة، الوقت، ثم بياناتك — ونبدأ رحلتك مع القرآن.', 'Five short steps: track, teacher, package, time, then your details.')}</p>
+				<p class="mt-1.5 max-w-xl text-sm leading-7 text-white/75">{i18n.pick('خمس خطوات قصيرة: المسار، معلّمك الشيخ محمد الكومي، الباقة، الوقت، ثم بياناتك — ونبدأ رحلتك مع القرآن.', 'Five short steps: track, your teacher Sheikh Mohamed El-Koumi, package, time, then your details.')}</p>
 				<p class="mt-2 flex flex-wrap items-center gap-1.5 text-sm text-white/70">
 					<Globe class="h-4 w-4 shrink-0 text-gold" />
 					{i18n.pick('الأوقات معروضة بتوقيتك:', 'Times shown in your timezone:')} <b dir="ltr" class="text-white">{userTz}</b>
@@ -196,33 +196,22 @@
 				</div>
 			</section>
 
-			<!-- Step 2: teacher -->
+			<!-- Step 2: the one teacher -->
 			<section>
-				<h2 class="flex items-center gap-3 font-display text-lg font-black"><span class="panel-deep flex h-10 w-9 shrink-0 items-center justify-center rounded-t-full rounded-b-lg border border-gold/40 font-display text-sm font-black text-gold">2</span>{i18n.pick('اختر المعلّم', 'Choose a teacher')}<span class="ornament-line min-w-6 flex-1" aria-hidden="true"></span></h2>
-				<div class="mt-3 grid gap-2.5 min-[560px]:grid-cols-2">
-					<button type="button" class={optionCls(teacherId === 'any')} onclick={() => { teacherId = 'any'; slot = null; }}>
-						<span class="flex items-center gap-3">
-							<span class="panel-deep flex h-11 w-11 shrink-0 items-center justify-center rounded-t-full rounded-b-xl border border-gold/40 text-gold"><Users class="h-5 w-5" /></span>
-							<span class="min-w-0">
-								<span class="block font-display font-bold">{i18n.pick('أي معلّم متاح', 'Any available teacher')}</span>
-								<span class="block text-[13px] text-muted-foreground">{i18n.pick('نختار لك أول معلّم متاح في الوقت المحدد', 'We pick the first teacher free at your time')}</span>
+				<h2 class="flex items-center gap-3 font-display text-lg font-black"><span class="panel-deep flex h-10 w-9 shrink-0 items-center justify-center rounded-t-full rounded-b-lg border border-gold/40 font-display text-sm font-black text-gold">2</span>{i18n.pick('معلّمك', 'Your teacher')}<span class="ornament-line min-w-6 flex-1" aria-hidden="true"></span></h2>
+				{#if selectedTeacher}
+					<div class="mt-3 flex items-center gap-3 rounded-2xl border border-gold bg-sand/60 p-3.5 shadow-soft ring-2 ring-gold/40 dark:bg-gold/10">
+						<span class="flex h-11 w-11 shrink-0 items-center justify-center rounded-t-full rounded-b-xl font-display font-bold text-white ring-2 ring-gold/50" style="background:{selectedTeacher.color}">{initials(i18n.ar ? selectedTeacher.nameAr : selectedTeacher.nameEn)}</span>
+						<span class="min-w-0 flex-1">
+							<span class="block truncate font-display font-bold">{i18n.ar ? selectedTeacher.nameAr : selectedTeacher.nameEn}</span>
+							<span class="block text-[13px] leading-6 text-muted-foreground">{i18n.pick('خريج كلية التربية بتفهنا الأشراف، جامعة الأزهر — يتابعك بنفسه', 'Faculty of Education in Tafahna Al-Ashraf, Al-Azhar University — follows you personally')}</span>
+							<span class="flex items-center gap-1 text-[13px] text-muted-foreground">
+								<Star class="h-3.5 w-3.5 fill-amber-500 text-amber-500" />{selectedTeacher.rating.toFixed(1)} · {i18n.ar ? selectedTeacher.availabilityAr : selectedTeacher.availabilityEn}
 							</span>
 						</span>
-					</button>
-					{#each teachersForTrack as t}
-						<button type="button" class={optionCls(teacherId === t.id)} onclick={() => { teacherId = t.id; slot = null; }}>
-							<span class="flex items-center gap-3">
-								<span class="flex h-11 w-11 shrink-0 items-center justify-center rounded-t-full rounded-b-xl font-display font-bold text-white ring-2 ring-gold/50" style="background:{t.color}">{initials(i18n.ar ? t.nameAr : t.nameEn)}</span>
-								<span class="min-w-0">
-									<span class="block truncate font-display font-bold">{i18n.ar ? t.nameAr : t.nameEn}</span>
-									<span class="flex items-center gap-1 text-[13px] text-muted-foreground">
-										<Star class="h-3.5 w-3.5 fill-amber-500 text-amber-500" />{t.rating.toFixed(1)} · {i18n.ar ? t.availabilityAr : t.availabilityEn}
-									</span>
-								</span>
-							</span>
-						</button>
-					{/each}
-				</div>
+						<Check class="h-5 w-5 shrink-0 text-gold" />
+					</div>
+				{/if}
 			</section>
 
 			<!-- Step 3: package / trial -->
@@ -234,7 +223,7 @@
 							<span class="flex items-center gap-2"><Gift class="h-5 w-5 text-gold" />{i18n.pick('حصة تجريبية مجانية', 'Free trial class')}</span>
 							<Badge variant="gold">{i18n.t('free')}</Badge>
 						</span>
-						<span class="mt-0.5 block text-[13px] text-muted-foreground">{i18n.pick('٣٠ دقيقة لتحديد مستواك والتعرف على المعلّم', '30 minutes to assess your level and meet the teacher')}</span>
+						<span class="mt-0.5 block text-[13px] text-muted-foreground">{i18n.pick('٣٠ دقيقة لتحديد مستواك والتعرف على الشيخ محمد', '30 minutes to assess your level and meet Sheikh Mohamed')}</span>
 					</button>
 					<div class="grid grid-cols-2 gap-2.5">
 						<button type="button" class={optionCls(!isTrial && mode === 'individual')} onclick={() => { isTrial = false; mode = 'individual'; slot = null; }}>
@@ -254,7 +243,7 @@
 						{#each packagesForMode as p}
 							<button type="button" class={optionCls(packageId === p.id)} onclick={() => (packageId = p.id)}>
 								<span class="block font-display font-bold">{i18n.ar ? p.nameAr : p.nameEn}</span>
-								<span class="block text-[13px] text-muted-foreground">{p.sessions} {i18n.pick('حصة', 'sessions')} · <span dir="ltr">${p.priceUsd}</span></span>
+								<span class="block text-[13px] text-muted-foreground">{p.sessions} {i18n.pick('حصة', 'sessions')} · <span dir="ltr">{p.priceEgp.toLocaleString(i18n.ar ? 'ar-EG' : 'en-US')}</span> {i18n.pick('ج.م', 'EGP')}</span>
 								{#if p.popular}<Badge variant="gold" class="mt-1.5">{i18n.pick('الأكثر اختيارًا', 'Most popular')}</Badge>{/if}
 							</button>
 						{/each}
@@ -346,7 +335,7 @@
 							{trackLabel(track, i18n.locale)} · {isTrial ? i18n.pick('تجريبية مجانية', 'Free trial') : `${mode === 'group' ? i18n.t('group') : i18n.t('individual')} · ${selectedPackage ? (i18n.ar ? selectedPackage.nameAr : selectedPackage.nameEn) : ''}`}
 						</p>
 						<p class="truncate text-white/70">
-							{selectedTeacher ? (i18n.ar ? selectedTeacher.nameAr : selectedTeacher.nameEn) : i18n.pick('أي معلّم متاح', 'Any teacher')}
+							{selectedTeacher ? (i18n.ar ? selectedTeacher.nameAr : selectedTeacher.nameEn) : i18n.pick('الشيخ محمد الكومي', 'Sheikh Mohamed El-Koumi')}
 							{#if slot}· {fmtDate(slot.startsAt, i18n.locale, userTz)} {fmtTime(slot.startsAt, i18n.locale, userTz)}{:else}· {i18n.pick('اختر الوقت', 'pick a time')}{/if}
 						</p>
 					</div>

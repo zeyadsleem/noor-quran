@@ -7,11 +7,18 @@
 	const shown = $derived(data.lessons.filter((l) =>
 		filter === 'all' ? true : filter === 'trial' ? l.isTrial : l.status === filter));
 	const chip = (active: boolean) =>
-		`min-h-11 shrink-0 cursor-pointer rounded-full border px-4 font-semibold transition ${active ? 'border-primary bg-primary text-primary-foreground' : 'bg-card text-muted-foreground'}`;
+		`min-h-11 shrink-0 cursor-pointer rounded-full border px-4 font-bold transition ${active ? 'gold-cta border-transparent' : 'bg-card text-muted-foreground hover:border-gold/60'}`;
 </script>
 
 <svelte:head><title>{i18n.pick('الحصص | نور', 'Classes | Noor')}</title></svelte:head>
-<h1 class="font-display text-[clamp(1.5rem,5.5vw,2.2rem)] font-black">{i18n.pick('كل الحصص', 'All classes')}</h1>
+<div class="panel-deep relative overflow-hidden rounded-[2rem] border border-gold/25 px-5 py-6 shadow-lift sm:px-7">
+	<div class="pattern-star pointer-events-none absolute inset-0" aria-hidden="true"></div>
+	<div class="relative">
+		<p class="font-ayah text-lg leading-8 text-gold/90">﴿وَرَتِّلِ الْقُرْآنَ تَرْتِيلًا﴾</p>
+		<h1 class="font-display text-[clamp(1.5rem,5.5vw,2.2rem)] font-black">{i18n.pick('كل الحصص', 'All classes')}</h1>
+		<p class="mt-1 text-sm text-white/75">{shown.length} {i18n.pick('حصة', 'classes')}</p>
+	</div>
+</div>
 <div class="mt-4 flex gap-2 overflow-x-auto pb-1">
 	<button type="button" class={chip(filter === 'all')} onclick={() => (filter = 'all')}>{i18n.pick('الكل', 'All')}</button>
 	<button type="button" class={chip(filter === 'booked')} onclick={() => (filter = 'booked')}>{i18n.pick('مؤكدة', 'Booked')}</button>
@@ -21,5 +28,5 @@
 {#if shown.length}
 	<div class="mt-4 grid gap-4">{#each shown as lesson}<AdminLessonCard {lesson} />{/each}</div>
 {:else}
-	<p class="mt-4 rounded-3xl border bg-card px-5 py-10 text-center text-muted-foreground shadow-soft">{i18n.pick('لا توجد حصص هنا.', 'No classes here.')}</p>
+	<p class="arch-card pattern-star-light mt-4 border border-dashed border-gold/40 bg-card px-5 pb-10 pt-14 text-center text-muted-foreground shadow-soft">{i18n.pick('لا توجد حصص هنا.', 'No classes here.')}</p>
 {/if}

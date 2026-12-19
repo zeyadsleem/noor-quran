@@ -192,3 +192,61 @@
 		linear-gradient(-45deg, transparent 47%, oklch(0.42 0.1 168 / 0.07) 47%, oklch(0.42 0.1 168 / 0.07) 53%, transparent 53%);
 	background-size: 40px 40px;
 }
+
+/* ===== Noor identity v2: deep green-black + gold + cream, mushaf/curriculum feel.
+   Deliberately unlike Mawid (emerald/sand SaaS): dark reverent panels, gold CTAs,
+   eight-point-star geometry, arch-shaped cards, Amiri for ayah quotes. ===== */
+:root {
+	--background: oklch(0.965 0.018 92);
+	--foreground: oklch(0.19 0.03 165);
+	--card: oklch(0.995 0.008 95);
+	--primary: oklch(0.34 0.075 165);
+	--brand: oklch(0.3 0.07 165);
+	--brand-2: oklch(0.16 0.04 170);
+	--gold: oklch(0.72 0.13 82);
+	--gold-2: oklch(0.6 0.12 75);
+	--sand: oklch(0.93 0.035 90);
+	--deep: oklch(0.14 0.035 168);
+	--deep-2: oklch(0.2 0.05 165);
+	--cream: oklch(0.97 0.02 92);
+	--border: oklch(0.88 0.025 95);
+	--ring: oklch(0.62 0.12 82);
+}
+.dark {
+	--background: oklch(0.12 0.03 168);
+	--card: oklch(0.17 0.04 168);
+	--deep: oklch(0.1 0.03 168);
+	--deep-2: oklch(0.16 0.045 165);
+}
+@utility font-ayah { font-family: 'Amiri', 'Cairo', serif; }
+@utility panel-deep {
+	background:
+		radial-gradient(42rem 24rem at 105% -15%, oklch(0.72 0.13 82 / 0.22), transparent 60%),
+		radial-gradient(34rem 24rem at -10% 115%, oklch(0.45 0.1 165 / 0.35), transparent 62%),
+		linear-gradient(160deg, var(--deep-2), var(--deep) 70%);
+	color: var(--cream);
+}
+@utility pattern-star {
+	background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='72' height='72' viewBox='0 0 72 72'%3E%3Cg fill='none' stroke='%23c9a24b' stroke-opacity='0.16'%3E%3Crect x='18' y='18' width='36' height='36'/%3E%3Crect x='18' y='18' width='36' height='36' transform='rotate(45 36 36)'/%3E%3Ccircle cx='36' cy='36' r='5'/%3E%3C/g%3E%3C/svg%3E");
+	background-size: 72px 72px;
+}
+@utility pattern-star-light {
+	background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='72' height='72' viewBox='0 0 72 72'%3E%3Cg fill='none' stroke='%23145c40' stroke-opacity='0.08'%3E%3Crect x='18' y='18' width='36' height='36'/%3E%3Crect x='18' y='18' width='36' height='36' transform='rotate(45 36 36)'/%3E%3Ccircle cx='36' cy='36' r='5'/%3E%3C/g%3E%3C/svg%3E");
+	background-size: 72px 72px;
+}
+@utility gold-cta {
+	background: linear-gradient(180deg, oklch(0.8 0.13 85), oklch(0.66 0.13 78));
+	color: oklch(0.2 0.05 80);
+	box-shadow: 0 10px 24px -10px oklch(0.66 0.13 78 / 0.65), inset 0 1px 0 oklch(1 0 0 / 0.45);
+}
+@utility arch-card { border-radius: 7rem 7rem 1.25rem 1.25rem; }
+@utility arch-top { border-radius: 999px 999px 1.25rem 1.25rem; }
+@utility ornament-line {
+	height: 1px;
+	background: linear-gradient(90deg, transparent, var(--gold) 30%, var(--gold) 70%, transparent);
+	opacity: 0.55;
+}
+@utility text-gold-grad {
+	background: linear-gradient(100deg, oklch(0.82 0.13 88), oklch(0.64 0.13 76));
+	-webkit-background-clip: text; background-clip: text; color: transparent;
+}

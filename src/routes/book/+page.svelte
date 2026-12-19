@@ -123,50 +123,72 @@
 		toast.success(i18n.pick('تم نسخ رقم الحجز', 'Reference copied'));
 	}
 	const optionCls = (active: boolean) =>
-		`min-h-14 w-full cursor-pointer rounded-2xl border p-3.5 text-start transition ${active ? 'border-primary bg-primary/5 ring-2 ring-primary/30' : 'bg-card hover:border-primary/40'}`;
+		`min-h-14 w-full cursor-pointer rounded-2xl border p-3.5 text-start transition ${active ? 'border-gold bg-sand/60 shadow-soft ring-2 ring-gold/40 dark:bg-gold/10' : 'bg-card hover:border-gold/60'}`;
 </script>
 
 <svelte:head><title>{i18n.pick('احجز حصة | نور', 'Book a class | Noor')}</title></svelte:head>
 <Header user={data.user} role={data.role} />
 
-<main class="mx-auto w-full max-w-5xl px-4 pb-28 pt-10 sm:px-6 lg:pb-14">
+<main class="pattern-star-light mx-auto w-full max-w-5xl px-4 pb-32 pt-6 sm:px-6 lg:pb-14">
 	{#if success}
-		<div class="mx-auto max-w-xl rounded-[2rem] border bg-card p-6 text-center shadow-lift sm:p-8">
-			<CircleCheck class="mx-auto h-14 w-14 text-primary" />
+		<div class="panel-deep arch-top relative mx-auto max-w-xl overflow-hidden border border-gold/30 p-6 pt-10 text-center shadow-lift sm:p-8 sm:pt-12">
+			<div class="pattern-star pointer-events-none absolute inset-0" aria-hidden="true"></div>
+			<div class="relative">
+			<CircleCheck class="mx-auto h-14 w-14 text-gold" />
+			<p class="font-ayah mt-3 text-lg text-white/70">﴿وَقُل رَّبِّ زِدْنِي عِلْمًا﴾</p>
 			<h1 class="mt-4 font-display text-[clamp(1.5rem,6vw,2.2rem)] font-black">{i18n.pick('تم تأكيد حجزك', 'Your class is booked')}</h1>
-			<p class="mt-2 text-muted-foreground">
+			<p class="mt-2 text-white/75">
 				{trackLabel(track, i18n.locale)} · {i18n.ar ? success.teacherNameAr : success.teacherNameEn}<br />
 				{fmtDate(success.startsAt, i18n.locale, userTz)} · {fmtTime(success.startsAt, i18n.locale, userTz)} ({userTz})
 			</p>
-			<button type="button" onclick={copyRef} class="mx-auto mt-5 flex min-h-12 cursor-pointer items-center gap-2 rounded-2xl bg-secondary px-5 font-display text-lg font-black" dir="ltr">
+			<button type="button" onclick={copyRef} class="mx-auto mt-5 flex min-h-12 cursor-pointer items-center gap-2 rounded-2xl border border-gold/50 bg-white/10 px-5 font-display text-lg font-black text-gold transition hover:bg-white/15" dir="ltr">
 				{success.referenceCode} <Copy class="h-4 w-4" />
 			</button>
 			{#if success.remainingSessions !== null}
-				<p class="mt-3 text-sm text-muted-foreground">{i18n.pick('المتبقي في باقتك بعد هذا الحجز:', 'Sessions left in your package after this booking:')} <b>{success.remainingSessions}</b></p>
+				<p class="mt-3 text-sm text-white/70">{i18n.pick('المتبقي في باقتك بعد هذا الحجز:', 'Sessions left in your package after this booking:')} <b>{success.remainingSessions}</b></p>
 			{/if}
-			<p class="mt-3 text-sm text-muted-foreground">{i18n.pick('سنرسل لك تذكيرًا قبل الحصة، ورابط الحصة يظهر في لوحتك.', 'We will remind you before class; the join link appears in your dashboard.')}</p>
+			<p class="mt-3 text-sm text-white/70">{i18n.pick('سنرسل لك تذكيرًا قبل الحصة، ورابط الحصة يظهر في لوحتك.', 'We will remind you before class; the join link appears in your dashboard.')}</p>
 			<div class="mt-6 grid gap-2 min-[480px]:grid-cols-2">
-				<Button href={data.user ? '/dashboard' : '/signup'} size="lg">{data.user ? i18n.t('nav_dashboard') : i18n.pick('أنشئ حسابًا للمتابعة', 'Create an account')}</Button>
-				<Button href="/" variant="outline" size="lg">{i18n.pick('العودة للرئيسية', 'Back home')}</Button>
+				<a href={data.user ? '/dashboard' : '/signup'} class="gold-cta inline-flex min-h-[52px] items-center justify-center rounded-2xl px-6 font-display text-base font-black transition hover:brightness-105">{data.user ? i18n.t('nav_dashboard') : i18n.pick('أنشئ حسابًا للمتابعة', 'Create an account')}</a>
+				<a href="/" class="inline-flex min-h-[52px] items-center justify-center rounded-2xl border border-white/30 px-6 font-display text-base font-bold text-white transition hover:border-gold/70 hover:text-gold">{i18n.pick('العودة للرئيسية', 'Back home')}</a>
+			</div>
 			</div>
 		</div>
 	{:else}
-		<h1 class="font-display text-[clamp(1.8rem,6vw,2.8rem)] font-black">{i18n.pick('احجز حصتك', 'Book your class')}</h1>
-		<p class="mt-2 flex flex-wrap items-center gap-1.5 text-muted-foreground">
-			<Globe class="h-4 w-4 shrink-0 text-primary" />
-			{i18n.pick('الأوقات معروضة بتوقيتك:', 'Times shown in your timezone:')} <b dir="ltr">{userTz}</b>
-		</p>
+		<div class="panel-deep relative overflow-hidden rounded-[2rem] border border-gold/25 px-5 py-7 shadow-lift sm:px-8">
+			<div class="pattern-star pointer-events-none absolute inset-0" aria-hidden="true"></div>
+			<div class="relative">
+				<p class="font-ayah text-lg leading-8 text-gold/90">﴿خَيْرُكُمْ مَنْ تَعَلَّمَ الْقُرْآنَ وَعَلَّمَهُ﴾</p>
+				<h1 class="mt-1 font-display text-[clamp(1.7rem,6vw,2.6rem)] font-black">{isTrial ? i18n.pick('حجز حصة تعريفية', 'Book an intro class') : i18n.pick('احجز حصتك', 'Book your class')}</h1>
+				<p class="mt-1.5 max-w-xl text-sm leading-7 text-white/75">{i18n.pick('خمس خطوات قصيرة: المسار، المعلّم، الباقة، الوقت، ثم بياناتك — ونبدأ رحلتك مع القرآن.', 'Five short steps: track, teacher, package, time, then your details.')}</p>
+				<p class="mt-2 flex flex-wrap items-center gap-1.5 text-sm text-white/70">
+					<Globe class="h-4 w-4 shrink-0 text-gold" />
+					{i18n.pick('الأوقات معروضة بتوقيتك:', 'Times shown in your timezone:')} <b dir="ltr" class="text-white">{userTz}</b>
+				</p>
+				<ol class="mt-6 flex items-start" aria-label={i18n.pick('خطوات الحجز', 'Booking steps')}>
+					{#each [{ ar: 'المسار', en: 'Track', done: true }, { ar: 'المعلّم', en: 'Teacher', done: true }, { ar: 'الباقة', en: 'Package', done: true }, { ar: 'الوقت', en: 'Time', done: !!slot }, { ar: 'بياناتك', en: 'Details', done: false }] as step, i}
+						<li class="relative flex flex-1 flex-col items-center gap-1.5 text-center">
+							{#if i > 0}<span class="absolute end-1/2 top-5 h-px w-full {step.done || i < 4 ? 'bg-gold/60' : 'bg-white/20'}" aria-hidden="true"></span>{/if}
+							<span class="relative flex h-10 w-10 items-center justify-center rounded-t-full rounded-b-xl border font-display text-sm font-black {step.done ? 'gold-cta border-transparent' : i === 3 || (i === 4 && slot) ? 'border-gold bg-white/10 text-gold ring-4 ring-gold/20' : 'border-white/25 bg-white/5 text-white/60'}">
+								{#if step.done}<Check class="h-4 w-4" />{:else}{i + 1}{/if}
+							</span>
+							<span class="max-w-full truncate px-0.5 text-[11px] font-bold {step.done ? 'text-gold' : 'text-white/60'}">{i18n.ar ? step.ar : step.en}</span>
+						</li>
+					{/each}
+				</ol>
+			</div>
+		</div>
 
 		<form onsubmit={submit} class="mt-8 grid gap-8" novalidate>
 			<!-- Step 1: track -->
 			<section>
-				<h2 class="font-display text-lg font-bold">1 · {i18n.pick('اختر المسار', 'Choose a track')}</h2>
+				<h2 class="flex items-center gap-3 font-display text-lg font-black"><span class="panel-deep flex h-10 w-9 shrink-0 items-center justify-center rounded-t-full rounded-b-lg border border-gold/40 font-display text-sm font-black text-gold">1</span>{i18n.pick('اختر المسار', 'Choose a track')}<span class="ornament-line min-w-6 flex-1" aria-hidden="true"></span></h2>
 				<div class="mt-3 grid gap-2.5 min-[560px]:grid-cols-2">
 					{#each TRACKS as t}
 						<button type="button" class={optionCls(track === t.id)} onclick={() => { track = t.id; slot = null; }}>
 							<span class="flex items-center justify-between gap-2 font-display font-bold">
 								{i18n.ar ? t.ar : t.en}
-								{#if track === t.id}<Check class="h-5 w-5 shrink-0 text-primary" />{/if}
+								{#if track === t.id}<Check class="h-5 w-5 shrink-0 text-gold" />{/if}
 							</span>
 							<span class="mt-0.5 block text-[13px] leading-6 text-muted-foreground">{i18n.ar ? t.descAr : t.descEn}</span>
 						</button>
@@ -176,11 +198,11 @@
 
 			<!-- Step 2: teacher -->
 			<section>
-				<h2 class="font-display text-lg font-bold">2 · {i18n.pick('اختر المعلّم', 'Choose a teacher')}</h2>
+				<h2 class="flex items-center gap-3 font-display text-lg font-black"><span class="panel-deep flex h-10 w-9 shrink-0 items-center justify-center rounded-t-full rounded-b-lg border border-gold/40 font-display text-sm font-black text-gold">2</span>{i18n.pick('اختر المعلّم', 'Choose a teacher')}<span class="ornament-line min-w-6 flex-1" aria-hidden="true"></span></h2>
 				<div class="mt-3 grid gap-2.5 min-[560px]:grid-cols-2">
 					<button type="button" class={optionCls(teacherId === 'any')} onclick={() => { teacherId = 'any'; slot = null; }}>
 						<span class="flex items-center gap-3">
-							<span class="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-accent text-accent-foreground"><Users class="h-5 w-5" /></span>
+							<span class="panel-deep flex h-11 w-11 shrink-0 items-center justify-center rounded-t-full rounded-b-xl border border-gold/40 text-gold"><Users class="h-5 w-5" /></span>
 							<span class="min-w-0">
 								<span class="block font-display font-bold">{i18n.pick('أي معلّم متاح', 'Any available teacher')}</span>
 								<span class="block text-[13px] text-muted-foreground">{i18n.pick('نختار لك أول معلّم متاح في الوقت المحدد', 'We pick the first teacher free at your time')}</span>
@@ -190,7 +212,7 @@
 					{#each teachersForTrack as t}
 						<button type="button" class={optionCls(teacherId === t.id)} onclick={() => { teacherId = t.id; slot = null; }}>
 							<span class="flex items-center gap-3">
-								<span class="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl font-display font-bold text-white" style="background:{t.color}">{initials(i18n.ar ? t.nameAr : t.nameEn)}</span>
+								<span class="flex h-11 w-11 shrink-0 items-center justify-center rounded-t-full rounded-b-xl font-display font-bold text-white ring-2 ring-gold/50" style="background:{t.color}">{initials(i18n.ar ? t.nameAr : t.nameEn)}</span>
 								<span class="min-w-0">
 									<span class="block truncate font-display font-bold">{i18n.ar ? t.nameAr : t.nameEn}</span>
 									<span class="flex items-center gap-1 text-[13px] text-muted-foreground">
@@ -205,23 +227,23 @@
 
 			<!-- Step 3: package / trial -->
 			<section>
-				<h2 class="font-display text-lg font-bold">3 · {i18n.pick('الباقة أو الحصة التجريبية', 'Package or free trial')}</h2>
+				<h2 class="flex items-center gap-3 font-display text-lg font-black"><span class="panel-deep flex h-10 w-9 shrink-0 items-center justify-center rounded-t-full rounded-b-lg border border-gold/40 font-display text-sm font-black text-gold">3</span>{i18n.pick('الباقة أو الحصة التجريبية', 'Package or free trial')}<span class="ornament-line min-w-6 flex-1" aria-hidden="true"></span></h2>
 				<div class="mt-3 grid gap-2.5 min-[560px]:grid-cols-2">
 					<button type="button" class={optionCls(isTrial)} onclick={() => { isTrial = true; slot = null; }}>
 						<span class="flex items-center justify-between gap-2 font-display font-bold">
-							<span class="flex items-center gap-2"><Gift class="h-5 w-5 text-amber-600" />{i18n.pick('حصة تجريبية مجانية', 'Free trial class')}</span>
+							<span class="flex items-center gap-2"><Gift class="h-5 w-5 text-gold" />{i18n.pick('حصة تجريبية مجانية', 'Free trial class')}</span>
 							<Badge variant="gold">{i18n.t('free')}</Badge>
 						</span>
 						<span class="mt-0.5 block text-[13px] text-muted-foreground">{i18n.pick('٣٠ دقيقة لتحديد مستواك والتعرف على المعلّم', '30 minutes to assess your level and meet the teacher')}</span>
 					</button>
 					<div class="grid grid-cols-2 gap-2.5">
 						<button type="button" class={optionCls(!isTrial && mode === 'individual')} onclick={() => { isTrial = false; mode = 'individual'; slot = null; }}>
-							<User class="mb-1 h-5 w-5 text-primary" />
+							<User class="mb-1 h-5 w-5 text-gold" />
 							<span class="block font-display font-bold">{i18n.t('individual')}</span>
 							<span class="block text-[13px] text-muted-foreground">{i18n.pick('خطة شخصية', 'Personal plan')}</span>
 						</button>
 						<button type="button" class={optionCls(!isTrial && mode === 'group')} onclick={() => { isTrial = false; mode = 'group'; slot = null; }}>
-							<Users class="mb-1 h-5 w-5 text-primary" />
+							<Users class="mb-1 h-5 w-5 text-gold" />
 							<span class="block font-display font-bold">{i18n.t('group')}</span>
 							<span class="block text-[13px] text-muted-foreground">{i18n.pick('حتى ٦ طلاب', 'Up to 6 students')}</span>
 						</button>
@@ -242,12 +264,12 @@
 
 			<!-- Step 4: date & time -->
 			<section id="step-time">
-				<h2 class="font-display text-lg font-bold">4 · {i18n.pick('اليوم والوقت', 'Day & time')}</h2>
+				<h2 class="flex items-center gap-3 font-display text-lg font-black"><span class="panel-deep flex h-10 w-9 shrink-0 items-center justify-center rounded-t-full rounded-b-lg border border-gold/40 font-display text-sm font-black text-gold">4</span>{i18n.pick('اليوم والوقت', 'Day & time')}<span class="ornament-line min-w-6 flex-1" aria-hidden="true"></span></h2>
 				<div class="mt-3 flex gap-2 overflow-x-auto pb-2" role="group" aria-label="Date">
 					{#each days as d}
 						<button type="button" onclick={() => { date = d; slot = null; }}
-							class="min-h-14 w-[4.4rem] shrink-0 cursor-pointer rounded-2xl border px-1 py-2 text-center transition {date === d ? 'border-primary bg-primary text-primary-foreground' : 'bg-card hover:border-primary/40'}">
-							<span class="block text-[11px] font-semibold opacity-80">{fmtDate(`${d}T12:00:00Z`, i18n.locale, 'UTC').split(' ')[0]}</span>
+							class="min-h-14 w-[4.4rem] shrink-0 cursor-pointer rounded-t-full rounded-b-2xl border px-1 pb-2 pt-3 text-center transition {date === d ? 'panel-deep border-gold/60 shadow-lift' : 'bg-card hover:border-gold/60'}">
+							<span class="block text-[11px] font-semibold {date === d ? 'text-gold' : 'opacity-70'}">{fmtDate(`${d}T12:00:00Z`, i18n.locale, 'UTC').split(' ')[0]}</span>
 							<span class="block font-display text-base font-black leading-6">{Number(d.slice(8))}</span>
 							<span class="block text-[11px] opacity-80">{fmtDate(`${d}T12:00:00Z`, i18n.locale, 'UTC').split(' ').slice(2).join(' ')}</span>
 						</button>
@@ -260,7 +282,7 @@
 						{#each slots as s}
 							<button type="button" disabled={!s.available}
 								onclick={() => (slot = { startMin: s.startMin, startsAt: s.startsAt, seatsLeft: s.seatsLeft })}
-								class="min-h-12 cursor-pointer rounded-xl border px-1 py-1.5 text-center transition disabled:cursor-not-allowed disabled:opacity-35 {slot?.startMin === s.startMin ? 'border-primary bg-primary font-bold text-primary-foreground' : 'bg-card hover:border-primary/40'}">
+								class="min-h-12 cursor-pointer rounded-xl border px-1 py-1.5 text-center transition disabled:cursor-not-allowed disabled:opacity-35 {slot?.startMin === s.startMin ? 'gold-cta border-transparent font-black' : 'bg-card hover:border-gold/60'}">
 								<span class="block text-sm font-semibold leading-5">{fmtTime(s.startsAt, i18n.locale, userTz)}</span>
 								{#if mode === 'group' && !isTrial && s.available}
 									<span class="block text-[11px] opacity-80">{s.seatsLeft} {i18n.pick('مقاعد متبقية', 'seats left')}</span>
@@ -269,14 +291,14 @@
 						{/each}
 					</div>
 				{:else}
-					<p class="rounded-2xl border bg-card px-4 py-8 text-center text-muted-foreground">{i18n.pick('لا توجد مواعيد في هذا اليوم، جرّب يومًا آخر.', 'No times on this day — try another day.')}</p>
+					<p class="pattern-star-light rounded-3xl border border-dashed border-gold/40 bg-card px-4 py-8 text-center text-muted-foreground">{i18n.pick('لا توجد مواعيد في هذا اليوم، جرّب يومًا آخر.', 'No times on this day — try another day.')}</p>
 				{/if}
 			</section>
 
 			<!-- Step 5: details -->
 			<section>
-				<h2 class="font-display text-lg font-bold">5 · {i18n.pick('بياناتك', 'Your details')}</h2>
-				<div class="mt-3 grid gap-4 rounded-3xl border bg-card p-5 shadow-soft sm:grid-cols-2">
+				<h2 class="flex items-center gap-3 font-display text-lg font-black"><span class="panel-deep flex h-10 w-9 shrink-0 items-center justify-center rounded-t-full rounded-b-lg border border-gold/40 font-display text-sm font-black text-gold">5</span>{i18n.pick('بياناتك', 'Your details')}<span class="ornament-line min-w-6 flex-1" aria-hidden="true"></span></h2>
+				<div class="pattern-star-light mt-3 grid gap-4 rounded-[1.75rem] border border-gold/30 bg-card p-5 shadow-soft sm:grid-cols-2">
 					<form.Field name="studentName">
 						{#snippet children(field)}
 							<div class="grid gap-1.5">
@@ -316,21 +338,22 @@
 			</section>
 
 			<!-- Sticky confirm bar (one-thumb friendly on mobile) -->
-			<div class="glass fixed inset-x-0 bottom-0 z-40 border-t px-4 py-3 pb-[max(0.75rem,env(safe-area-inset-bottom))] lg:static lg:border-0 lg:bg-transparent lg:p-0 lg:backdrop-blur-none">
-				<div class="mx-auto flex w-full max-w-5xl items-center gap-3">
+			<div class="panel-deep fixed inset-x-0 bottom-0 z-40 overflow-hidden border-t border-gold/30 px-4 py-3 pb-[max(0.75rem,env(safe-area-inset-bottom))] shadow-lift lg:relative lg:rounded-[1.75rem] lg:border lg:p-5">
+				<div class="pattern-star pointer-events-none absolute inset-0" aria-hidden="true"></div>
+				<div class="relative mx-auto flex w-full max-w-5xl items-center gap-3">
 					<div class="min-w-0 flex-1 text-sm">
-						<p class="truncate font-display font-bold">
+						<p class="truncate font-display font-black text-white">
 							{trackLabel(track, i18n.locale)} · {isTrial ? i18n.pick('تجريبية مجانية', 'Free trial') : `${mode === 'group' ? i18n.t('group') : i18n.t('individual')} · ${selectedPackage ? (i18n.ar ? selectedPackage.nameAr : selectedPackage.nameEn) : ''}`}
 						</p>
-						<p class="truncate text-muted-foreground">
+						<p class="truncate text-white/70">
 							{selectedTeacher ? (i18n.ar ? selectedTeacher.nameAr : selectedTeacher.nameEn) : i18n.pick('أي معلّم متاح', 'Any teacher')}
 							{#if slot}· {fmtDate(slot.startsAt, i18n.locale, userTz)} {fmtTime(slot.startsAt, i18n.locale, userTz)}{:else}· {i18n.pick('اختر الوقت', 'pick a time')}{/if}
 						</p>
 					</div>
-					<Button type="submit" size="lg" variant="gold" disabled={booking.isPending} class="shrink-0">
+					<button type="submit" disabled={booking.isPending} class="gold-cta inline-flex min-h-[52px] shrink-0 cursor-pointer items-center gap-2 rounded-2xl px-5 font-display text-base font-black transition hover:brightness-105 active:scale-[0.98] disabled:opacity-60 sm:px-7">
 						{#if booking.isPending}<LoaderCircle class="h-5 w-5 animate-spin" />{/if}
-						{i18n.pick('تأكيد الحجز', 'Confirm booking')}
-					</Button>
+						{isTrial ? i18n.pick('تأكيد الحصة التعريفية', 'Confirm intro class') : i18n.pick('تأكيد الحجز', 'Confirm booking')}
+					</button>
 				</div>
 			</div>
 		</form>

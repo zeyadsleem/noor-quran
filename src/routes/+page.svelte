@@ -3,7 +3,6 @@
 	import CalendarCheck from '@lucide/svelte/icons/calendar-check';
 	import Video from '@lucide/svelte/icons/video';
 	import TrendingUp from '@lucide/svelte/icons/trending-up';
-	import Sparkles from '@lucide/svelte/icons/sparkles';
 	import Mic from '@lucide/svelte/icons/mic';
 	import Blocks from '@lucide/svelte/icons/blocks';
 	import Globe from '@lucide/svelte/icons/globe';
@@ -11,13 +10,19 @@
 	import ShieldCheck from '@lucide/svelte/icons/shield-check';
 	import Clock from '@lucide/svelte/icons/clock';
 	import ChevronDown from '@lucide/svelte/icons/chevron-down';
+	import Check from '@lucide/svelte/icons/check';
+	import Sunrise from '@lucide/svelte/icons/sunrise';
+	import LibraryBig from '@lucide/svelte/icons/library-big';
+	import Users from '@lucide/svelte/icons/users';
+	import MessageCircle from '@lucide/svelte/icons/message-circle';
+	import ArrowLeft from '@lucide/svelte/icons/arrow-left';
 	import Header from '#lib/components/Header.svelte';
 	import Footer from '#lib/components/Footer.svelte';
 	import TeacherCard from '#lib/components/TeacherCard.svelte';
 	import PackageCard from '#lib/components/PackageCard.svelte';
 	import { Button } from '#lib/components/ui/button/index.ts';
 	import { Badge } from '#lib/components/ui/badge/index.ts';
-	import { TRACKS } from '#lib/config.ts';
+	import { SITE, TRACKS } from '#lib/config.ts';
 	import { i18n } from '#lib/i18n.svelte.ts';
 	import type { PageData } from './$types';
 
@@ -26,6 +31,54 @@
 	let mode = $state<'individual' | 'group'>('individual');
 	const shownPackages = $derived(data.packages.filter((p) => p.mode === mode));
 	let openFaq = $state(0);
+
+	// Hero counters (demo-labelled in the UI; fallbacks keep the strip sensible before seeding)
+	const studentsTotal = $derived(data.teachers.reduce((s, t) => s + t.studentsCount, 0) || 1200);
+	const teachersTotal = $derived(data.teachers.length || 12);
+	const avgRating = $derived(
+		data.teachers.length
+			? data.teachers.reduce((s, t) => s + t.rating, 0) / data.teachers.length
+			: 4.9
+	);
+	const fmt = (n: number) => n.toLocaleString(i18n.ar ? 'ar-EG' : 'en-US');
+
+	const trackMeta = [
+		{ ar: 'ورد يومي · مراجعة قريبة وبعيدة', en: 'Daily wird · near & far revision' },
+		{ ar: 'مخارج الحروف · أحكام عملية', en: 'Articulation points · applied rules' },
+		{ ar: 'حروف ونطق · تأسيس هادئ للأطفال', en: 'Letters & sounds · gentle kids foundation' },
+		{ ar: 'قراءة وفهم · محادثة متدرجة', en: 'Reading & comprehension · graded speaking' }
+	];
+
+	const wirdRows = [
+		{
+			ar: 'الحفظ الجديد',
+			en: 'New memorization',
+			detailAr: 'سورة الكهف — الآيات ١ إلى ٥',
+			detailEn: 'Surah Al-Kahf — ayahs 1 to 5',
+			done: true
+		},
+		{
+			ar: 'المراجعة القريبة',
+			en: 'Recent revision',
+			detailAr: 'آخر خمسة أوجه حفظتها',
+			detailEn: 'The last five pages you memorized',
+			done: true
+		},
+		{
+			ar: 'المراجعة البعيدة',
+			en: 'Distant revision',
+			detailAr: 'جزء عمّ — تسميع ذاتي',
+			detailEn: "Juz' Amma — self-recitation",
+			done: false
+		},
+		{
+			ar: 'التسميع مع المعلّم',
+			en: 'Recitation with your teacher',
+			detailAr: 'حصتك المباشرة القادمة',
+			detailEn: 'Your next live class',
+			done: false
+		}
+	];
 
 	const faqs = [
 		{ qAr: 'كيف تتم الحصة؟', qEn: 'How does a class work?', aAr: 'حصص مباشرة عبر مكالمة فيديو، مدتها ٤٥ دقيقة. يصلك رابط الحصة في لوحتك وتذكير قبل الموعد، وتتابع تقدمك بعد كل حصة.', aEn: 'Live video classes, 45 minutes each. Your join link appears in your dashboard with a reminder before class, and you track progress after every session.' },
@@ -42,50 +95,321 @@
 	];
 </script>
 
-<svelte:head><title>{i18n.pick('نور | تعلّم القرآن الكريم أونلاين', 'Noor | Learn the Quran Online')}</title></svelte:head>
+<svelte:head><title>{i18n.pick('نور | تحفيظ القرآن الكريم أونلاين', 'Noor | Quran Memorization Online')}</title></svelte:head>
 <Header user={data.user} role={data.role} />
 
 <main>
-	<!-- Hero -->
-	<section class="mesh-bg geo-pattern-light relative overflow-hidden">
-		<div class="mx-auto grid w-full max-w-7xl items-center gap-10 px-4 pb-16 pt-12 sm:px-6 lg:grid-cols-2 lg:pb-24 lg:pt-20">
+	<!-- Hero: deep green-black panel, mushaf visual under a dark overlay, gold CTAs -->
+	<section class="panel-deep relative overflow-hidden">
+		<div class="pattern-star pointer-events-none absolute inset-0 opacity-60" aria-hidden="true"></div>
+		<div
+			class="relative mx-auto grid w-full max-w-7xl items-center gap-10 px-4 pb-14 pt-12 sm:px-6 lg:grid-cols-[1.05fr_0.95fr] lg:pb-20 lg:pt-16"
+		>
 			<div class="animate-fade-up min-w-0">
-				<Badge variant="gold" class="mb-4"><Sparkles class="h-3.5 w-3.5" />{i18n.pick('حصص مباشرة · فردي وجماعي · من أي مكان', 'Live classes · 1-on-1 & group · from anywhere')}</Badge>
-				<h1 class="font-display text-[clamp(2rem,7vw,3.6rem)] font-black leading-[1.25]">
-					{i18n.pick('تعلّم القرآن الكريم', 'Learn the Quran')}
-					<span class="text-gradient block">{i18n.pick('بنورٍ يهدي خطواتك', 'with light guiding your steps')}</span>
+				<p
+					class="inline-flex items-center gap-2 rounded-full border border-gold/40 bg-white/5 px-3.5 py-1.5 text-[13px] font-bold text-gold"
+				>
+					<span class="h-1.5 w-1.5 rotate-45 bg-gold" aria-hidden="true"></span>
+					{i18n.pick('منصة نور لتحفيظ القرآن الكريم', 'Noor — Quran memorization platform')}
+				</p>
+				<h1 class="font-display mt-5 text-[clamp(2.1rem,7vw,3.7rem)] font-black leading-[1.3]">
+					{#if i18n.ar}
+						احفظ القرآن على <span class="text-gold-grad">خطة يومية</span> واضحة
+					{:else}
+						Memorize the Quran on a <span class="text-gold-grad">clear daily plan</span>
+					{/if}
 				</h1>
-				<p class="mt-4 max-w-xl text-base leading-8 text-muted-foreground sm:text-lg">
-					{i18n.pick('حصص مباشرة مع معلّمين متخصصين في الحفظ والتلاوة والتجويد والقاعدة النورانية والعربية لغير الناطقين — بخطة تناسب مستواك ووقتك، ومتابعة حقيقية لتقدمك.', 'Live classes with specialist teachers in memorization, recitation & tajweed, Noorani Qaida and Arabic for non-natives — a plan that fits your level and schedule, with real progress tracking.')}
+				<p class="mt-4 max-w-xl text-base leading-8 text-white/75 sm:text-lg sm:leading-9">
+					{i18n.pick(
+						'وردٌ يومي محسوب، مراجعة لا تنقطع، وحصص مباشرة فردية وجماعية مع معلّمين متخصصين في الحفظ والتلاوة والتجويد والقاعدة النورانية — من أي مكان في العالم.',
+						'A measured daily wird, revision that never breaks, and live 1-on-1 and group classes with specialist teachers in memorization, recitation, tajweed and Noorani Qaida — from anywhere in the world.'
+					)}
+				</p>
+				<p class="font-ayah mt-6 text-[clamp(1.35rem,4.5vw,1.8rem)] leading-relaxed text-[var(--cream)]">
+					﴿ وَرَتِّلِ الْقُرْآنَ تَرْتِيلًا ﴾
+					<span class="ms-2 align-middle text-sm text-gold">{i18n.pick('المزّمّل ٤', 'Al-Muzzammil 4')}</span>
 				</p>
 				<div class="mt-7 flex flex-col gap-3 min-[480px]:flex-row">
-					<Button href="/book?trial=1" size="lg" variant="gold" class="w-full min-[480px]:w-auto">{i18n.t('nav_trial')}</Button>
-					<Button href="/teachers" size="lg" variant="outline" class="w-full min-[480px]:w-auto">{i18n.pick('تعرّف على المعلّمين', 'Meet the teachers')}</Button>
+					<a
+						href="/book?trial=1"
+						class="gold-cta font-display flex min-h-[52px] items-center justify-center rounded-full px-7 text-base font-black transition hover:brightness-105 active:scale-[0.98]"
+					>
+						{i18n.pick('ابدأ بحصة تجريبية مجانية', 'Start with a free trial class')}
+					</a>
+					<a
+						href="/plan"
+						class="font-display flex min-h-[52px] items-center justify-center gap-2 rounded-full border border-white/30 px-7 text-base font-bold text-[var(--cream)] transition hover:border-gold/60 hover:bg-white/5 active:scale-[0.98]"
+					>
+						{i18n.pick('شاهد خطة الحفظ', 'See the memorization plan')}
+						<ArrowLeft class="h-4 w-4 text-gold ltr:rotate-180" />
+					</a>
 				</div>
-				<ul class="mt-7 flex flex-wrap gap-x-5 gap-y-2 text-sm text-muted-foreground">
-					<li class="flex items-center gap-1.5"><ShieldCheck class="h-4 w-4 text-primary" />{i18n.pick('تجربة مجانية بدون التزام', 'Free trial, no commitment')}</li>
-					<li class="flex items-center gap-1.5"><Clock class="h-4 w-4 text-primary" />{i18n.pick('مواعيد مرنة لكل المناطق الزمنية', 'Flexible times for every timezone')}</li>
-					<li class="flex items-center gap-1.5"><Star class="h-4 w-4 fill-amber-500 text-amber-500" />4.9 {i18n.pick('متوسط تقييم المعلّمين (تجريبي)', 'average teacher rating (demo)')}</li>
+				<ul class="mt-7 flex flex-wrap gap-x-5 gap-y-2 text-sm text-white/65">
+					<li class="flex items-center gap-1.5">
+						<ShieldCheck class="h-4 w-4 text-gold" />{i18n.pick('تجربة مجانية بدون التزام', 'Free trial, no commitment')}
+					</li>
+					<li class="flex items-center gap-1.5">
+						<Clock class="h-4 w-4 text-gold" />{i18n.pick('مواعيد مرنة لكل المناطق الزمنية', 'Flexible times for every timezone')}
+					</li>
 				</ul>
+				<!-- Counters (demo) -->
+				<div class="mt-10 border-t border-white/10 pt-6">
+					<dl class="grid max-w-lg grid-cols-3 gap-4">
+						<div>
+							<dd class="font-display text-gold-grad text-2xl font-black sm:text-3xl" dir="ltr">
+								{fmt(studentsTotal)}+
+							</dd>
+							<dt class="mt-1 text-xs leading-5 text-white/60">{i18n.pick('طالب وطالبة', 'students')}</dt>
+						</div>
+						<div>
+							<dd class="font-display text-gold-grad text-2xl font-black sm:text-3xl" dir="ltr">
+								{fmt(teachersTotal)}
+							</dd>
+							<dt class="mt-1 text-xs leading-5 text-white/60">{i18n.pick('معلّم ومعلّمة', 'teachers')}</dt>
+						</div>
+						<div>
+							<dd
+								class="font-display text-gold-grad flex items-center gap-1 text-2xl font-black sm:text-3xl"
+								dir="ltr"
+							>
+								{avgRating.toFixed(1)}<Star class="h-5 w-5 fill-gold text-gold" />
+							</dd>
+							<dt class="mt-1 text-xs leading-5 text-white/60">{i18n.pick('متوسط التقييم', 'average rating')}</dt>
+						</div>
+					</dl>
+					<p class="mt-3 text-[11px] text-white/40">
+						{i18n.pick('أرقام تجريبية للعرض', 'Demo figures for illustration')}
+					</p>
+				</div>
 			</div>
 			<div class="relative min-w-0">
-				<div class="brand-panel relative overflow-hidden rounded-[2rem] p-6 shadow-lift sm:p-8">
-					<div class="geo-pattern absolute inset-0"></div>
-					<div class="relative">
-						<p class="font-display text-center text-[clamp(1.4rem,5vw,2rem)] font-bold leading-[2]">
+				<figure
+					class="arch-card relative overflow-hidden shadow-lift ring-1 ring-gold/40"
+				>
+					<img
+						src="/img/hero-mushaf.webp"
+						alt={i18n.pick('مصحف مفتوح على صفحات القرآن الكريم', 'An open mushaf showing pages of the Quran')}
+						width="1600"
+						height="760"
+						fetchpriority="high"
+						class="h-64 w-full object-cover min-[480px]:h-80 lg:h-[30rem]"
+					/>
+					<div
+						class="absolute inset-0 bg-gradient-to-t from-[oklch(0.14_0.035_168/0.88)] via-transparent to-transparent"
+						aria-hidden="true"
+					></div>
+					<figcaption class="absolute inset-x-0 bottom-0 px-5 pb-5 text-center sm:px-8">
+						<p class="font-ayah text-[clamp(1.2rem,4vw,1.6rem)] leading-relaxed text-[var(--cream)]">
 							﴿ خَيْرُكُمْ مَنْ تَعَلَّمَ الْقُرْآنَ وَعَلَّمَهُ ﴾
 						</p>
-						<div class="mt-6 grid gap-3">
-							{#each TRACKS as t, i}
-								{@const Icon = trackIcons[i]}
-								<a href="/book?track={t.id}" class="flex min-h-14 items-center gap-3 rounded-2xl bg-white/10 px-4 py-3 backdrop-blur transition hover:bg-white/20">
-									<span class="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-gold/25 text-gold"><Icon class="h-5 w-5" /></span>
-									<span class="min-w-0">
-										<span class="block font-display font-bold leading-6">{i18n.ar ? t.ar : t.en}</span>
-										<span class="block truncate text-xs text-white/70">{i18n.ar ? t.descAr : t.descEn}</span>
+						<div class="ornament-line mx-auto mt-3 w-28" aria-hidden="true"></div>
+					</figcaption>
+				</figure>
+			</div>
+		</div>
+		<div class="ornament-line relative" aria-hidden="true"></div>
+	</section>
+
+	<!-- How it works -->
+	<section class="pattern-star-light relative">
+		<div class="mx-auto w-full max-w-7xl px-4 py-14 sm:px-6 lg:py-20">
+			<div class="text-center">
+				<p class="text-sm font-black text-amber-700 dark:text-amber-400">
+					{i18n.pick('طريق الحفظ', 'The path')}
+				</p>
+				<h2 class="font-display mt-2 text-[clamp(1.6rem,5vw,2.4rem)] font-black">
+					{i18n.pick('كيف تبدأ رحلتك مع القرآن؟', 'How your journey begins')}
+				</h2>
+				<div class="mx-auto mt-4 flex w-40 items-center gap-2" aria-hidden="true">
+					<span class="ornament-line flex-1"></span>
+					<span class="h-2 w-2 rotate-45 bg-gold"></span>
+					<span class="ornament-line flex-1"></span>
+				</div>
+			</div>
+			<div class="relative mt-12 grid gap-4 md:grid-cols-3">
+				<div
+					class="ornament-line absolute inset-x-16 top-10 hidden md:block"
+					aria-hidden="true"
+				></div>
+				{#each [{ icon: CalendarCheck, nAr: '١', nEn: '1', tAr: 'احجز حصتك التجريبية', tEn: 'Book your free trial', dAr: 'اختر المسار والمعلّم والوقت المناسب لمنطقتك الزمنية في أقل من دقيقة.', dEn: 'Pick a track, teacher and a time that suits your timezone in under a minute.' }, { icon: Video, nAr: '٢', nEn: '2', tAr: 'قابل معلّمك وحدّد مستواك', tEn: 'Meet your teacher, set your level', dAr: 'حصة فيديو مباشرة لتحديد مستواك ووضع خطة ورد يومية تناسب هدفك ووقتك.', dEn: 'A live video class to assess your level and set a daily wird plan for your goal and schedule.' }, { icon: TrendingUp, nAr: '٣', nEn: '3', tAr: 'تابع وردك ومراجعتك', tEn: 'Follow your wird & revision', dAr: 'ما حفظته، ما تراجعه، ومواعيد حصصك القادمة — كلها في لوحة واحدة واضحة.', dEn: 'What you memorized, what you revise, and your upcoming classes — all in one clear dashboard.' }] as step}
+					{@const Icon = step.icon}
+					<div
+						class="relative rounded-[1.75rem] border border-gold/25 bg-card p-6 pt-8 text-center shadow-soft"
+					>
+						<span
+							class="panel-deep font-display relative mx-auto flex h-16 w-16 items-center justify-center rounded-full text-2xl font-black text-gold ring-2 ring-gold/50"
+						>
+							{i18n.ar ? step.nAr : step.nEn}
+							<span
+								class="absolute -bottom-1 -end-1 flex h-7 w-7 items-center justify-center rounded-full bg-sand text-amber-700 ring-1 ring-gold/50 dark:text-amber-400"
+							>
+								<Icon class="h-4 w-4" />
+							</span>
+						</span>
+						<h3 class="font-display mt-5 text-lg font-black">{i18n.ar ? step.tAr : step.tEn}</h3>
+						<p class="mx-auto mt-1.5 max-w-xs text-sm leading-7 text-muted-foreground">
+							{i18n.ar ? step.dAr : step.dEn}
+						</p>
+					</div>
+				{/each}
+			</div>
+		</div>
+	</section>
+
+	<!-- Tracks as curriculum arch cards -->
+	<section id="tracks" class="bg-sand/50 py-14 lg:py-20">
+		<div class="mx-auto w-full max-w-7xl px-4 sm:px-6">
+			<div class="text-center">
+				<p class="text-sm font-black text-amber-700 dark:text-amber-400">
+					{i18n.pick('المنهج', 'Curriculum')}
+				</p>
+				<h2 class="font-display mt-2 text-[clamp(1.6rem,5vw,2.4rem)] font-black">
+					{i18n.pick('مسارات التعلّم', 'Learning tracks')}
+				</h2>
+				<p class="mx-auto mt-2 max-w-xl text-muted-foreground">
+					{i18n.pick(
+						'أربعة مسارات متدرجة، من تأسيس الحروف إلى إتقان التلاوة والحفظ.',
+						'Four graded tracks, from letter foundations to mastered recitation and memorization.'
+					)}
+				</p>
+				<div class="mx-auto mt-4 flex w-40 items-center gap-2" aria-hidden="true">
+					<span class="ornament-line flex-1"></span>
+					<span class="h-2 w-2 rotate-45 bg-gold"></span>
+					<span class="ornament-line flex-1"></span>
+				</div>
+			</div>
+			<div class="mt-12 grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
+				{#each TRACKS as t, i}
+					{@const Icon = trackIcons[i]}
+					<article
+						class="arch-card relative flex h-full flex-col overflow-hidden border border-gold/30 bg-card px-5 pb-5 pt-9 text-center shadow-soft transition duration-300 hover:-translate-y-0.5 hover:shadow-lift"
+					>
+						<div
+							class="pattern-star-light pointer-events-none absolute inset-x-0 top-0 h-28 opacity-80"
+							aria-hidden="true"
+						></div>
+						<span
+							class="arch-top panel-deep relative mx-auto flex h-16 w-14 items-center justify-center text-gold ring-1 ring-gold/50"
+						>
+							<Icon class="h-7 w-7" />
+						</span>
+						<h3 class="font-display relative mt-4 text-lg font-black">{i18n.ar ? t.ar : t.en}</h3>
+						<p class="relative mt-1 text-xs font-bold text-amber-700 dark:text-amber-400">
+							{i18n.ar ? trackMeta[i].ar : trackMeta[i].en}
+						</p>
+						<div class="ornament-line relative mx-auto my-4 w-20" aria-hidden="true"></div>
+						<p class="relative flex-1 text-sm leading-7 text-muted-foreground">
+							{i18n.ar ? t.descAr : t.descEn}
+						</p>
+						<a
+							href="/book?track={t.id}"
+							class="font-display relative mt-5 flex min-h-11 w-full items-center justify-center gap-2 rounded-full border-2 border-primary/70 font-black text-primary transition hover:bg-primary hover:text-primary-foreground active:scale-[0.99]"
+						>
+							{i18n.pick('ابدأ هذا المسار', 'Start this track')}
+							<ArrowLeft class="h-4 w-4 ltr:rotate-180" />
+						</a>
+					</article>
+				{/each}
+			</div>
+			<p class="mt-8 text-center">
+				<a
+					href="/library"
+					class="inline-flex min-h-11 items-center gap-2 font-bold text-primary underline decoration-gold decoration-2 underline-offset-8 transition hover:text-foreground"
+				>
+					<LibraryBig class="h-5 w-5 text-amber-700 dark:text-amber-400" />
+					{i18n.pick('تصفّح المكتبة والمسارات كاملة', 'Browse the full library & tracks')}
+				</a>
+			</p>
+		</div>
+	</section>
+
+	<!-- Daily wird preview -->
+	<section class="mx-auto w-full max-w-7xl px-4 py-14 sm:px-6 lg:py-20">
+		<div class="panel-deep relative overflow-hidden rounded-[2rem] shadow-lift">
+			<div class="pattern-star pointer-events-none absolute inset-0 opacity-60" aria-hidden="true"></div>
+			<div class="relative grid items-center gap-10 px-5 py-10 sm:px-10 lg:grid-cols-2 lg:py-14">
+				<div class="min-w-0">
+					<p
+						class="inline-flex items-center gap-2 rounded-full border border-gold/40 bg-white/5 px-3.5 py-1.5 text-[13px] font-bold text-gold"
+					>
+						<Sunrise class="h-4 w-4" />
+						{i18n.pick('ورد اليوم', "Today's wird")}
+					</p>
+					<h2 class="font-display mt-4 text-[clamp(1.6rem,5vw,2.4rem)] font-black leading-snug">
+						{i18n.pick('كل يوم تعرف بالضبط: ماذا تحفظ، وماذا تراجع', 'Every day you know exactly what to memorize and what to revise')}
+					</h2>
+					<p class="mt-3 max-w-lg leading-8 text-white/75">
+						{i18n.pick(
+							'الخطة تقسّم يومك إلى حفظ جديد ومراجعة قريبة وبعيدة وتسميع مع المعلّم، فلا يضيع ما حفظته ولا تتوقف عند أول تعثّر.',
+							'Your plan splits the day into new memorization, near and far revision, and recitation with your teacher — so nothing you memorized is lost.'
+						)}
+					</p>
+					<div class="mt-6 flex flex-col gap-3 min-[480px]:flex-row">
+						<a
+							href="/plan"
+							class="gold-cta font-display flex min-h-12 items-center justify-center rounded-full px-6 font-black transition hover:brightness-105 active:scale-[0.98]"
+						>
+							{i18n.pick('اكتشف خطة الحفظ', 'Explore the memorization plan')}
+						</a>
+						<a
+							href="/halaqat"
+							class="font-display flex min-h-12 items-center justify-center gap-2 rounded-full border border-white/30 px-6 font-bold text-[var(--cream)] transition hover:border-gold/60 hover:bg-white/5 active:scale-[0.98]"
+						>
+							<Users class="h-4 w-4 text-gold" />
+							{i18n.pick('الحلقات المباشرة', 'Live halaqat')}
+						</a>
+					</div>
+				</div>
+				<div
+					class="arch-card relative bg-[var(--cream)] px-5 pb-5 pt-9 text-[oklch(0.19_0.03_165)] shadow-lift ring-1 ring-gold/50 sm:px-6"
+				>
+					<div class="flex items-center justify-between gap-3">
+						<h3 class="font-display font-black">{i18n.pick('ورد اليوم — مثال', "Today's wird — example")}</h3>
+						<Badge variant="gold" class="border border-gold/40">
+							{i18n.pick('عرض تجريبي', 'Demo preview')}
+						</Badge>
+					</div>
+					<div class="ornament-line my-4" aria-hidden="true"></div>
+					<ul class="grid gap-2">
+						{#each wirdRows as row}
+							<li
+								class="flex min-h-14 items-center gap-3 rounded-2xl border border-gold/25 bg-white/70 px-3.5 py-2.5"
+							>
+								<span
+									class="flex h-7 w-7 shrink-0 items-center justify-center rounded-full {row.done
+										? 'bg-primary text-primary-foreground'
+										: 'border-2 border-gold/60 text-transparent'}"
+									aria-hidden="true"
+								>
+									<Check class="h-4 w-4" strokeWidth={3} />
+								</span>
+								<span class="min-w-0">
+									<span class="font-display block font-bold leading-6 {row.done ? 'opacity-60' : ''}">
+										{i18n.ar ? row.ar : row.en}
 									</span>
-								</a>
-							{/each}
+									<span class="block truncate text-xs text-[oklch(0.45_0.03_180)]">
+										{i18n.ar ? row.detailAr : row.detailEn}
+									</span>
+								</span>
+							</li>
+						{/each}
+					</ul>
+					<div class="mt-5">
+						<div class="flex items-center justify-between text-xs font-bold">
+							<span>{i18n.pick('إنجاز اليوم', "Today's progress")}</span>
+							<span dir="ltr">50%</span>
+						</div>
+						<div
+							class="mt-2 h-2.5 overflow-hidden rounded-full bg-[oklch(0.9_0.03_95)]"
+							role="progressbar"
+							aria-valuenow="50"
+							aria-valuemin="0"
+							aria-valuemax="100"
+							aria-label={i18n.pick('إنجاز اليوم', "Today's progress")}
+						>
+							<div
+								class="h-full w-1/2 rounded-full bg-gradient-to-l from-[oklch(0.66_0.13_78)] to-[oklch(0.8_0.13_85)]"
+							></div>
 						</div>
 					</div>
 				</div>
@@ -93,102 +417,233 @@
 		</div>
 	</section>
 
-	<!-- How it works -->
-	<section class="mx-auto w-full max-w-7xl px-4 py-14 sm:px-6">
-		<h2 class="text-center font-display text-[clamp(1.6rem,5vw,2.4rem)] font-black">{i18n.pick('كيف تبدأ؟', 'How it works')}</h2>
-		<p class="mx-auto mt-2 max-w-xl text-center text-muted-foreground">{i18n.pick('ثلاث خطوات بسيطة وتكون في أول حصة.', 'Three simple steps to your first class.')}</p>
-		<div class="mt-10 grid gap-4 md:grid-cols-3">
-			{#each [
-				{ icon: CalendarCheck, tAr: '١. احجز حصتك التجريبية', tEn: '1. Book your free trial', dAr: 'اختر المسار والمعلّم والوقت المناسب لمنطقتك الزمنية في أقل من دقيقة.', dEn: 'Pick a track, teacher and a time that suits your timezone in under a minute.' },
-				{ icon: Video, tAr: '٢. قابل معلّمك مباشرة', tEn: '2. Meet your teacher live', dAr: 'حصة فيديو مباشرة لتحديد مستواك ووضع خطة تعلّم تناسب هدفك.', dEn: 'A live video class to assess your level and set a learning plan for your goal.' },
-				{ icon: TrendingUp, tAr: '٣. تابع تقدمك حصة بعد حصة', tEn: '3. Track progress class by class', dAr: 'رصيد باقتك، مواعيدك القادمة، وما حفظته من سور وآيات — كلها في لوحة واحدة.', dEn: 'Package balance, upcoming classes, and the surahs and ayahs you have memorized — all in one dashboard.' }
-			] as step}
-				{@const Icon = step.icon}
-				<div class="rounded-3xl border bg-card p-6 shadow-soft">
-					<span class="flex h-12 w-12 items-center justify-center rounded-2xl bg-accent text-accent-foreground"><Icon class="h-6 w-6" /></span>
-					<h3 class="mt-4 font-display text-lg font-bold">{i18n.ar ? step.tAr : step.tEn}</h3>
-					<p class="mt-1.5 text-sm leading-7 text-muted-foreground">{i18n.ar ? step.dAr : step.dEn}</p>
+	<!-- Library & halaqat teasers -->
+	<section class="mx-auto w-full max-w-7xl px-4 pb-14 sm:px-6 lg:pb-20">
+		<div class="grid gap-4 md:grid-cols-2">
+			<a
+				href="/library"
+				class="group relative block overflow-hidden rounded-[1.75rem] shadow-soft ring-1 ring-gold/30 transition hover:shadow-lift"
+			>
+				<img
+					src="/img/library.webp"
+					alt={i18n.pick('رفوف مكتبة مليئة بكتب التفسير والتجويد', 'Library shelves of tafsir and tajweed books')}
+					width="1200"
+					height="900"
+					loading="lazy"
+					class="h-64 w-full object-cover transition duration-500 group-hover:scale-[1.03] sm:h-72"
+				/>
+				<div
+					class="absolute inset-0 bg-gradient-to-t from-[oklch(0.14_0.035_168/0.92)] via-[oklch(0.14_0.035_168/0.35)] to-transparent"
+					aria-hidden="true"
+				></div>
+				<div class="absolute inset-x-0 bottom-0 px-5 pb-5 sm:px-6">
+					<h3 class="font-display flex items-center gap-2 text-xl font-black text-[var(--cream)]">
+						<LibraryBig class="h-5 w-5 text-gold" />
+						{i18n.t('nav_library')}
+					</h3>
+					<p class="mt-1 max-w-md text-sm leading-6 text-white/75">
+						{i18n.pick(
+							'مناهج متدرجة ومصادر مرافقة لكل مسار، ترجع إليها بين الحصص.',
+							'Graded curricula and companion resources for every track, between classes.'
+						)}
+					</p>
 				</div>
-			{/each}
-		</div>
-	</section>
-
-	<!-- Tracks -->
-	<section id="tracks" class="geo-pattern-light bg-secondary/40 py-14">
-		<div class="mx-auto w-full max-w-7xl px-4 sm:px-6">
-			<h2 class="text-center font-display text-[clamp(1.6rem,5vw,2.4rem)] font-black">{i18n.pick('مسارات التعلّم', 'Learning tracks')}</h2>
-			<div class="mt-10 grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
-				{#each TRACKS as t, i}
-					{@const Icon = trackIcons[i]}
-					<div class="flex h-full flex-col rounded-3xl border bg-card p-6 shadow-soft">
-						<span class="flex h-12 w-12 items-center justify-center rounded-2xl bg-primary/10 text-primary"><Icon class="h-6 w-6" /></span>
-						<h3 class="mt-4 font-display text-lg font-bold">{i18n.ar ? t.ar : t.en}</h3>
-						<p class="mt-1.5 flex-1 text-sm leading-7 text-muted-foreground">{i18n.ar ? t.descAr : t.descEn}</p>
-						<Button href="/book?track={t.id}" variant="outline" class="mt-4 w-full">{i18n.t('book_now')}</Button>
-					</div>
-				{/each}
-			</div>
+			</a>
+			<a
+				href="/halaqat"
+				class="group relative block overflow-hidden rounded-[1.75rem] shadow-soft ring-1 ring-gold/30 transition hover:shadow-lift"
+			>
+				<img
+					src="/img/live-lesson.webp"
+					alt={i18n.pick('طالب في حلقة مباشرة عبر مكالمة فيديو', 'A student in a live halaqa over video call')}
+					width="1000"
+					height="1250"
+					loading="lazy"
+					class="h-64 w-full object-cover transition duration-500 group-hover:scale-[1.03] sm:h-72"
+				/>
+				<div
+					class="absolute inset-0 bg-gradient-to-t from-[oklch(0.14_0.035_168/0.92)] via-[oklch(0.14_0.035_168/0.35)] to-transparent"
+					aria-hidden="true"
+				></div>
+				<div class="absolute inset-x-0 bottom-0 px-5 pb-5 sm:px-6">
+					<h3 class="font-display flex items-center gap-2 text-xl font-black text-[var(--cream)]">
+						<Users class="h-5 w-5 text-gold" />
+						{i18n.t('nav_halaqat')}
+					</h3>
+					<p class="mt-1 max-w-md text-sm leading-6 text-white/75">
+						{i18n.pick(
+							'حلقات جماعية صغيرة وحصص فردية مباشرة، بمواعيد تناسب منطقتك الزمنية.',
+							'Small group halaqat and live 1-on-1 classes, at times that fit your timezone.'
+						)}
+					</p>
+				</div>
+			</a>
 		</div>
 	</section>
 
 	<!-- Teachers preview -->
-	<section class="mx-auto w-full max-w-7xl px-4 py-14 sm:px-6">
-		<div class="flex flex-wrap items-end justify-between gap-3">
-			<div>
-				<h2 class="font-display text-[clamp(1.6rem,5vw,2.4rem)] font-black">{i18n.pick('معلّمون يرافقونك في الرحلة', 'Teachers who walk with you')}</h2>
-				<p class="mt-1 text-muted-foreground">{i18n.pick('اختر معلّمك حسب المسار واللغة والمواعيد.', 'Choose by track, language and availability.')}</p>
+	<section class="pattern-star-light relative">
+		<div class="mx-auto w-full max-w-7xl px-4 py-14 sm:px-6 lg:py-20">
+			<div class="flex flex-wrap items-end justify-between gap-4">
+				<div class="min-w-0">
+					<p class="text-sm font-black text-amber-700 dark:text-amber-400">
+						{i18n.pick('أهل القرآن', 'People of the Quran')}
+					</p>
+					<h2 class="font-display mt-2 text-[clamp(1.6rem,5vw,2.4rem)] font-black">
+						{i18n.pick('معلّمون يرافقونك في الرحلة', 'Teachers who walk with you')}
+					</h2>
+					<p class="mt-1 text-muted-foreground">
+						{i18n.pick('اختر معلّمك حسب المسار واللغة والمواعيد.', 'Choose by track, language and availability.')}
+					</p>
+				</div>
+				<div class="flex flex-wrap gap-2">
+					<Button href="/about" variant="outline" class="rounded-full">{i18n.t('nav_about')}</Button>
+					<Button href="/teachers" variant="outline" class="rounded-full">
+						{i18n.pick('كل المعلّمين', 'All teachers')}
+					</Button>
+				</div>
 			</div>
-			<Button href="/teachers" variant="outline">{i18n.pick('كل المعلّمين', 'All teachers')}</Button>
-		</div>
-		<div class="mt-8 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
-			{#each data.teachers.slice(0, 3) as teacher}<TeacherCard {teacher} />{/each}
+			<div class="mt-10 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+				{#each data.teachers.slice(0, 3) as teacher}<TeacherCard {teacher} />{/each}
+			</div>
 		</div>
 	</section>
 
-	<!-- Pricing -->
-	<section id="pricing" class="geo-pattern-light bg-secondary/40 py-14">
+	<!-- Pricing preview -->
+	<section id="pricing" class="bg-sand/50 py-14 lg:py-20">
 		<div class="mx-auto w-full max-w-7xl px-4 sm:px-6">
-			<h2 class="text-center font-display text-[clamp(1.6rem,5vw,2.4rem)] font-black">{i18n.pick('باقات شهرية واضحة', 'Clear monthly packages')}</h2>
-			<p class="mx-auto mt-2 max-w-xl text-center text-muted-foreground">
-				{i18n.pick('ابدأ بحصة تجريبية مجانية، ثم اختر عدد الحصص المناسب. الأسعار بالدولار مع ما يعادلها تقريبًا بالجنيه.', 'Start with a free trial, then pick your session count. Prices in USD with approximate EGP equivalents.')}
-			</p>
-			<div class="mx-auto mt-7 flex w-fit rounded-full border bg-card p-1 shadow-soft" role="tablist" aria-label="Mode">
-				<button type="button" onclick={() => (mode = 'individual')} class="min-h-11 cursor-pointer rounded-full px-5 font-bold transition {mode === 'individual' ? 'bg-primary text-primary-foreground' : 'text-muted-foreground'}">{i18n.t('individual')}</button>
-				<button type="button" onclick={() => (mode = 'group')} class="min-h-11 cursor-pointer rounded-full px-5 font-bold transition {mode === 'group' ? 'bg-primary text-primary-foreground' : 'text-muted-foreground'}">{i18n.t('group')}</button>
+			<div class="text-center">
+				<p class="text-sm font-black text-amber-700 dark:text-amber-400">
+					{i18n.pick('الاشتراك', 'Subscription')}
+				</p>
+				<h2 class="font-display mt-2 text-[clamp(1.6rem,5vw,2.4rem)] font-black">
+					{i18n.pick('باقات شهرية واضحة', 'Clear monthly packages')}
+				</h2>
+				<p class="mx-auto mt-2 max-w-xl text-muted-foreground">
+					{i18n.pick(
+						'ابدأ بحصة تجريبية مجانية، ثم اختر عدد الحصص المناسب. الأسعار بالدولار مع ما يعادلها تقريبًا بالجنيه.',
+						'Start with a free trial, then pick your session count. Prices in USD with approximate EGP equivalents.'
+					)}
+				</p>
+				<div class="mx-auto mt-4 flex w-40 items-center gap-2" aria-hidden="true">
+					<span class="ornament-line flex-1"></span>
+					<span class="h-2 w-2 rotate-45 bg-gold"></span>
+					<span class="ornament-line flex-1"></span>
+				</div>
 			</div>
-			<div class="mt-10 grid gap-4 pt-2 sm:grid-cols-2 xl:grid-cols-4">
+			<div
+				class="panel-deep mx-auto mt-8 flex w-fit rounded-full p-1 shadow-soft ring-1 ring-gold/40"
+				role="tablist"
+				aria-label="Mode"
+			>
+				<button
+					type="button"
+					onclick={() => (mode = 'individual')}
+					role="tab"
+					aria-selected={mode === 'individual'}
+					class="font-display min-h-11 cursor-pointer rounded-full px-6 font-black transition {mode ===
+					'individual'
+						? 'gold-cta'
+						: 'text-white/70 hover:text-white'}">{i18n.t('individual')}</button
+				>
+				<button
+					type="button"
+					onclick={() => (mode = 'group')}
+					role="tab"
+					aria-selected={mode === 'group'}
+					class="font-display min-h-11 cursor-pointer rounded-full px-6 font-black transition {mode === 'group'
+						? 'gold-cta'
+						: 'text-white/70 hover:text-white'}">{i18n.t('group')}</button
+				>
+			</div>
+			<div class="mt-10 grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
 				{#each shownPackages as pkg}<PackageCard {pkg} />{/each}
 			</div>
+			<p class="mt-8 text-center">
+				<a
+					href="/pricing"
+					class="inline-flex min-h-11 items-center gap-2 font-bold text-primary underline decoration-gold decoration-2 underline-offset-8 transition hover:text-foreground"
+				>
+					{i18n.pick('قارن كل الباقات', 'Compare all packages')}
+					<ArrowLeft class="h-4 w-4 ltr:rotate-180" />
+				</a>
+			</p>
 		</div>
 	</section>
 
 	<!-- Testimonials (demo) -->
-	<section class="mx-auto w-full max-w-7xl px-4 py-14 sm:px-6">
-		<h2 class="text-center font-display text-[clamp(1.6rem,5vw,2.4rem)] font-black">{i18n.pick('ماذا يقول طلابنا؟', 'What students say')}</h2>
-		<p class="mt-2 text-center"><Badge variant="gold">{i18n.pick('آراء تجريبية للعرض', 'Demo testimonials for illustration')}</Badge></p>
-		<div class="mt-8 grid gap-4 md:grid-cols-3">
+	<section class="mx-auto w-full max-w-7xl px-4 py-14 sm:px-6 lg:py-20">
+		<div class="text-center">
+			<h2 class="font-display text-[clamp(1.6rem,5vw,2.4rem)] font-black">
+				{i18n.pick('ماذا يقول طلابنا؟', 'What students say')}
+			</h2>
+			<p class="mt-3">
+				<Badge variant="gold" class="border border-gold/40">
+					{i18n.pick('آراء تجريبية للعرض', 'Demo testimonials for illustration')}
+				</Badge>
+			</p>
+		</div>
+		<div class="mt-10 grid gap-4 md:grid-cols-3">
 			{#each testimonials as t}
-				<figure class="rounded-3xl border bg-card p-6 shadow-soft">
-					<div class="flex gap-0.5 text-amber-500" aria-hidden="true">
-						{#each Array(5) as _}<Star class="h-4 w-4 fill-current" />{/each}
+				<article
+					class="arch-card relative overflow-hidden border border-gold/30 bg-card px-6 pb-6 pt-9 shadow-soft"
+				>
+					<div
+						class="pattern-star-light pointer-events-none absolute inset-x-0 top-0 h-24 opacity-80"
+						aria-hidden="true"
+					></div>
+					<div class="relative">
+						<span class="font-ayah block text-center text-4xl leading-none text-gold" aria-hidden="true"
+							>”</span
+						>
+						<div class="mt-2 flex justify-center gap-0.5 text-amber-500" aria-hidden="true">
+							{#each Array(5) as _}<Star class="h-4 w-4 fill-current" />{/each}
+						</div>
+						<blockquote class="mt-3 text-center text-sm leading-7">
+							{i18n.ar ? t.textAr : t.textEn}
+						</blockquote>
+						<div class="ornament-line mx-auto my-4 w-20" aria-hidden="true"></div>
+						<p class="font-display text-center text-sm font-black">
+							{i18n.ar ? t.nameAr : t.nameEn}
+						</p>
 					</div>
-					<blockquote class="mt-3 text-sm leading-7">{i18n.ar ? t.textAr : t.textEn}</blockquote>
-					<figcaption class="mt-4 font-display text-sm font-bold">{i18n.ar ? t.nameAr : t.nameEn}</figcaption>
-				</figure>
+				</article>
 			{/each}
 		</div>
 	</section>
 
 	<!-- FAQ -->
 	<section id="faq" class="mx-auto w-full max-w-3xl px-4 pb-4 sm:px-6">
-		<h2 class="text-center font-display text-[clamp(1.6rem,5vw,2.4rem)] font-black">{i18n.t('nav_faq')}</h2>
-		<div class="mt-8 grid gap-3">
+		<div class="text-center">
+			<h2 class="font-display text-[clamp(1.6rem,5vw,2.4rem)] font-black">{i18n.t('nav_faq')}</h2>
+			<div class="mx-auto mt-4 flex w-40 items-center gap-2" aria-hidden="true">
+				<span class="ornament-line flex-1"></span>
+				<span class="h-2 w-2 rotate-45 bg-gold"></span>
+				<span class="ornament-line flex-1"></span>
+			</div>
+		</div>
+		<div class="mt-10 grid gap-3">
 			{#each faqs as f, i}
-				<div class="rounded-2xl border bg-card shadow-soft">
-					<button type="button" onclick={() => (openFaq = openFaq === i ? -1 : i)} aria-expanded={openFaq === i}
-						class="flex min-h-14 w-full cursor-pointer items-center justify-between gap-3 px-5 py-3 text-start font-display font-bold">
+				<div
+					class="overflow-hidden rounded-2xl border bg-card shadow-soft {openFaq === i
+						? 'border-gold/50'
+						: 'border-gold/25'}"
+				>
+					<button
+						type="button"
+						onclick={() => (openFaq = openFaq === i ? -1 : i)}
+						aria-expanded={openFaq === i}
+						class="font-display flex min-h-14 w-full cursor-pointer items-center justify-between gap-3 px-5 py-3 text-start font-bold"
+					>
 						<span>{i18n.ar ? f.qAr : f.qEn}</span>
-						<ChevronDown class="h-5 w-5 shrink-0 text-primary transition {openFaq === i ? 'rotate-180' : ''}" />
+						<span
+							class="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-sand text-amber-700 transition dark:text-amber-400 {openFaq ===
+							i
+								? 'rotate-180'
+								: ''}"
+						>
+							<ChevronDown class="h-4 w-4" />
+						</span>
 					</button>
 					{#if openFaq === i}
 						<p class="px-5 pb-5 text-sm leading-7 text-muted-foreground">{i18n.ar ? f.aAr : f.aEn}</p>
@@ -198,14 +653,40 @@
 		</div>
 	</section>
 
-	<!-- CTA -->
-	<section class="mx-auto w-full max-w-7xl px-4 py-14 sm:px-6">
-		<div class="brand-panel relative overflow-hidden rounded-[2rem] px-5 py-12 text-center shadow-lift sm:px-10">
-			<div class="geo-pattern absolute inset-0"></div>
+	<!-- Final CTA -->
+	<section class="mx-auto w-full max-w-7xl px-4 py-14 sm:px-6 lg:py-20">
+		<div class="panel-deep relative overflow-hidden rounded-[2rem] px-5 py-12 text-center shadow-lift sm:px-10 lg:py-16">
+			<div class="pattern-star pointer-events-none absolute inset-0 opacity-60" aria-hidden="true"></div>
 			<div class="relative">
-				<h2 class="font-display text-[clamp(1.6rem,5.5vw,2.6rem)] font-black leading-snug">{i18n.pick('ابدأ اليوم بحصة تجريبية مجانية', 'Start today with a free trial class')}</h2>
-				<p class="mx-auto mt-3 max-w-lg text-white/80">{i18n.pick('٣٠ دقيقة مع معلّم متخصص، بدون أي التزام. اختر وقتك الآن.', '30 minutes with a specialist teacher, no commitment. Pick your time now.')}</p>
-				<Button href="/book?trial=1" size="lg" variant="gold" class="mt-7 w-full min-[480px]:w-auto">{i18n.t('nav_trial')}</Button>
+				<p class="font-ayah text-[clamp(1.3rem,4.5vw,1.9rem)] leading-relaxed text-gold">
+					﴿ إِنَّ هَٰذَا الْقُرْآنَ يَهْدِي لِلَّتِي هِيَ أَقْوَمُ ﴾
+				</p>
+				<h2 class="font-display mx-auto mt-5 max-w-2xl text-[clamp(1.6rem,5.5vw,2.6rem)] font-black leading-snug">
+					{i18n.pick('ابدأ اليوم بحصة تجريبية مجانية', 'Start today with a free trial class')}
+				</h2>
+				<p class="mx-auto mt-3 max-w-lg leading-8 text-white/75">
+					{i18n.pick(
+						'٣٠ دقيقة مع معلّم متخصص، بدون أي التزام. اختر وقتك الآن وابدأ أول ورد.',
+						'30 minutes with a specialist teacher, no commitment. Pick your time now and start your first wird.'
+					)}
+				</p>
+				<div class="mt-7 flex flex-col justify-center gap-3 min-[480px]:flex-row">
+					<a
+						href="/book?trial=1"
+						class="gold-cta font-display flex min-h-[52px] items-center justify-center rounded-full px-7 text-base font-black transition hover:brightness-105 active:scale-[0.98]"
+					>
+						{i18n.t('nav_trial')}
+					</a>
+					<a
+						href={SITE.whatsappLink}
+						target="_blank"
+						rel="noreferrer"
+						class="font-display flex min-h-[52px] items-center justify-center gap-2 rounded-full border border-white/30 px-7 text-base font-bold text-[var(--cream)] transition hover:border-gold/60 hover:bg-white/5 active:scale-[0.98]"
+					>
+						<MessageCircle class="h-5 w-5 text-gold" />
+						{i18n.pick('اسألنا على واتساب', 'Ask us on WhatsApp')}
+					</a>
+				</div>
 			</div>
 		</div>
 	</section>

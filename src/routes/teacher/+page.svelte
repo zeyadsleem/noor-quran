@@ -22,18 +22,24 @@
 </script>
 
 <svelte:head><title>{i18n.pick('لوحة المعلّم | نور', 'Teacher panel | Noor')}</title></svelte:head>
-<h1 class="font-display text-[clamp(1.5rem,5.5vw,2.2rem)] font-black">
-	{i18n.pick('حصص اليوم', "Today's classes")}
-</h1>
-<p class="mt-1 text-muted-foreground">
-	{data.myTeacher ? (i18n.ar ? data.myTeacher.nameAr : data.myTeacher.nameEn) : ''} · {i18n.pick('بتوقيت القاهرة', 'Cairo time')}
-</p>
+<div class="panel-deep relative overflow-hidden rounded-[2rem] border border-gold/25 px-5 py-6 shadow-lift sm:px-7">
+	<div class="pattern-star pointer-events-none absolute inset-0" aria-hidden="true"></div>
+	<div class="relative">
+		<p class="font-ayah text-lg leading-8 text-gold/90">﴿خَيْرُكُمْ مَنْ تَعَلَّمَ الْقُرْآنَ وَعَلَّمَهُ﴾</p>
+		<h1 class="font-display text-[clamp(1.5rem,5.5vw,2.2rem)] font-black">
+			{i18n.pick('حصص اليوم', "Today's classes")}
+		</h1>
+		<p class="mt-1 text-sm text-white/75">
+			{data.myTeacher ? (i18n.ar ? data.myTeacher.nameAr : data.myTeacher.nameEn) : ''} · {i18n.pick('بتوقيت القاهرة', 'Cairo time')} · {todays.length} {i18n.pick('حصة اليوم', 'classes today')}
+		</p>
+	</div>
+</div>
 
 <div class="mt-6 grid grid-cols-2 gap-3 sm:grid-cols-3 xl:grid-cols-5">
 	{#each cards as c}
 		{@const Icon = c.icon}
-		<div class="rounded-3xl border bg-card p-4 shadow-soft">
-			<Icon class="h-5 w-5 text-primary" />
+		<div class="pattern-star-light rounded-[1.75rem] border border-gold/25 bg-card p-4 shadow-soft">
+			<span class="flex h-10 w-9 items-center justify-center rounded-t-full rounded-b-lg bg-sand text-amber-800 dark:bg-gold/15 dark:text-gold"><Icon class="h-5 w-5" /></span>
 			<p class="mt-2 font-display text-2xl font-black">{c.value}</p>
 			<p class="text-[13px] text-muted-foreground">{i18n.ar ? c.ar : c.en}</p>
 		</div>
@@ -41,19 +47,19 @@
 </div>
 
 <section class="mt-8">
-	<h2 class="font-display text-lg font-bold">{i18n.pick('اليوم', 'Today')} ({todays.length})</h2>
+	<h2 class="flex items-center gap-3 font-display text-lg font-black">{i18n.pick('اليوم', 'Today')} <span class="rounded-full bg-gold/20 px-2.5 py-0.5 text-sm text-amber-800 dark:text-gold">{todays.length}</span><span class="ornament-line min-w-6 flex-1" aria-hidden="true"></span></h2>
 	{#if todays.length}
 		<div class="mt-3 grid gap-4">{#each todays as lesson}<AdminLessonCard {lesson} />{/each}</div>
 	{:else}
-		<p class="mt-3 rounded-3xl border bg-card px-5 py-8 text-center text-muted-foreground shadow-soft">{i18n.pick('لا توجد حصص اليوم.', 'No classes today.')}</p>
+		<p class="arch-card pattern-star-light mt-3 border border-dashed border-gold/40 bg-card px-5 pb-8 pt-12 text-center text-muted-foreground shadow-soft">{i18n.pick('لا توجد حصص اليوم.', 'No classes today.')}</p>
 	{/if}
 </section>
 
 <section class="mt-8">
-	<h2 class="font-display text-lg font-bold">{i18n.pick('أقرب الحصص القادمة', 'Next upcoming classes')}</h2>
+	<h2 class="flex items-center gap-3 font-display text-lg font-black">{i18n.pick('أقرب الحصص القادمة', 'Next upcoming classes')}<span class="ornament-line min-w-6 flex-1" aria-hidden="true"></span></h2>
 	{#if upcoming.length}
 		<div class="mt-3 grid gap-4">{#each upcoming as lesson}<AdminLessonCard {lesson} />{/each}</div>
 	{:else}
-		<p class="mt-3 rounded-3xl border bg-card px-5 py-8 text-center text-muted-foreground shadow-soft">{i18n.pick('لا توجد حصص قادمة.', 'No upcoming classes.')}</p>
+		<p class="arch-card pattern-star-light mt-3 border border-dashed border-gold/40 bg-card px-5 pb-8 pt-12 text-center text-muted-foreground shadow-soft">{i18n.pick('لا توجد حصص قادمة.', 'No upcoming classes.')}</p>
 	{/if}
 </section>

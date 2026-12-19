@@ -116,6 +116,10 @@ await shot('01-landing', '/');
 await shot('02-teachers', '/teachers');
 await shot('03-pricing', '/pricing');
 await shot('04-booking', '/book?trial=1');
+await shot('15-plan', '/plan');
+await shot('16-library', '/library');
+await shot('17-halaqat', '/halaqat');
+await shot('18-about', '/about');
 await login('demo@noor.app');
 await shot('05-student-dashboard', '/dashboard');
 await shot('06-student-progress', '/dashboard/progress');
@@ -133,12 +137,17 @@ await page.setViewport({ width: 320, height: 700, deviceScaleFactor: 2, isMobile
 await shot('12-landing-320', '/');
 await shot('13-booking-320', '/book?trial=1');
 await shot('14-dashboard-320', '/dashboard');
+await shot('19-plan-320', '/plan');
+await shot('20-progress-320', '/dashboard/progress');
+await page.setViewport({ width: 390, height: 844, deviceScaleFactor: 2, isMobile: true });
+await shot('21-plan-mobile', '/plan');
+await shot('22-progress-mobile', '/dashboard/progress');
 
 }
 // Mobile audits across widths and main pages
 let failures = 0;
 await login('demo@noor.app');
-const paths = ['/', '/teachers', '/pricing', '/book?trial=1', '/contact', '/login', '/dashboard', '/dashboard/lessons', '/dashboard/progress'];
+const paths = ['/', '/plan', '/library', '/halaqat', '/about', '/teachers', '/pricing', '/book?trial=1', '/contact', '/login', '/signup', '/dashboard', '/dashboard/lessons', '/dashboard/progress'];
 for (const width of [320, 360, 390, 414]) {
 	for (const path of paths) failures += await audit(path, width);
 }

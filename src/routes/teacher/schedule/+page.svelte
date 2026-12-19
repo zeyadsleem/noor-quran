@@ -1,7 +1,6 @@
 <script lang="ts">
 	import { toast } from 'svelte-sonner';
 	import Clock from '@lucide/svelte/icons/clock';
-	import { Button } from '#lib/components/ui/button/index.ts';
 	import { i18n } from '#lib/i18n.svelte.ts';
 	import type { PageData } from './$types';
 	let { data }: { data: PageData } = $props();
@@ -32,18 +31,24 @@
 </script>
 
 <svelte:head><title>{i18n.pick('مواعيدي | نور', 'My schedule | Noor')}</title></svelte:head>
-<h1 class="flex items-center gap-2 font-display text-[clamp(1.5rem,5.5vw,2.2rem)] font-black">
-	<Clock class="h-7 w-7 text-primary" />{i18n.pick('مواعيد التوفر الأسبوعية', 'Weekly availability')}
-</h1>
-<p class="mt-1 text-muted-foreground">
-	{data.myTeacher ? (i18n.ar ? data.myTeacher.nameAr : data.myTeacher.nameEn) : ''} · {i18n.pick('الأوقات بتوقيت القاهرة، وتظهر للطالب بتوقيته المحلي.', 'Times in Cairo time; students see them in their own timezone.')}
-</p>
+<div class="panel-deep relative overflow-hidden rounded-[2rem] border border-gold/25 px-5 py-6 shadow-lift sm:px-7">
+	<div class="pattern-star pointer-events-none absolute inset-0" aria-hidden="true"></div>
+	<div class="relative">
+		<p class="font-ayah text-lg leading-8 text-gold/90">﴿إِنَّ الصَّلَاةَ كَانَتْ عَلَى الْمُؤْمِنِينَ كِتَابًا مَّوْقُوتًا﴾</p>
+		<h1 class="flex items-center gap-2 font-display text-[clamp(1.5rem,5.5vw,2.2rem)] font-black">
+			<Clock class="h-7 w-7 shrink-0 text-gold" />{i18n.pick('مواعيد التوفر الأسبوعية', 'Weekly availability')}
+		</h1>
+		<p class="mt-1 text-sm text-white/75">
+			{data.myTeacher ? (i18n.ar ? data.myTeacher.nameAr : data.myTeacher.nameEn) : ''} · {i18n.pick('الأوقات بتوقيت القاهرة، وتظهر للطالب بتوقيته المحلي.', 'Times in Cairo time; students see them in their own timezone.')}
+		</p>
+	</div>
+</div>
 
 <div class="mt-6 grid gap-3">
 	{#each days as day, i}
-		<div class="flex flex-wrap items-center gap-3 rounded-3xl border bg-card p-4 shadow-soft">
+		<div class="pattern-star-light flex flex-wrap items-center gap-3 rounded-[1.75rem] border border-gold/25 bg-card p-4 shadow-soft">
 			<label class="flex min-h-11 min-w-32 cursor-pointer items-center gap-2.5 font-display font-bold">
-				<input type="checkbox" bind:checked={days[i].isOpen} class="h-5 w-5 accent-emerald-700" />
+				<input type="checkbox" bind:checked={days[i].isOpen} class="h-5 w-5 accent-amber-600" />
 				{i18n.ar ? DAYS[i].ar : DAYS[i].en}
 			</label>
 			{#if day.isOpen}
@@ -62,4 +67,4 @@
 		</div>
 	{/each}
 </div>
-<Button size="lg" disabled={busy} onclick={save} class="mt-5 w-full min-[480px]:w-auto">{i18n.pick('حفظ المواعيد', 'Save schedule')}</Button>
+<button type="button" disabled={busy} onclick={save} class="gold-cta mt-5 inline-flex min-h-[52px] w-full cursor-pointer items-center justify-center rounded-2xl px-7 font-display text-base font-black transition hover:brightness-105 disabled:opacity-50 min-[480px]:w-auto">{i18n.pick('حفظ المواعيد', 'Save schedule')}</button>

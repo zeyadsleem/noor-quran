@@ -9,7 +9,6 @@
 	import Send from '@lucide/svelte/icons/send';
 	import Header from '#lib/components/Header.svelte';
 	import Footer from '#lib/components/Footer.svelte';
-	import { Button } from '#lib/components/ui/button/index.ts';
 	import { Input } from '#lib/components/ui/input/index.ts';
 	import { Label } from '#lib/components/ui/label/index.ts';
 	import { Textarea } from '#lib/components/ui/textarea/index.ts';
@@ -42,32 +41,39 @@
 
 <svelte:head><title>{i18n.pick('تواصل معنا | نور', 'Contact | Noor')}</title></svelte:head>
 <Header user={data.user} role={data.role} />
-<main class="mx-auto w-full max-w-6xl px-4 py-10 sm:px-6">
-	<h1 class="font-display text-[clamp(1.8rem,6vw,2.8rem)] font-black">{i18n.t('nav_contact')}</h1>
-	<p class="mt-2 max-w-2xl text-muted-foreground">
-		{i18n.pick('عندك سؤال عن المسارات أو الباقات أو المواعيد؟ راسلنا واتساب أو املأ النموذج وسنرد عليك.', 'Questions about tracks, packages or times? Message us on WhatsApp or use the form and we will reply.')}
-	</p>
+<main class="pattern-star-light mx-auto w-full max-w-6xl px-4 py-6 sm:px-6 sm:py-8">
+	<div class="panel-deep relative overflow-hidden rounded-[2rem] border border-gold/25 px-6 py-7 shadow-lift sm:px-8">
+		<div class="pattern-star pointer-events-none absolute inset-0" aria-hidden="true"></div>
+		<div class="relative">
+			<p class="font-ayah text-lg leading-8 text-gold/90">﴿وَقُل رَّبِّ زِدْنِي عِلْمًا﴾</p>
+			<h1 class="mt-1 font-display text-[clamp(1.7rem,6vw,2.6rem)] font-black">{i18n.t('nav_contact')}</h1>
+			<p class="mt-2 max-w-2xl leading-8 text-white/75">
+				{i18n.pick('عندك سؤال عن المسارات أو الباقات أو المواعيد؟ راسلنا واتساب أو املأ النموذج وسنرد عليك.', 'Questions about tracks, packages or times? Message us on WhatsApp or use the form and we will reply.')}
+			</p>
+		</div>
+	</div>
 	<div class="mt-8 grid gap-4 lg:grid-cols-5">
 		<div class="grid content-start gap-3 lg:col-span-2">
-			<a href={SITE.whatsappLink} target="_blank" rel="noreferrer" class="flex min-h-16 items-center gap-3 rounded-3xl border bg-card p-4 shadow-soft transition hover:border-primary/40">
-				<span class="flex h-11 w-11 shrink-0 items-center justify-center rounded-2xl bg-emerald-500/10 text-emerald-600"><MessageCircle class="h-5 w-5" /></span>
-				<span class="min-w-0"><span class="block font-display font-bold">WhatsApp</span><span dir="ltr" class="block text-sm text-muted-foreground">{SITE.whatsapp}</span></span>
+			<a href={SITE.whatsappLink} target="_blank" rel="noreferrer" class="panel-deep relative flex min-h-16 items-center gap-3 overflow-hidden rounded-[1.75rem] border border-gold/30 p-4 shadow-lift transition hover:border-gold/60">
+				<span class="pattern-star pointer-events-none absolute inset-0" aria-hidden="true"></span>
+				<span class="relative flex h-11 w-11 shrink-0 items-center justify-center rounded-t-full rounded-b-xl border border-gold/50 bg-white/10 text-gold"><MessageCircle class="h-5 w-5" /></span>
+				<span class="relative min-w-0"><span class="block font-display font-black text-white">WhatsApp</span><span dir="ltr" class="block text-sm text-white/70">{SITE.whatsapp}</span></span>
 			</a>
-			<a href="mailto:{SITE.email}" class="flex min-h-16 items-center gap-3 rounded-3xl border bg-card p-4 shadow-soft transition hover:border-primary/40">
-				<span class="flex h-11 w-11 shrink-0 items-center justify-center rounded-2xl bg-primary/10 text-primary"><Mail class="h-5 w-5" /></span>
+			<a href="mailto:{SITE.email}" class="flex min-h-16 items-center gap-3 rounded-[1.75rem] border bg-card p-4 shadow-soft transition hover:border-gold/60">
+				<span class="flex h-11 w-11 shrink-0 items-center justify-center rounded-t-full rounded-b-xl bg-sand text-amber-800 dark:bg-gold/15 dark:text-gold"><Mail class="h-5 w-5" /></span>
 				<span class="min-w-0"><span class="block font-display font-bold">{i18n.pick('البريد الإلكتروني', 'Email')}</span><span dir="ltr" class="block break-all text-sm text-muted-foreground">{SITE.email}</span></span>
 			</a>
-			<a href="tel:{SITE.phone.replaceAll(' ', '')}" class="flex min-h-16 items-center gap-3 rounded-3xl border bg-card p-4 shadow-soft transition hover:border-primary/40">
-				<span class="flex h-11 w-11 shrink-0 items-center justify-center rounded-2xl bg-gold/15 text-amber-700 dark:text-amber-300"><Phone class="h-5 w-5" /></span>
+			<a href="tel:{SITE.phone.replaceAll(' ', '')}" class="flex min-h-16 items-center gap-3 rounded-[1.75rem] border bg-card p-4 shadow-soft transition hover:border-gold/60">
+				<span class="flex h-11 w-11 shrink-0 items-center justify-center rounded-t-full rounded-b-xl bg-sand text-amber-800 dark:bg-gold/15 dark:text-gold"><Phone class="h-5 w-5" /></span>
 				<span class="min-w-0"><span class="block font-display font-bold">{i18n.pick('الهاتف', 'Phone')}</span><span dir="ltr" class="block text-sm text-muted-foreground">{SITE.phone}</span></span>
 			</a>
-			<p class="flex items-center gap-2 px-1 text-sm text-muted-foreground"><Clock class="h-4 w-4 shrink-0 text-primary" />{i18n.ar ? SITE.hoursAr : SITE.hoursEn}</p>
+			<p class="flex items-center gap-2 px-1 text-sm text-muted-foreground"><Clock class="h-4 w-4 shrink-0 text-gold" />{i18n.ar ? SITE.hoursAr : SITE.hoursEn}</p>
 		</div>
 
-		<div class="rounded-3xl border bg-card p-5 shadow-soft sm:p-6 lg:col-span-3">
+		<div class="pattern-star-light rounded-[1.75rem] border border-gold/30 bg-card p-5 shadow-soft sm:p-6 lg:col-span-3">
 			{#if sent}
 				<div class="py-10 text-center">
-					<Send class="mx-auto h-10 w-10 text-primary" />
+					<Send class="mx-auto h-10 w-10 text-gold" />
 					<p class="mt-3 font-display text-lg font-bold">{i18n.pick('شكرًا لتواصلك مع نور', 'Thanks for contacting Noor')}</p>
 					<p class="mt-1 text-sm text-muted-foreground">{i18n.pick('سنرد عليك في أقرب وقت خلال ساعات العمل.', 'We will reply as soon as possible during working hours.')}</p>
 				</div>
@@ -94,7 +100,7 @@
 						<Textarea id="cm" rows={5} value={field.state.value} oninput={(e) => field.handleChange((e.target as HTMLTextAreaElement).value)} placeholder={i18n.pick('كيف نقدر نساعدك؟', 'How can we help?')} />
 						{#if field.state.meta.errors.length}<p class="text-sm text-destructive">{String(field.state.meta.errors[0]?.message ?? '')}</p>{/if}</div>
 					{/snippet}</form.Field>
-					<Button type="submit" size="lg" class="w-full sm:w-auto"><Send class="h-4 w-4" />{i18n.pick('إرسال الرسالة', 'Send message')}</Button>
+					<button type="submit" class="gold-cta inline-flex min-h-[52px] w-full cursor-pointer items-center justify-center gap-2 rounded-2xl px-7 font-display text-base font-black transition hover:brightness-105 active:scale-[0.98] sm:w-auto"><Send class="h-4 w-4" />{i18n.pick('إرسال الرسالة', 'Send message')}</button>
 				</form>
 			{/if}
 		</div>

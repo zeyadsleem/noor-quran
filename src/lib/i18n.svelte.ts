@@ -39,6 +39,9 @@ class I18n {
 			document.documentElement.lang = locale;
 			document.documentElement.dir = this.dir;
 			localStorage.setItem('noor-locale', locale);
+			// Cookie mirror: the server renders lang/dir + copy in this locale,
+			// so a returning visitor never sees an AR->EN flip after hydration.
+			document.cookie = `noor-locale=${locale}; path=/; max-age=31536000; samesite=lax`;
 		}
 	}
 	toggle() { this.set(this.locale === 'ar' ? 'en' : 'ar'); }

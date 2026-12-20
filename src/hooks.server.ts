@@ -14,5 +14,17 @@ export const handle: Handle = async ({ event, resolve }) => {
 	const session = await auth.api.getSession({ headers: event.request.headers });
 	event.locals.user = session?.user ?? null;
 	event.locals.session = session?.session ?? null;
-	return svelteKitHandler({ auth, event, resolve, building });
+	const locale = event.cookies.get('noor-locale');
+	return svelteKitHandler({
+		auth,
+		event,
+		building,
+		resolve: (e) =>
+			resolve(e, {
+				transformPageChunk: ({ html }) =>
+					locale === 'en'
+						? html.replace('<html lang="ar" dir="rtl">', '<html lang="en" dir="ltr">')
+						: html
+			})
+	});
 };

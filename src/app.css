@@ -1,4 +1,54 @@
+/* Self-hosted fonts (Fontsource, bundled by Vite — no Google Fonts request).
+   Cairo Variable = display/headings (Arabic + Latin, weights 200-1000 in one
+   file per subset), Tajawal = Arabic body (incl. a real 900 for font-black,
+   which Google Fonts never served), Inter Variable = Latin body/numerals
+   (listed first in --font-sans; it has no Arabic glyphs, so Arabic falls
+   through to Tajawal per character), Amiri = ayah quotes.
+   Every @font-face is font-display: swap with unicode-range subsets, so the
+   browser downloads only the subsets a page actually uses. */
+@import '@fontsource-variable/cairo/wght.css';
+@import '@fontsource-variable/inter/wght.css';
+@import '@fontsource/tajawal/400.css';
+@import '@fontsource/tajawal/500.css';
+@import '@fontsource/tajawal/700.css';
+@import '@fontsource/tajawal/800.css';
+@import '@fontsource/tajawal/900.css';
+@import '@fontsource/amiri/400.css';
+@import '@fontsource/amiri/700.css';
 @import 'tailwindcss';
+
+/* Metric-matched local fallbacks: ascent/descent/line-gap overrides copied
+   from each webfont's hhea table, so fallback text occupies the same line
+   box before the swap and lines do not reflow vertically. */
+@font-face {
+	font-family: 'Tajawal Fallback';
+	src: local('Arial'), local('Segoe UI'), local('Noto Sans Arabic'), local('Geeza Pro');
+	ascent-override: 64.3%;
+	descent-override: 35.7%;
+	line-gap-override: 20%;
+}
+@font-face {
+	font-family: 'Cairo Fallback';
+	src: local('Arial'), local('Segoe UI'), local('Noto Sans Arabic'), local('Geeza Pro');
+	ascent-override: 130.3%;
+	descent-override: 57.1%;
+	line-gap-override: 0%;
+}
+@font-face {
+	font-family: 'Amiri Fallback';
+	src: local('Traditional Arabic'), local('Geeza Pro'), local('Noto Naskh Arabic'), local('Times New Roman');
+	ascent-override: 112.4%;
+	descent-override: 63.4%;
+	line-gap-override: 0%;
+}
+@font-face {
+	font-family: 'Inter Fallback';
+	src: local('Arial'), local('Helvetica Neue'), local('Segoe UI');
+	size-adjust: 107%;
+	ascent-override: 90.5%;
+	descent-override: 22.5%;
+	line-gap-override: 0%;
+}
 
 @custom-variant dark (&:is(.dark *));
 
@@ -29,8 +79,8 @@
 	--radius-lg: var(--radius);
 	--radius-md: calc(var(--radius) - 2px);
 	--radius-sm: calc(var(--radius) - 4px);
-	--font-sans: 'Tajawal', 'Inter', system-ui, sans-serif;
-	--font-display: 'Cairo', 'Tajawal', 'Inter', system-ui, sans-serif;
+	--font-sans: 'Inter Variable', 'Tajawal', 'Tajawal Fallback', 'Inter Fallback', system-ui, sans-serif;
+	--font-display: 'Cairo Variable', 'Cairo Fallback', 'Tajawal', 'Tajawal Fallback', system-ui, sans-serif;
 }
 
 :root {
@@ -109,6 +159,20 @@
 	/* Grid/flex children must shrink below content size or RTL pages clip at the left edge. */
 	:where(.grid) > * { min-width: 0; }
 	h1, h2, h3, h4, p { overflow-wrap: break-word; }
+	/* Reserve the scrollbar track up front so opening the mobile menu, a
+	   dialog or a toast never shifts the page sideways. */
+	html { scrollbar-gutter: stable; }
+	/* Form controls inherit the page direction and align to its start edge;
+	   LTR islands (email/phone/URL inputs) keep text-start = left. Native
+	   select/date chevrons and calendars follow dir automatically. */
+	input, select, textarea { text-align: start; font: inherit; }
+	/* Embedded LTR runs (prices, codes, emails, times) must not reorder the
+	   surrounding Arabic sentence, and digits stay tabular so counters and
+	   prices do not jitter as values change. */
+	[dir='ltr'] { unicode-bidi: isolate; font-variant-numeric: tabular-nums; }
+	th, td { text-align: start; }
+	/* Directional affordances mirror with the reading direction. */
+	[dir='rtl'] .rtl-flip { transform: scaleX(-1); }
 }
 
 @utility font-display { font-family: var(--font-display); }
@@ -244,7 +308,7 @@
 	--ring: oklch(0.72 0.13 82);
 	--ink: oklch(0.92 0.02 170);
 }
-@utility font-ayah { font-family: 'Amiri', 'Cairo', serif; }
+@utility font-ayah { font-family: 'Amiri', 'Amiri Fallback', 'Cairo Variable', serif; }
 @utility panel-deep {
 	background:
 		radial-gradient(42rem 24rem at 105% -15%, oklch(0.72 0.13 82 / 0.22), transparent 60%),
@@ -422,3 +486,8 @@ html:not(.dark) .panel-deep [class~="border-amber-100/40"], html:not(.dark) .pan
 html:not(.dark) .panel-deep .keep-cream { color: var(--cream); }
 html:not(.dark) .panel-deep [class*="text-[oklch(0.9"], html:not(.dark) .panel-deep [class*="text-[oklch(0.88"], html:not(.dark) .panel-deep [class*="text-[oklch(0.87"], html:not(.dark) .panel-deep [class*="text-[oklch(0.92"], html:not(.dark) .panel-deep [class*="text-[oklch(0.93"] { color: oklch(0.28 0.04 165 / 0.85); }
 html:not(.dark) .panel-deep [class~="text-amber-200/90"] { color: oklch(0.42 0.1 74); }
+
+/* Unlayered on purpose: must win over Tailwind's layered px-* utilities so
+   long option text never slides under the native select chevron, which sits
+   on the inline-end side in both RTL and LTR. */
+select { padding-inline-end: 2.25rem; }

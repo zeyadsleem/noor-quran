@@ -35,7 +35,7 @@
 				<span class="hidden min-[420px]:block"><ThemeToggle /></span>
 				<button type="button" onclick={logout} aria-label={i18n.t('nav_logout')} title={i18n.t('nav_logout')}
 					class="flex h-11 w-11 cursor-pointer items-center justify-center rounded-full border border-white/25 bg-white/10 text-white transition hover:border-gold/60 hover:text-gold">
-					<LogOut class="h-5 w-5" />
+					<LogOut class="rtl-flip h-5 w-5" />
 				</button>
 			</div>
 		</div>

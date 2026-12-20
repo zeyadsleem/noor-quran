@@ -6,12 +6,27 @@
 	import { ModeWatcher } from 'mode-watcher';
 	import { Toaster } from 'svelte-sonner';
 	import { i18n } from '#lib/i18n.svelte.ts';
-	let { children } = $props();
+	// Critical font subsets, preloaded so headings/body paint in the real
+	// font on first render instead of swapping (swap + metric-matched
+	// fallbacks in app.css cover everything else, e.g. Amiri ayah quotes).
+	import cairoArabic from '@fontsource-variable/cairo/files/cairo-arabic-wght-normal.woff2?url';
+	import tajawalArabic400 from '@fontsource/tajawal/files/tajawal-arabic-400-normal.woff2?url';
+	import tajawalArabic700 from '@fontsource/tajawal/files/tajawal-arabic-700-normal.woff2?url';
+	let { data, children } = $props();
+	// Render in the cookie locale from the first byte: setting it here runs
+	// during SSR and again at hydration, before any child reads i18n.
+	if (data.locale) i18n.locale = data.locale;
 	const queryClient = new QueryClient({
 		defaultOptions: { queries: { enabled: browser, staleTime: 30_000, retry: 1 } }
 	});
 	onMount(() => i18n.init());
 </script>
+
+<svelte:head>
+	<link rel="preload" href={cairoArabic} as="font" type="font/woff2" crossorigin="anonymous" />
+	<link rel="preload" href={tajawalArabic400} as="font" type="font/woff2" crossorigin="anonymous" />
+	<link rel="preload" href={tajawalArabic700} as="font" type="font/woff2" crossorigin="anonymous" />
+</svelte:head>
 
 <ModeWatcher />
 <QueryClientProvider client={queryClient}>

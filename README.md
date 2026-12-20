@@ -19,7 +19,7 @@ simulated reminders outbox.
 |---|---|
 | Framework | SvelteKit 3 / Svelte 5 (runes) |
 | Styling | Tailwind CSS v4, shadcn-svelte / Bits UI owned components, Lucide icons |
-| Fonts | Cairo (headings) + Tajawal (body) + Inter fallback, no Arabic letter-spacing |
+| Fonts | Self-hosted via Fontsource (no Google Fonts): Cairo Variable headings, Tajawal Arabic body, Inter Variable Latin, Amiri ayah quotes; swap + metric-matched fallbacks + preloaded Arabic subsets, CLS 0 measured |
 | API | Hono typed routes + Zod validation, mounted at `/api/*` |
 | Auth | Better Auth (email + password) |
 | Data | Drizzle ORM + Cloudflare D1 (libSQL file locally, same schema) |

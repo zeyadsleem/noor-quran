@@ -92,7 +92,7 @@
 			<div class="pattern-star-light mt-4 grid gap-2 rounded-2xl border border-gold/30 bg-sand/50 p-3 min-[480px]:grid-cols-[1fr_auto_auto] min-[480px]:items-end dark:bg-card">
 				<label class="grid gap-1 text-sm font-semibold">
 					{i18n.pick('اليوم الجديد', 'New day')}
-					<input type="date" bind:value={newDate} min={localDateStr(new Date(), 'Africa/Cairo')}
+					<input type="date" dir="ltr" bind:value={newDate} min={localDateStr(new Date(), 'Africa/Cairo')}
 						class="min-h-11 w-full rounded-xl border border-input bg-card px-3" />
 				</label>
 				<label class="grid gap-1 text-sm font-semibold">

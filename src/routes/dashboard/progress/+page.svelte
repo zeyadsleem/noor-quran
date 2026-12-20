@@ -342,7 +342,7 @@
 		</div>
 		<div class="grid gap-1.5">
 			<Label for="done">{i18n.pick('آيات أتممتها', 'Ayahs done')} / {chosen.ayahs}</Label>
-			<Input id="done" type="number" min="0" max={chosen.ayahs} bind:value={ayahsDone} />
+			<Input id="done" type="number" dir="ltr" inputmode="numeric" class="text-start" min="0" max={chosen.ayahs} bind:value={ayahsDone} />
 		</div>
 		<div class="grid gap-1.5">
 			<Label for="pstatus">{i18n.pick('الحالة', 'Status')}</Label>

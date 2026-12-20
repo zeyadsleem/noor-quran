@@ -73,7 +73,7 @@
 		<div class="pattern-star-light rounded-[1.75rem] border border-gold/30 bg-card p-5 shadow-soft sm:p-6 lg:col-span-3">
 			{#if sent}
 				<div class="py-10 text-center">
-					<Send class="mx-auto h-10 w-10 text-gold" />
+					<Send class="rtl-flip mx-auto h-10 w-10 text-gold" />
 					<p class="mt-3 font-display text-lg font-bold">{i18n.pick('شكرًا لتواصلك مع نور', 'Thanks for contacting Noor')}</p>
 					<p class="mt-1 text-sm text-muted-foreground">{i18n.pick('سنرد عليك في أقرب وقت خلال ساعات العمل.', 'We will reply as soon as possible during working hours.')}</p>
 				</div>
@@ -93,14 +93,14 @@
 					</div>
 					<form.Field name="phone">{#snippet children(field)}
 						<div class="grid gap-1.5"><Label for="cp">{i18n.pick('الهاتف (اختياري)', 'Phone (optional)')}</Label>
-						<Input id="cp" dir="ltr" class="text-start" value={field.state.value} oninput={(e) => field.handleChange((e.target as HTMLInputElement).value)} autocomplete="tel" /></div>
+						<Input id="cp" dir="ltr" class="text-start" value={field.state.value} oninput={(e) => field.handleChange((e.target as HTMLInputElement).value)} autocomplete="tel" inputmode="tel" /></div>
 					{/snippet}</form.Field>
 					<form.Field name="message">{#snippet children(field)}
 						<div class="grid gap-1.5"><Label for="cm">{i18n.pick('رسالتك', 'Your message')}</Label>
 						<Textarea id="cm" rows={5} value={field.state.value} oninput={(e) => field.handleChange((e.target as HTMLTextAreaElement).value)} placeholder={i18n.pick('كيف نقدر نساعدك؟', 'How can we help?')} />
 						{#if field.state.meta.errors.length}<p class="text-sm text-destructive">{String(field.state.meta.errors[0]?.message ?? '')}</p>{/if}</div>
 					{/snippet}</form.Field>
-					<button type="submit" class="gold-cta inline-flex min-h-[52px] w-full cursor-pointer items-center justify-center gap-2 rounded-2xl px-7 font-display text-base font-black transition hover:brightness-105 active:scale-[0.98] sm:w-auto"><Send class="h-4 w-4" />{i18n.pick('إرسال الرسالة', 'Send message')}</button>
+					<button type="submit" class="gold-cta inline-flex min-h-[52px] w-full cursor-pointer items-center justify-center gap-2 rounded-2xl px-7 font-display text-base font-black transition hover:brightness-105 active:scale-[0.98] sm:w-auto"><Send class="rtl-flip h-4 w-4" />{i18n.pick('إرسال الرسالة', 'Send message')}</button>
 				</form>
 			{/if}
 		</div>

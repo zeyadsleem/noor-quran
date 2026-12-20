@@ -301,7 +301,7 @@
 						{#snippet children(field)}
 							<div class="grid gap-1.5">
 								<Label for="bp">{i18n.pick('رقم الهاتف / واتساب', 'Phone / WhatsApp')}</Label>
-								<Input id="bp" dir="ltr" class="text-start" value={field.state.value} oninput={(e) => field.handleChange((e.target as HTMLInputElement).value)} autocomplete="tel" placeholder="+20 100 000 0000" />
+								<Input id="bp" dir="ltr" class="text-start" value={field.state.value} oninput={(e) => field.handleChange((e.target as HTMLInputElement).value)} autocomplete="tel" inputmode="tel" placeholder="+20 100 000 0000" />
 								{#if field.state.meta.errors.length}<p class="text-sm text-destructive">{String(field.state.meta.errors[0]?.message ?? field.state.meta.errors[0])}</p>{/if}
 							</div>
 						{/snippet}

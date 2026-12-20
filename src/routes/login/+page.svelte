@@ -71,7 +71,7 @@
 					</div>
 					<div class="grid gap-1.5">
 						<Label for="password">{i18n.pick('كلمة المرور', 'Password')}</Label>
-						<div class="relative">
+						<div class="relative" dir="ltr">
 							<Input id="password" type={show ? 'text' : 'password'} dir="ltr" class="min-h-12 pe-12 text-start" bind:value={password} autocomplete="current-password" required placeholder="••••••••" />
 							<button type="button" onclick={() => (show = !show)} aria-label="Toggle password visibility"
 								class="absolute end-1 top-1/2 flex h-11 w-11 -translate-y-1/2 cursor-pointer items-center justify-center rounded-xl text-muted-foreground hover:bg-accent/60">
@@ -81,7 +81,7 @@
 					</div>
 					{#if errorMsg}<p class="rounded-xl bg-destructive/10 px-3 py-2 text-sm text-destructive" role="alert">{errorMsg}</p>{/if}
 					<button type="submit" disabled={loading} class="gold-cta inline-flex min-h-[52px] w-full cursor-pointer items-center justify-center gap-2 rounded-2xl font-display text-base font-black transition hover:brightness-105 active:scale-[0.98] disabled:opacity-60">
-						{#if loading}<LoaderCircle class="h-5 w-5 animate-spin" />{:else}<LogIn class="h-5 w-5" />{/if}
+						{#if loading}<LoaderCircle class="h-5 w-5 animate-spin" />{:else}<LogIn class="rtl-flip h-5 w-5" />{/if}
 						{i18n.t('nav_login')}
 					</button>
 				</form>

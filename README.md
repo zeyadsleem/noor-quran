@@ -6,7 +6,11 @@ Arabic-first (RTL) platform for live online Quran classes with an English (LTR) 
 
 One teacher: **الشيخ محمد الكومي** (Sheikh Mohamed El-Koumi), graduate of the
 Faculty of Education in Tafahna Al-Ashraf, Al-Azhar University, who follows every
-student personally. Calendly-style booking (track → free trial or monthly
+student personally.
+
+**Live:** https://noor.zeyadsleem1.workers.dev
+
+Calendly-style booking (track → free trial or monthly
 package → timezone-aware slots → details → confirmation with booking reference),
 1-on-1 and small-group classes (capacity + seats left), double-booking prevention,
 student dashboard with package balance and memorization progress, and a

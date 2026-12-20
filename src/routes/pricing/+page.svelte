@@ -2,7 +2,6 @@
 	import Gift from '@lucide/svelte/icons/gift';
 	import Crown from '@lucide/svelte/icons/crown';
 	import Check from '@lucide/svelte/icons/check';
-	import Minus from '@lucide/svelte/icons/minus';
 	import ChevronDown from '@lucide/svelte/icons/chevron-down';
 	import Header from '#lib/components/Header.svelte';
 	import Footer from '#lib/components/Footer.svelte';
@@ -15,16 +14,6 @@
 	const fmtEgp = (n: number) => n.toLocaleString(i18n.ar ? 'ar-EG' : 'en-US');
 
 	type Pair = readonly [string, string];
-	// Comparison rows: label + whether a package (by session count / mode) includes it.
-	const features: { label: Pair; has: (sessions: number, pkgMode: string) => boolean }[] = [
-		{ label: ['حصص مباشرة ٤٥ دقيقة مع معلّم ثابت', 'Live 45-minute sessions with a consistent teacher'], has: () => true },
-		{ label: ['خطة ورد ومراجعة حسب مستواك', 'Wird & revision plan for your level'], has: () => true },
-		{ label: ['تذكير قبل كل حصة وإعادة جدولة مرنة', 'Reminders & flexible rescheduling'], has: () => true },
-		{ label: ['تقرير متابعة مكتوب بعد الحصص', 'Written follow-up report after classes'], has: (s) => s >= 8 },
-		{ label: ['سرد ومراجعة دورية للأجزاء المحفوظة', 'Periodic recitation & revision of memorized ajza'], has: (s) => s >= 12 },
-		{ label: ['أولوية اختيار المواعيد المزدحمة', 'Priority booking of peak times'], has: (s) => s >= 20 }
-	];
-
 	const faqs: { q: Pair; a: Pair }[] = [
 		{
 			q: ['هل الحصة التجريبية مجانية فعلًا؟', 'Is the trial class really free?'],
@@ -34,18 +23,12 @@
 			q: ['ما الفرق بين الباقة الفردية والجماعية؟', 'What is the difference between 1-on-1 and group?'],
 			a: ['الفردية حصة خاصة بك وحدك مع المعلّم بخطة شخصية كاملة. الجماعية حلقة صغيرة حتى ٦ طلاب في مستوى متقارب، تأخذ فيها دورك في التسميع وتستمع لزملائك، وبنحو نصف السعر.', '1-on-1 is a private class with a fully personal plan. Group is a small halaqa of up to 6 students at a similar level where you take your recitation turn and listen to peers, at about half the price.']
 		},
-		{
-			q: ['ماذا لو فاتتني حصة أو احتجت تغيير الموعد؟', 'What if I miss a class or need to reschedule?'],
-			a: ['رصيد الحصة يُحجز عند تأكيد الموعد ويعود إليك كاملًا عند الإلغاء أو إعادة الجدولة قبل موعد الحصة، فلا يضيع عليك شيء.', 'A session is reserved when you book and returned in full if you cancel or reschedule before class time, so nothing is lost.']
-		},
+
 		{
 			q: ['كيف أدفع وأفعّل باقتي؟', 'How do I pay and activate my package?'],
 			a: ['تواصل معنا عبر واتساب بعد اختيار الباقة، وسنرشدك لطريقة الدفع المناسبة لبلدك ونفعّل رصيد حصصك فور التأكيد. الأسعار بالجنيه المصري.', 'Message us on WhatsApp after choosing a package; we will guide you to the payment method for your country and activate your session balance on confirmation. Prices are in Egyptian pounds (EGP).']
 		},
-		{
-			q: ['هل أستطيع تغيير مساري أو معلّمي لاحقًا؟', 'Can I change my track or teacher later?'],
-			a: ['نعم؛ إن وجدت أن مسارًا آخر أنسب لهدفك، أو رغبت في معلّم آخر، ننقلك دون أن تفقد رصيد حصصك المتبقي.', 'Yes; if another track suits your goal better, or you would like a different teacher, we move you without losing your remaining session balance.']
-		}
+
 	];
 </script>
 
@@ -57,14 +40,13 @@
 	<section class="panel-deep relative overflow-hidden">
 		<div class="pattern-star absolute inset-0" aria-hidden="true"></div>
 		<div class="relative mx-auto w-full max-w-7xl px-4 py-14 text-center sm:px-6 lg:py-20">
-			<p class="font-display text-sm font-bold text-gold-grad">{i18n.pick('باقات نور', 'Noor packages')}</p>
 			<h1 class="mx-auto mt-3 max-w-3xl font-display text-[clamp(2rem,7vw,3.4rem)] font-black leading-[1.3]">
 				{i18n.pick('باقات تناسب هدفك ووقتك،', 'Packages for your goal and schedule,')}
 				<span class="text-gold-grad">{i18n.pick('ووردك لا ينقطع', 'and a wird that never breaks')}</span>
 			</h1>
 			<div class="ornament-line mx-auto mt-6 w-44"></div>
 			<p class="mx-auto mt-5 max-w-2xl text-[oklch(0.9_0.02_110)]">
-				{i18n.pick('حصص مباشرة مدتها ٤٥ دقيقة مع الشيخ محمد الكومي. الباقات الفردية من ٥٥ إلى ٧٥ جنيهًا للحصة، والجماعية بنصف السعر تقريبًا. كل الأسعار بالجنيه المصري.', 'Live 45-minute sessions with Sheikh Mohamed El-Koumi. 1-on-1 from 55–75 EGP per session; group at about half. All prices in Egyptian pounds.')}
+				{i18n.pick('حصص مباشرة ٤٥ دقيقة مع الشيخ محمد الكومي. كل الأسعار بالجنيه المصري.', 'Live 45-minute sessions with Sheikh Mohamed El-Koumi. All prices in Egyptian pounds (EGP).')}
 			</p>
 
 			<div class="mx-auto mt-9 flex max-w-2xl flex-col items-center gap-4 rounded-3xl border border-gold/50 bg-white/5 px-6 py-5 text-center sm:flex-row sm:text-start">
@@ -114,7 +96,6 @@
 							<ul class="grid flex-1 grid-cols-1 content-start gap-2.5 text-sm">
 								{#each [
 									i18n.pick('معلّم ثابت تتابع معه تقدمك', 'A consistent teacher who follows your progress'),
-									i18n.pick('تذكير قبل كل حصة', 'Reminder before every class'),
 									i18n.pick('إعادة جدولة مرنة قبل الموعد', 'Flexible rescheduling before class time'),
 									pkg.mode === 'group'
 										? i18n.pick('مجموعة صغيرة حتى ٦ طلاب', 'Small group of up to 6 students')
@@ -139,57 +120,6 @@
 			<p class="mx-auto mt-10 max-w-2xl text-center text-sm text-muted-foreground">
 				{i18n.pick('رصيد الحصص يُحجز عند تأكيد الموعد ويعود إليك عند الإلغاء قبل الحصة. للدفع وتفعيل الباقة تواصل معنا عبر واتساب.', 'A session is reserved when you book and returned if you cancel before class. Message us on WhatsApp to pay and activate your package.')}
 			</p>
-
-			<!-- Comparison table -->
-			<h2 class="mt-16 text-center font-display text-[clamp(1.5rem,5vw,2.2rem)] font-black">
-				{i18n.pick(mode === 'individual' ? 'قارن الباقات الفردية' : 'قارن الباقات الجماعية', mode === 'individual' ? 'Compare 1-on-1 packages' : 'Compare group packages')}
-			</h2>
-			<div class="ornament-line mx-auto mt-5 w-44"></div>
-
-			<div class="mx-auto mt-9 max-w-5xl overflow-x-auto rounded-3xl border bg-card shadow-soft">
-				<table class="w-full min-w-[620px] border-collapse text-start text-sm">
-					<thead>
-						<tr class="panel-deep">
-							<th class="px-4 py-4 font-display font-black">{i18n.pick('المزية', 'Feature')}</th>
-							{#each shown as pkg}
-								<th class="px-4 py-4 text-center font-display font-black">
-									{i18n.ar ? pkg.nameAr : pkg.nameEn}
-									{#if pkg.popular}<span class="mt-0.5 block text-[11px] font-bold text-amber-200">{i18n.pick('الأكثر اختيارًا', 'Most popular')}</span>{/if}
-								</th>
-							{/each}
-						</tr>
-					</thead>
-					<tbody>
-						<tr class="bg-sand/40 dark:bg-white/5">
-							<td class="px-4 py-3.5 font-semibold">{i18n.pick('عدد الحصص شهريًا', 'Sessions per month')}</td>
-							{#each shown as pkg}<td class="px-4 py-3.5 text-center font-display font-black">{pkg.sessions}</td>{/each}
-						</tr>
-						<tr>
-							<td class="px-4 py-3.5 font-semibold">{i18n.pick('السعر الشهري', 'Monthly price')}</td>
-							{#each shown as pkg}
-								<td class="px-4 py-3.5 text-center">
-									<span class="font-display font-black" dir="ltr">{fmtEgp(pkg.priceEgp)}</span> <span class="text-sm font-bold">{i18n.pick('ج.م', 'EGP')}</span>
-									<span class="block text-xs text-muted-foreground" dir="ltr">{fmtEgp(per(pkg.priceEgp, pkg.sessions))} {i18n.pick('ج.م', 'EGP')} / {i18n.pick('حصة', 'session')}</span>
-								</td>
-							{/each}
-						</tr>
-						{#each features as feature, i}
-							<tr class={i % 2 ? 'bg-sand/40 dark:bg-white/5' : ''}>
-								<td class="px-4 py-3.5">{i18n.pick(...feature.label)}</td>
-								{#each shown as pkg}
-									<td class="px-4 py-3.5 text-center">
-										{#if feature.has(pkg.sessions, pkg.mode)}
-											<Check class="mx-auto h-5 w-5 text-primary" aria-label={i18n.pick('متوفر', 'Included')} />
-										{:else}
-											<Minus class="mx-auto h-5 w-5 text-muted-foreground/50" aria-label={i18n.pick('غير متوفر', 'Not included')} />
-										{/if}
-									</td>
-								{/each}
-							</tr>
-						{/each}
-					</tbody>
-				</table>
-			</div>
 
 			<!-- FAQ -->
 			<h2 class="mt-16 text-center font-display text-[clamp(1.5rem,5vw,2.2rem)] font-black">{i18n.t('nav_faq')}</h2>

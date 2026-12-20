@@ -36,9 +36,6 @@
 				{#if currentSurah}{i18n.pick('ورد اليوم:', "Today's wird:")} {i18n.pick('سورة', 'Surah')} {i18n.ar ? currentSurah.surahAr : currentSurah.surahEn} · {currentSurah.ayahsDone}/{currentSurah.ayahsTotal} {i18n.pick('آية', 'ayahs')}{:else}{i18n.pick('حصصك القادمة ورصيد باقتك وتقدمك في مكان واحد.', 'Your upcoming classes, package balance and progress in one place.')}{/if}
 			</p>
 			<div class="mt-4 flex flex-wrap gap-2 text-[13px] font-bold">
-				<span class="inline-flex min-h-9 items-center gap-1.5 rounded-full border border-gold/40 bg-white/10 px-3 text-gold"><Flame class="h-4 w-4" />{completed.length} {i18n.pick('حصة مكتملة', 'classes done')}</span>
-				<span class="inline-flex min-h-9 items-center gap-1.5 rounded-full border border-white/20 bg-white/5 px-3 text-white/85"><BookOpen class="h-4 w-4 text-gold" />{ayahs} {i18n.pick('آية محفوظة', 'ayahs memorized')}</span>
-				<span class="inline-flex min-h-9 items-center gap-1.5 rounded-full border border-white/20 bg-white/5 px-3 text-white/85"><RotateCcw class="h-4 w-4 text-gold" />{revising} {i18n.pick('سورة في المراجعة', 'surahs in review')}</span>
 			</div>
 		</div>
 		<a href="/book" class="gold-cta inline-flex min-h-[52px] w-full items-center justify-center gap-2 rounded-2xl px-6 font-display text-base font-black transition hover:brightness-105 min-[480px]:w-auto"><CalendarPlus class="h-5 w-5" />{i18n.pick('احجز حصة جديدة', 'Book a new class')}</a>

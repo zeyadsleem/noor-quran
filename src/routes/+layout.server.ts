@@ -8,10 +8,13 @@ export const load: LayoutServerLoad = async ({ locals, platform, cookies }) => {
 		const profile = await getProfile(getDb(platform), locals.user.id).catch(() => null);
 		role = profile?.role ?? 'student';
 	}
-	const cookieLocale: 'ar' | 'en' | null = cookies.get('noor-locale') === 'en' ? 'en' : cookies.get('noor-locale') === 'ar' ? 'ar' : null;
+	const cookieLocale: 'ar' | 'en' | null =
+		cookies.get('noor-locale') === 'en' ? 'en' : cookies.get('noor-locale') === 'ar' ? 'ar' : null;
 	return {
 		locale: cookieLocale,
-		user: locals.user ? { id: locals.user.id, name: locals.user.name, email: locals.user.email } : null,
+		user: locals.user
+			? { id: locals.user.id, name: locals.user.name, email: locals.user.email }
+			: null,
 		role
 	};
 };

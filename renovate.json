@@ -1,0 +1,31 @@
+{
+	"$schema": "https://docs.renovatebot.com/renovate-schema.json",
+	"extends": ["config:recommended", "group:vitePlus"],
+	"labels": ["dependencies"],
+	"packageRules": [
+		{
+			"description": "Group Vite+ toolchain updates together",
+			"groupName": "vite-plus toolchain",
+			"matchPackageNames": ["vite-plus", "@voidzero-dev/vite-plus-core", "vite"]
+		},
+		{
+			"description": "Group SvelteKit stack updates together",
+			"groupName": "sveltekit stack",
+			"matchPackageNames": ["/^@sveltejs\\//", "svelte", "svelte-check"]
+		},
+		{
+			"automerge": true,
+			"description": "Automerge patch updates to devDependencies once CI is green",
+			"matchDepTypes": ["devDependencies"],
+			"matchUpdateTypes": ["patch"]
+		},
+		{
+			"automerge": false,
+			"description": "Alchemy is exact-pinned beta and deploy-critical: manual review only",
+			"labels": ["dependencies", "deploy-critical"],
+			"matchPackageNames": ["alchemy", "/^@alchemy\\.run\\//", "effect"]
+		}
+	],
+	"schedule": ["before 6am on monday"],
+	"timezone": "Africa/Cairo"
+}

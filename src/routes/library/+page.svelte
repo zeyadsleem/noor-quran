@@ -16,12 +16,6 @@
 	const trackIcons: Record<string, typeof BookOpen> = {
 		hifz: BookOpen, tajweed: ScrollText, qaida: Sprout, arabic: BookMarked
 	};
-	const trackMeta: Record<string, Pair> = {
-		hifz: ['ورد يومي ومراجعة وسرد', 'Daily wird, revision & recitation'],
-		tajweed: ['تصحيح عملي أثناء القراءة', 'Practical correction as you read'],
-		qaida: ['حروف ونطق من الصفر', 'Letters & pronunciation from zero'],
-		arabic: ['قراءة وفهم ومحادثة', 'Reading, understanding & conversation']
-	};
 
 	const levels: { num: string; title: Pair; age: Pair; desc: Pair; books: Pair[] }[] = [
 		{
@@ -80,14 +74,13 @@
 		<div class="pattern-star absolute inset-0" aria-hidden="true"></div>
 		<div class="relative mx-auto grid w-full max-w-7xl grid-cols-1 items-center gap-10 px-4 py-14 sm:px-6 lg:grid-cols-2 lg:py-20">
 			<div class="min-w-0">
-				<p class="font-display text-sm font-bold text-gold-grad">{i18n.pick('المكتبة والمسارات', 'Library & tracks')}</p>
 				<h1 class="mt-3 font-display text-[clamp(2rem,7vw,3.4rem)] font-black leading-[1.3]">
 					{i18n.pick('منهج واضح،', 'A clear curriculum,')}<br />
 					<span class="text-gold-grad">{i18n.pick('وكتب ترافق كل مستوى', 'with books for every level')}</span>
 				</h1>
 				<div class="ornament-line mt-6 w-44"></div>
 				<p class="mt-5 max-w-xl text-[oklch(0.9_0.02_110)]">
-					{i18n.pick('أربعة مسارات تعليمية ومكتبة متون وكتب مرتبة في مستويات متدرجة، تعرف معها أين أنت اليوم وما خطوتك التالية.', 'Four learning tracks and a library of texts and books arranged in gradual levels, so you always know where you are and what comes next.')}
+					{i18n.pick('أربعة مسارات، ومكتبة مرتبة في مستويات متدرجة.', 'Four tracks, and a library arranged in gradual levels.')}
 				</p>
 				<div class="mt-8 flex flex-wrap gap-3">
 					<a href="/book?trial=1" class="gold-cta inline-flex min-h-12 items-center rounded-full px-7 font-display font-black">{i18n.t('nav_trial')}</a>
@@ -103,7 +96,6 @@
 	<!-- Tracks -->
 	<section class="pattern-star-light">
 		<div class="mx-auto w-full max-w-7xl px-4 py-14 sm:px-6 lg:py-20">
-			<p class="text-center font-display text-sm font-bold text-primary">{i18n.pick('مسارات نور الأربعة', 'The four Noor tracks')}</p>
 			<h2 class="mt-2 text-center font-display text-[clamp(1.6rem,5vw,2.4rem)] font-black">{i18n.pick('اختر مسارك وابدأ من مستواك', 'Choose your track, start at your level')}</h2>
 			<div class="ornament-line mx-auto mt-5 w-44"></div>
 
@@ -115,7 +107,6 @@
 							<Icon class="h-7 w-7 text-amber-200" />
 						</span>
 						<h3 class="mt-5 font-display text-xl font-black">{i18n.ar ? track.ar : track.en}</h3>
-						<p class="mt-1 text-xs font-bold text-primary">{i18n.pick(...trackMeta[track.id])}</p>
 						<p class="mt-3 flex-1 text-sm text-muted-foreground">{i18n.ar ? track.descAr : track.descEn}</p>
 						<a href="/book?trial=1&track={track.id}" class="gold-cta mt-6 inline-flex min-h-11 items-center justify-center rounded-full px-6 font-display text-sm font-black">
 							{i18n.pick('جرّب حصة مجانية', 'Try a free class')}
@@ -128,7 +119,6 @@
 
 	<!-- Library levels -->
 	<section class="mx-auto w-full max-w-7xl px-4 pb-14 sm:px-6 lg:pb-20">
-		<p class="flex items-center justify-center gap-2 text-center font-display text-sm font-bold text-primary"><Layers class="h-4 w-4" />{i18n.pick('مكتبة المتون والكتب', 'Texts & books library')}</p>
 		<h2 class="mt-2 text-center font-display text-[clamp(1.6rem,5vw,2.4rem)] font-black">{i18n.pick('مستويات المكتبة: من القاعدة إلى الإتقان', 'Library levels: from Qaida to mastery')}</h2>
 		<p class="mx-auto mt-3 max-w-2xl text-center text-muted-foreground">
 			{i18n.pick('مستويات تعليمية متدرجة داخل المنهج؛ يحدد معلّمك مستواك في الحصة التجريبية ويبدأ معك من الكتاب المناسب.', 'Gradual study levels within the curriculum; your teacher places you in the trial class and starts with the right book.')}
@@ -143,7 +133,6 @@
 						<h3 class="mt-4 font-display text-xl font-black">{i18n.pick(...level.title)}</h3>
 						<p class="mt-1 text-xs font-bold text-primary">{i18n.pick(...level.age)}</p>
 						<p class="mt-3 text-muted-foreground">{i18n.pick(...level.desc)}</p>
-						<p class="mt-5 font-display text-sm font-black">{i18n.pick('كتب هذا المستوى', 'Books at this level')}</p>
 						<ul class="mt-2 grid grid-cols-1 gap-2 border-t border-dashed pt-3">
 							{#each level.books as book}
 								<li class="flex items-start gap-2 text-sm">
@@ -167,7 +156,6 @@
 					<a href="/book?trial=1" class="gold-cta inline-flex min-h-12 items-center rounded-full px-8 font-display font-black">{i18n.t('nav_trial')}</a>
 					<a href="/pricing" class="inline-flex min-h-12 items-center rounded-full border border-amber-100/40 px-8 font-display font-bold text-amber-50 transition hover:bg-white/10">{i18n.pick('قارن الباقات', 'Compare packages')}</a>
 				</div>
-				<p class="mt-5 flex items-center justify-center gap-2 text-sm text-[oklch(0.88_0.02_110)]"><Check class="h-4 w-4 text-amber-200" />{i18n.pick('٣٠ دقيقة مباشرة مع معلّم، دون أي التزام', '30 live minutes with a teacher, no commitment')}</p>
 			</div>
 		</div>
 	</section>

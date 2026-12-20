@@ -13,3 +13,6 @@ dist
 .dev.vars
 .dev.vars.*
 .DS_Store
+.vitest/
+playwright-report/
+test-results/

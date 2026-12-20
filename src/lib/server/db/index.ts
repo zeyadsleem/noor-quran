@@ -12,7 +12,9 @@ export function getDb(platform?: App.Platform | null): Db {
 	const d1 = platform?.env?.DB ?? getEnv().DB;
 	if (d1) return drizzleD1(d1, { schema }) as unknown as Db;
 	if (!localDb) {
-		localDb = drizzleLibsql(createClient({ url: getEnv().DATABASE_URL ?? 'file:./local.db' }), { schema });
+		localDb = drizzleLibsql(createClient({ url: getEnv().DATABASE_URL ?? 'file:./local.db' }), {
+			schema
+		});
 	}
 	return localDb;
 }

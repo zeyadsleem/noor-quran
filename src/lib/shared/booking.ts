@@ -1,7 +1,16 @@
 /** Pure booking/package logic — unit-tested in tests/booking.test.ts. */
 import { overlaps, type BusyInterval } from './slots';
 
-export { overlaps, isFree, generateSlots, zonedToUtc, localDateStr, addDays, dayOfWeek, minutesLabel } from './slots';
+export {
+	overlaps,
+	isFree,
+	generateSlots,
+	zonedToUtc,
+	localDateStr,
+	addDays,
+	dayOfWeek,
+	minutesLabel
+} from './slots';
 export type { WorkingWindow, BusyInterval, Slot } from './slots';
 
 export interface ExistingLesson extends BusyInterval {
@@ -47,7 +56,8 @@ export const seatsLeft = (capacity: number, taken: number) => Math.max(0, capaci
    also keeps it consumed. */
 
 export const remainingSessions = (total: number, used: number) => Math.max(0, total - used);
-export const canBookWithPackage = (total: number, used: number) => remainingSessions(total, used) > 0;
+export const canBookWithPackage = (total: number, used: number) =>
+	remainingSessions(total, used) > 0;
 export const afterBooking = (used: number) => used + 1;
 export const afterCancellation = (used: number) => Math.max(0, used - 1);
 export const usagePercent = (total: number, used: number) =>

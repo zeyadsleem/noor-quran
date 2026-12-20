@@ -47,12 +47,6 @@
 		}
 	];
 
-	const perks: Pair[] = [
-		['مجموعات صغيرة حتى ٦ طلاب ليأخذ كل طالب حقه من التسميع', 'Small groups of up to 6, so everyone gets a full turn'],
-		['حلقات منفصلة للأطفال والكبار والأخوات', 'Separate halaqat for children, adults and sisters'],
-		['مواعيد أسبوعية ثابتة بتوقيت القاهرة، تناسب أغلب البلدان', 'Fixed weekly times (Cairo time) that suit most countries'],
-		['سعر الحلقة الجماعية نحو نصف الحصة الفردية', 'Group halaqa pricing at about half the 1-on-1 rate']
-	];
 </script>
 
 <svelte:head><title>{i18n.pick('الحلقات المباشرة | نور', 'Live halaqat | Noor')}</title></svelte:head>
@@ -64,7 +58,6 @@
 		<div class="pattern-star absolute inset-0" aria-hidden="true"></div>
 		<div class="relative mx-auto grid w-full max-w-7xl grid-cols-1 items-center gap-10 px-4 py-14 sm:px-6 lg:grid-cols-[1.15fr_0.85fr] lg:py-20">
 			<div class="min-w-0">
-				<p class="flex items-center gap-2 font-display text-sm font-bold text-gold-grad"><Users class="h-4 w-4" />{i18n.pick('الحلقات المباشرة', 'Live halaqat')}</p>
 				<h1 class="mt-3 font-display text-[clamp(2rem,7vw,3.4rem)] font-black leading-[1.3]">
 					{i18n.pick('مجلس قرآن حيّ،', 'A living Quran circle,')}<br />
 					<span class="text-gold-grad">{i18n.pick('من بيتك كل أسبوع', 'from your home, every week')}</span>
@@ -75,19 +68,12 @@
 					<span class="text-base text-amber-200/90">{i18n.pick('[المزمل: ٤]', '[Al-Muzzammil: 4]')}</span>
 				</p>
 				<p class="mt-4 max-w-xl text-[oklch(0.9_0.02_110)]">
-					{i18n.pick('حلقات جماعية صغيرة عبر الإنترنت: تقرأ وتُسمّع على المعلّم، وتستمع لزملائك، وتتقدّم بثبات وبسعر أخف من الحصص الفردية.', 'Small online group halaqat: read and recite to the teacher, listen to your peers, and progress steadily at a lighter price than 1-on-1 classes.')}
+					{i18n.pick('حلقات جماعية صغيرة: تُسمّع على المعلّم وتستمع لزملائك، بسعر أخف من الفردي.', 'Small group halaqat: recite to the teacher, listen to peers, for less than 1-on-1.')}
 				</p>
 				<div class="mt-8 flex flex-wrap gap-3">
 					<a href="/book?trial=1" class="gold-cta inline-flex min-h-12 items-center rounded-full px-7 font-display font-black">{i18n.t('nav_trial')}</a>
 					<a href="/pricing" class="inline-flex min-h-12 items-center rounded-full border border-amber-100/40 px-7 font-display font-bold text-amber-50 transition hover:bg-white/10">{i18n.pick('باقات الحلقات الجماعية', 'Group packages')}</a>
 				</div>
-				<ul class="mt-9 grid grid-cols-1 gap-3 sm:grid-cols-2">
-					{#each perks as perk}
-						<li class="flex items-start gap-2 text-sm text-[oklch(0.92_0.015_110)]">
-							<Check class="mt-1 h-4 w-4 shrink-0 text-amber-200" /><span>{i18n.pick(...perk)}</span>
-						</li>
-					{/each}
-				</ul>
 			</div>
 			<div class="mx-auto w-full max-w-sm min-w-0 lg:max-w-none">
 				<img src="/img/live-lesson.webp" width="1000" height="1250" alt={i18n.pick('طالب يقرأ القرآن في حصة مباشرة عبر الإنترنت', 'A student reading Quran in a live online lesson')} class="arch-card aspect-[4/5] w-full border border-amber-100/25 object-cover shadow-lift" />
@@ -98,10 +84,9 @@
 	<!-- Weekly schedule -->
 	<section class="pattern-star-light">
 		<div class="mx-auto w-full max-w-6xl px-4 py-14 sm:px-6 lg:py-20">
-			<p class="flex items-center justify-center gap-2 text-center font-display text-sm font-bold text-primary"><Clock class="h-4 w-4" />{i18n.pick('جدول الأسبوع', 'Weekly schedule')}</p>
 			<h2 class="mt-2 text-center font-display text-[clamp(1.6rem,5vw,2.4rem)] font-black">{i18n.pick('حلقات هذا الأسبوع', 'This week’s halaqat')}</h2>
 			<p class="mx-auto mt-3 max-w-2xl text-center text-muted-foreground">
-				{i18n.pick('مواعيد نموذجية بتوقيت القاهرة؛ تُؤكَّد مقاعد الحلقة وموعدها النهائي عند الحجز، وتُفتح حلقات جديدة عند اكتمال العدد.', 'Sample times in Cairo time; your seat and final time are confirmed when you book, and new halaqat open as groups fill.')}
+				{i18n.pick('مواعيد بتوقيت القاهرة، تُؤكَّد عند الحجز.', 'Cairo-time schedule, confirmed when you book.')}
 			</p>
 
 			<div class="mt-9 overflow-x-auto rounded-3xl border bg-card shadow-soft">
@@ -122,7 +107,7 @@
 								<td class="whitespace-nowrap px-4 py-3.5 font-display font-bold">{i18n.pick(...row.day)}</td>
 								<td class="whitespace-nowrap px-4 py-3.5">{i18n.pick(...row.time)}</td>
 								<td class="px-4 py-3.5 font-semibold">{i18n.pick(...row.title)}</td>
-								<td class="px-4 py-3.5"><span class="whitespace-nowrap rounded-full bg-sand px-2.5 py-1 text-xs font-bold text-amber-900 dark:text-amber-200">{i18n.pick(...row.track)}</span></td>
+								<td class="px-4 py-3.5"><span class="whitespace-nowrap text-sm">{i18n.pick(...row.track)}</span></td>
 								<td class="whitespace-nowrap px-4 py-3.5">{i18n.pick(...row.teacher)}</td>
 								<td class="whitespace-nowrap px-4 py-3.5 text-muted-foreground">{i18n.pick(...row.seats)}</td>
 							</tr>

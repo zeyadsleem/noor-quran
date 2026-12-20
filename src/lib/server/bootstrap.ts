@@ -27,7 +27,9 @@ async function ensureUser(email: string, name: string) {
 	if (!u) {
 		try {
 			await getAuth().api.signUpEmail({ body: { name, email, password: DEMO_PASSWORD } });
-		} catch { /* concurrent isolate may have created it */ }
+		} catch {
+			/* concurrent isolate may have created it */
+		}
 		[u] = await db.select().from(s.user).where(eq(s.user.email, email)).limit(1);
 	}
 	if (!u) throw new Error(`Failed to create demo user ${email}`);
@@ -49,6 +51,7 @@ async function bootstrap() {
 	// seedDemo is resumable/idempotent and returns fast once complete.
 	const student = await ensureUser(DEMO_STUDENT_EMAIL, 'طالب تجريبي');
 	const teacher = await ensureUser(DEMO_TEACHER_EMAIL, 'الشيخ محمد الكومي');
-	if (teacher.name !== 'الشيخ محمد الكومي') await db.update(s.user).set({ name: 'الشيخ محمد الكومي' }).where(eq(s.user.id, teacher.id));
+	if (teacher.name !== 'الشيخ محمد الكومي')
+		await db.update(s.user).set({ name: 'الشيخ محمد الكومي' }).where(eq(s.user.id, teacher.id));
 	await seedDemo(db, student.id, teacher.id);
 }

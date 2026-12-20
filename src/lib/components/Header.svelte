@@ -35,15 +35,15 @@
 >
 	<div class="pattern-star pointer-events-none absolute inset-0 opacity-60" aria-hidden="true"></div>
 	<div
-		class="relative mx-auto flex min-h-16 w-full max-w-7xl items-center gap-1 px-2.5 min-[400px]:gap-1.5 sm:px-6"
+		class="relative mx-auto flex min-h-16 w-full max-w-[90rem] items-center gap-1 px-2.5 min-[400px]:gap-1.5 sm:px-6 xl:gap-2 xl:px-4 2xl:px-6"
 	>
 		<Logo light />
-		<nav class="mx-auto hidden items-center gap-0.5 xl:flex" aria-label="Main">
+		<nav class="mx-auto hidden items-center gap-0 xl:flex 2xl:gap-0.5" aria-label="Main">
 			{#each links as l}
 				<a
 					href={l.href}
 					aria-current={isActive(l.href) ? 'page' : undefined}
-					class="relative flex min-h-11 items-center whitespace-nowrap rounded-full px-2.5 text-sm font-semibold transition hover:bg-white/5 hover:text-white {isActive(
+					class="relative flex min-h-11 items-center whitespace-nowrap rounded-full px-2 text-[13px] font-semibold transition hover:bg-white/5 hover:text-white 2xl:px-2.5 2xl:text-sm {isActive(
 						l.href
 					)
 						? 'text-gold'
@@ -78,14 +78,14 @@
 			{:else}
 				<a
 					href="/login"
-					class="hidden min-h-11 items-center whitespace-nowrap rounded-full px-3 text-sm font-semibold text-white/85 transition hover:bg-white/10 hover:text-white sm:flex"
+					class="hidden min-h-11 items-center whitespace-nowrap rounded-full px-2 text-[13px] font-semibold text-white/85 transition hover:bg-white/10 hover:text-white sm:flex 2xl:px-3 2xl:text-sm"
 				>
 					{i18n.t('nav_login')}
 				</a>
 			{/if}
 			<a
 				href="/book?trial=1"
-				class="gold-cta font-display hidden min-h-11 min-[480px]:flex items-center whitespace-nowrap rounded-full px-2.5 text-[13px] font-black transition hover:brightness-105 active:scale-[0.98] min-[400px]:px-4 sm:text-sm"
+				class="gold-cta font-display hidden min-h-11 min-[480px]:flex items-center whitespace-nowrap rounded-full px-2.5 text-[13px] font-black transition hover:brightness-105 active:scale-[0.98] min-[400px]:px-4 sm:text-sm xl:px-3 xl:text-[13px] 2xl:px-4 2xl:text-sm"
 			>
 				{i18n.pick('ابدأ مجانًا', 'Start free')}
 			</a>

@@ -48,14 +48,6 @@
 		}
 	];
 
-	const outcomes: Pair[] = [
-		['تلاوة صحيحة بمخارج سليمة وأحكام تجويد مطبَّقة عمليًا', 'Correct recitation with sound articulation and applied tajweed'],
-		['حفظ ثابت لا يتفلّت، بمراجعة قريبة وبعيدة منظمة', 'Firm memorization that does not slip, kept by organized revision'],
-		['قدرة على سرد الجزء كاملًا دون توقف أو تردد', 'Reciting a full juz without stopping or hesitating'],
-		['ربط متشابهات الآيات والتمييز بين مواضعها', 'Distinguishing similar verses and where each belongs'],
-		['عادة ورد يومي تستمر معك بعد إتمام الحفظ', 'A daily wird habit that stays after you finish'],
-		['متابعة مكتوبة لما أتممته ومواضع تحتاج تثبيتًا', 'A written record of progress and spots needing work']
-	];
 
 	const week: { day: Pair; wird: Pair; revision: Pair; note: Pair }[] = [
 		{ day: ['السبت', 'Saturday'], wird: ['صفحة جديدة', 'New page'], revision: ['آخر ٥ صفحات', 'Last 5 pages'], note: ['تسميع على المعلّم', 'Recite to teacher'] },
@@ -83,7 +75,6 @@
 		<div class="pattern-star absolute inset-0" aria-hidden="true"></div>
 		<div class="relative mx-auto grid w-full max-w-7xl grid-cols-1 items-center gap-10 px-4 py-14 sm:px-6 lg:grid-cols-2 lg:py-20">
 			<div class="min-w-0">
-				<p class="font-display text-sm font-bold text-gold-grad">{i18n.pick('خطة الحفظ في نور', 'The Noor memorization plan')}</p>
 				<h1 class="mt-3 font-display text-[clamp(2rem,7vw,3.6rem)] font-black leading-[1.25]">
 					{i18n.pick('من أول صفحة', 'From the first page')}<br />
 					<span class="text-gold-grad">{i18n.pick('إلى ثلاثين جزءًا', 'to thirty ajza')}</span>
@@ -94,7 +85,7 @@
 					<span class="text-base text-amber-200/90">{i18n.pick('[القمر: ١٧]', '[Al-Qamar: 17]')}</span>
 				</p>
 				<p class="mt-4 max-w-xl text-[oklch(0.9_0.02_110)]">
-					{i18n.pick('خطة متدرجة بورد يومي ومراجعة لا تنقطع، يتابعها معك معلّم ثابت في حصص مباشرة حتى تُتمّ الحفظ ثابتًا متقنًا.', 'A gradual plan with a daily wird and unbroken revision, followed by a consistent teacher in live sessions until your memorization is complete and firm.')}
+					{i18n.pick('ورد يومي ومراجعة ثابتة مع الشيخ محمد الكومي حتى تُتمّ الحفظ.', 'A daily wird and steady revision with Sheikh Mohamed El-Koumi until you complete memorization.')}
 				</p>
 				<div class="mt-8 flex flex-wrap gap-3">
 					<a href="/book?trial=1" class="gold-cta inline-flex min-h-12 items-center rounded-full px-7 font-display font-black">{i18n.t('nav_trial')}</a>
@@ -103,14 +94,6 @@
 			</div>
 			<div class="min-w-0">
 				<img src="/img/hero-mushaf.webp" width="1600" height="900" alt={i18n.pick('مصحف مفتوح على رحل خشبي', 'An open mushaf on a wooden rehal')} class="arch-card aspect-[4/3] w-full border border-amber-100/25 object-cover object-center shadow-lift lg:aspect-[5/4]" />
-				<div class="mt-5 grid grid-cols-3 gap-3 text-center">
-					{#each [['٣٠', '30', 'جزءًا كاملًا', 'full ajza'], ['ورد', 'Daily', 'جديد كل يوم', 'new wird daily'], ['سرد', 'Recitation', 'دوري لكل جزء', 'of every juz']] as s}
-						<div class="rounded-2xl border border-amber-100/20 bg-white/5 px-2 py-3">
-							<p class="font-display text-lg font-black text-gold-grad">{i18n.pick(s[0], s[1])}</p>
-							<p class="text-xs text-[oklch(0.88_0.02_110)]">{i18n.pick(s[2], s[3])}</p>
-						</div>
-					{/each}
-				</div>
 			</div>
 		</div>
 	</section>
@@ -118,7 +101,6 @@
 	<!-- Stages as lesson rows -->
 	<section class="pattern-star-light">
 		<div class="mx-auto w-full max-w-5xl px-4 py-14 sm:px-6 lg:py-20">
-			<p class="text-center font-display text-sm font-bold text-primary">{i18n.pick('مراحل الخطة', 'Plan stages')}</p>
 			<h2 class="mt-2 text-center font-display text-[clamp(1.6rem,5vw,2.4rem)] font-black">{i18n.pick('ثلاث مراحل ترافقك حتى الإتمام', 'Three stages that carry you to completion')}</h2>
 			<div class="ornament-line mx-auto mt-5 w-44"></div>
 
@@ -161,28 +143,8 @@
 		</div>
 	</section>
 
-	<!-- Outcomes -->
-	<section class="mx-auto w-full max-w-7xl px-4 pb-14 sm:px-6 lg:pb-20">
-		<div class="panel-deep relative overflow-hidden rounded-[2rem] px-5 py-10 sm:px-10">
-			<div class="pattern-star absolute inset-0" aria-hidden="true"></div>
-			<div class="relative">
-				<h2 class="font-display text-[clamp(1.5rem,5vw,2.2rem)] font-black">{i18n.pick('ما ستتقنه في نهاية الخطة', 'What you will master by the end')}</h2>
-				<div class="ornament-line mt-4 w-36"></div>
-				<ul class="mt-8 grid grid-cols-1 gap-x-8 gap-y-4 md:grid-cols-2">
-					{#each outcomes as o}
-						<li class="flex items-start gap-3">
-							<span class="mt-0.5 flex h-7 w-7 shrink-0 items-center justify-center rounded-full bg-gold/20 text-amber-200"><Check class="h-4 w-4" /></span>
-							<span class="text-[oklch(0.93_0.015_110)]">{i18n.pick(...o)}</span>
-						</li>
-					{/each}
-				</ul>
-			</div>
-		</div>
-	</section>
-
 	<!-- Weekly table -->
 	<section class="mx-auto w-full max-w-5xl px-4 pb-14 sm:px-6 lg:pb-20">
-		<p class="flex items-center justify-center gap-2 text-center font-display text-sm font-bold text-primary"><CalendarDays class="h-4 w-4" />{i18n.pick('جدولك الأسبوعي', 'Your weekly schedule')}</p>
 		<h2 class="mt-2 text-center font-display text-[clamp(1.6rem,5vw,2.4rem)] font-black">{i18n.pick('أسبوع نموذجي في الخطة', 'A model week in the plan')}</h2>
 		<p class="mx-auto mt-3 max-w-2xl text-center text-muted-foreground">{i18n.pick('مثال بإيقاع صفحة يوميًا؛ يُكيِّف معلّمك الورد والمراجعة حسب مستواك ووقتك ومواعيد حصصك.', 'An example at a page a day; your teacher adapts the wird and revision to your level, time and class schedule.')}</p>
 
@@ -216,10 +178,9 @@
 			<div class="pattern-star-light absolute inset-0" aria-hidden="true"></div>
 			<div class="relative grid grid-cols-1 items-center gap-6 px-6 py-10 sm:px-10 md:grid-cols-[1fr_auto]">
 				<div class="min-w-0">
-					<p class="font-display text-sm font-bold text-primary">{i18n.pick('ابدأ اليوم', 'Start today')}</p>
 					<h2 class="mt-1 font-display text-[clamp(1.4rem,4.5vw,2rem)] font-black">{i18n.pick('حصتك التجريبية الأولى مجانية', 'Your first trial class is free')}</h2>
 					<p class="mt-2 max-w-xl text-muted-foreground">
-						{i18n.pick('حصة تجريبية ٣٠ دقيقة نحدد فيها مستواك ومقدار وردك، ثم تختار باقتك: حصص فردية مباشرة ٤٥ دقيقة مع الشيخ محمد الكومي من ١١٠ جنيهات للحصة.', 'A 30-minute trial to assess your level and set your wird, then choose your package: live 45-minute 1-on-1 sessions with Sheikh Mohamed El-Koumi from 110 EGP per session.')}
+						{i18n.pick('٣٠ دقيقة لتحديد مستواك ووردك، ثم تختار باقتك.', '30 minutes to set your level and wird, then choose your package.')}
 					</p>
 				</div>
 				<div class="grid grid-cols-1 gap-3">

@@ -87,7 +87,6 @@
 			active: activityDays.has(dayKey(d)), today: i === 6
 		};
 	}));
-	const weekClasses = $derived(week.reduce((sum, d) => sum + d.classes, 0));
 	const weekMax = $derived(Math.max(1, ...week.map((d) => d.classes)));
 
 	/* Surah -> juz it starts in (juz start surahs; ayah-1 starts marked). */
@@ -241,7 +240,7 @@
 
 <div class="mt-4 grid gap-4 lg:grid-cols-5">
 	<!-- 30-juz map -->
-	<section class="rounded-[1.75rem] border border-gold/30 bg-card p-5 shadow-soft lg:col-span-3" aria-label={i18n.pick('خريطة الأجزاء الثلاثين', '30-juz map')}>
+	<section class="rounded-[1.75rem] border border-gold/30 bg-card p-5 shadow-soft lg:col-span-5" aria-label={i18n.pick('خريطة الأجزاء الثلاثين', '30-juz map')}>
 		<div class="flex flex-wrap items-center justify-between gap-2">
 			<h2 class="flex items-center gap-2.5 font-display text-lg font-black">
 				<span class="panel-deep flex h-10 w-9 items-center justify-center rounded-t-full rounded-b-lg border border-gold/40 text-gold"><Target class="h-5 w-5" /></span>
@@ -262,29 +261,6 @@
 				</div>
 			{/each}
 		</div>
-		<p class="mt-3 text-[13px] text-muted-foreground">{i18n.pick('تُبنى الخريطة من سورك المسجلة: الجزء الذي فيه سورة قيد الحفظ أو المراجعة يظهر بلون ذهبي.', 'Built from your recorded surahs: a juz with a surah in progress or review shows in gold.')}</p>
-	</section>
-
-	<!-- Weekly report -->
-	<section class="pattern-star-light rounded-[1.75rem] border border-gold/30 bg-card p-5 shadow-soft lg:col-span-2" aria-label={i18n.pick('التقرير الأسبوعي', 'Weekly report')}>
-		<h2 class="flex items-center gap-2.5 font-display text-lg font-black">
-			<span class="panel-deep flex h-10 w-9 items-center justify-center rounded-t-full rounded-b-lg border border-gold/40 text-gold"><ChartColumn class="h-5 w-5" /></span>
-			{i18n.pick('التقرير الأسبوعي', 'Weekly report')}
-		</h2>
-		<div class="mt-4 flex h-28 items-end gap-2" aria-hidden="true">
-			{#each week as d}
-				<div class="flex flex-1 flex-col items-center gap-1.5">
-					<span class="text-[11px] font-black {d.classes ? 'text-amber-700 dark:text-gold' : 'text-muted-foreground'}">{d.classes || ''}</span>
-					<div class="w-full max-w-8 rounded-t-full rounded-b-md {d.classes ? 'gold-cta' : 'bg-secondary'}" style="height:{Math.max(10, (d.classes / weekMax) * 72)}px"></div>
-					<span class="text-[11px] font-bold {d.today ? 'text-amber-700 dark:text-gold' : 'text-muted-foreground'}">{d.label}</span>
-				</div>
-			{/each}
-		</div>
-		<dl class="mt-4 grid grid-cols-3 gap-2 text-center">
-			<div class="rounded-2xl bg-sand/70 px-1 py-2.5 dark:bg-gold/10"><dt class="text-[11px] font-bold text-muted-foreground">{i18n.pick('حصص الأسبوع', 'Classes')}</dt><dd class="font-display text-xl font-black">{weekClasses}</dd></div>
-			<div class="rounded-2xl bg-sand/70 px-1 py-2.5 dark:bg-gold/10"><dt class="text-[11px] font-bold text-muted-foreground">{i18n.pick('آيات محفوظة', 'Ayahs')}</dt><dd class="font-display text-xl font-black">{totalAyahs}</dd></div>
-			<div class="rounded-2xl bg-sand/70 px-1 py-2.5 dark:bg-gold/10"><dt class="text-[11px] font-bold text-muted-foreground">{i18n.pick('سلسلة أيام', 'Streak')}</dt><dd class="font-display text-xl font-black">{streak}</dd></div>
-		</dl>
 	</section>
 </div>
 

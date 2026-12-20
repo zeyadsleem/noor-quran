@@ -18,13 +18,17 @@ export const session = sqliteTable('session', {
 	updatedAt: integer('updated_at', { mode: 'timestamp_ms' }).notNull(),
 	ipAddress: text('ip_address'),
 	userAgent: text('user_agent'),
-	userId: text('user_id').notNull().references(() => user.id, { onDelete: 'cascade' })
+	userId: text('user_id')
+		.notNull()
+		.references(() => user.id, { onDelete: 'cascade' })
 });
 export const account = sqliteTable('account', {
 	id: text('id').primaryKey(),
 	accountId: text('account_id').notNull(),
 	providerId: text('provider_id').notNull(),
-	userId: text('user_id').notNull().references(() => user.id, { onDelete: 'cascade' }),
+	userId: text('user_id')
+		.notNull()
+		.references(() => user.id, { onDelete: 'cascade' }),
 	accessToken: text('access_token'),
 	refreshToken: text('refresh_token'),
 	idToken: text('id_token'),
@@ -45,12 +49,21 @@ export const verification = sqliteTable('verification', {
 });
 
 /* Noor domain */
-const id = () => text('id').primaryKey().$defaultFn(() => crypto.randomUUID());
-const createdAt = () => integer('created_at', { mode: 'timestamp_ms' }).notNull().$defaultFn(() => new Date());
+const id = () =>
+	text('id')
+		.primaryKey()
+		.$defaultFn(() => crypto.randomUUID());
+const createdAt = () =>
+	integer('created_at', { mode: 'timestamp_ms' })
+		.notNull()
+		.$defaultFn(() => new Date());
 
 export const profiles = sqliteTable('profiles', {
 	id: id(),
-	userId: text('user_id').notNull().unique().references(() => user.id, { onDelete: 'cascade' }),
+	userId: text('user_id')
+		.notNull()
+		.unique()
+		.references(() => user.id, { onDelete: 'cascade' }),
 	role: text('role').notNull().default('student'), // student | teacher | admin
 	phone: text('phone').notNull().default(''),
 	timezone: text('timezone').notNull().default('Africa/Cairo'),
@@ -83,14 +96,20 @@ export const teachers = sqliteTable('teachers', {
 	createdAt: createdAt()
 });
 
-export const availability = sqliteTable('availability', {
-	id: id(),
-	teacherId: text('teacher_id').notNull().references(() => teachers.id, { onDelete: 'cascade' }),
-	dayOfWeek: integer('day_of_week').notNull(),
-	startMin: integer('start_min').notNull(),
-	endMin: integer('end_min').notNull(),
-	isOpen: integer('is_open', { mode: 'boolean' }).notNull().default(true)
-}, (t) => [index('availability_teacher_idx').on(t.teacherId)]);
+export const availability = sqliteTable(
+	'availability',
+	{
+		id: id(),
+		teacherId: text('teacher_id')
+			.notNull()
+			.references(() => teachers.id, { onDelete: 'cascade' }),
+		dayOfWeek: integer('day_of_week').notNull(),
+		startMin: integer('start_min').notNull(),
+		endMin: integer('end_min').notNull(),
+		isOpen: integer('is_open', { mode: 'boolean' }).notNull().default(true)
+	},
+	(t) => [index('availability_teacher_idx').on(t.teacherId)]
+);
 
 export const packages = sqliteTable('packages', {
 	id: id(),
@@ -108,56 +127,78 @@ export const packages = sqliteTable('packages', {
 	createdAt: createdAt()
 });
 
-export const subscriptions = sqliteTable('subscriptions', {
-	id: id(),
-	studentUserId: text('student_user_id').references(() => user.id, { onDelete: 'set null' }),
-	studentName: text('student_name').notNull(),
-	studentEmail: text('student_email').notNull(),
-	packageId: text('package_id').notNull().references(() => packages.id),
-	totalSessions: integer('total_sessions').notNull(),
-	usedSessions: integer('used_sessions').notNull().default(0),
-	status: text('status').notNull().default('active'), // active | exhausted | cancelled
-	createdAt: createdAt()
-}, (t) => [index('subs_student_idx').on(t.studentUserId), index('subs_email_idx').on(t.studentEmail)]);
+export const subscriptions = sqliteTable(
+	'subscriptions',
+	{
+		id: id(),
+		studentUserId: text('student_user_id').references(() => user.id, { onDelete: 'set null' }),
+		studentName: text('student_name').notNull(),
+		studentEmail: text('student_email').notNull(),
+		packageId: text('package_id')
+			.notNull()
+			.references(() => packages.id),
+		totalSessions: integer('total_sessions').notNull(),
+		usedSessions: integer('used_sessions').notNull().default(0),
+		status: text('status').notNull().default('active'), // active | exhausted | cancelled
+		createdAt: createdAt()
+	},
+	(t) => [index('subs_student_idx').on(t.studentUserId), index('subs_email_idx').on(t.studentEmail)]
+);
 
-export const lessons = sqliteTable('lessons', {
-	id: id(),
-	referenceCode: text('reference_code').notNull().unique(),
-	teacherId: text('teacher_id').notNull().references(() => teachers.id),
-	studentUserId: text('student_user_id').references(() => user.id, { onDelete: 'set null' }),
-	studentName: text('student_name').notNull(),
-	studentEmail: text('student_email').notNull(),
-	studentPhone: text('student_phone').notNull().default(''),
-	track: text('track').notNull(),
-	mode: text('mode').notNull().default('individual'),
-	isTrial: integer('is_trial', { mode: 'boolean' }).notNull().default(false),
-	packageId: text('package_id').references(() => packages.id),
-	subscriptionId: text('subscription_id').references(() => subscriptions.id, { onDelete: 'set null' }),
-	startsAt: integer('starts_at', { mode: 'timestamp_ms' }).notNull(),
-	endsAt: integer('ends_at', { mode: 'timestamp_ms' }).notNull(),
-	timezone: text('timezone').notNull().default('Africa/Cairo'),
-	status: text('status').notNull().default('booked'), // booked | completed | cancelled | no_show
-	meetingLink: text('meeting_link').notNull().default(''),
-	capacity: integer('capacity').notNull().default(1),
-	notes: text('notes').notNull().default(''),
-	createdAt: createdAt()
-}, (t) => [
-	index('lessons_teacher_start_idx').on(t.teacherId, t.startsAt),
-	index('lessons_student_idx').on(t.studentUserId, t.startsAt),
-	uniqueIndex('lessons_reference_idx').on(t.referenceCode)
-]);
+export const lessons = sqliteTable(
+	'lessons',
+	{
+		id: id(),
+		referenceCode: text('reference_code').notNull().unique(),
+		teacherId: text('teacher_id')
+			.notNull()
+			.references(() => teachers.id),
+		studentUserId: text('student_user_id').references(() => user.id, { onDelete: 'set null' }),
+		studentName: text('student_name').notNull(),
+		studentEmail: text('student_email').notNull(),
+		studentPhone: text('student_phone').notNull().default(''),
+		track: text('track').notNull(),
+		mode: text('mode').notNull().default('individual'),
+		isTrial: integer('is_trial', { mode: 'boolean' }).notNull().default(false),
+		packageId: text('package_id').references(() => packages.id),
+		subscriptionId: text('subscription_id').references(() => subscriptions.id, {
+			onDelete: 'set null'
+		}),
+		startsAt: integer('starts_at', { mode: 'timestamp_ms' }).notNull(),
+		endsAt: integer('ends_at', { mode: 'timestamp_ms' }).notNull(),
+		timezone: text('timezone').notNull().default('Africa/Cairo'),
+		status: text('status').notNull().default('booked'), // booked | completed | cancelled | no_show
+		meetingLink: text('meeting_link').notNull().default(''),
+		capacity: integer('capacity').notNull().default(1),
+		notes: text('notes').notNull().default(''),
+		createdAt: createdAt()
+	},
+	(t) => [
+		index('lessons_teacher_start_idx').on(t.teacherId, t.startsAt),
+		index('lessons_student_idx').on(t.studentUserId, t.startsAt),
+		uniqueIndex('lessons_reference_idx').on(t.referenceCode)
+	]
+);
 
-export const progress = sqliteTable('progress', {
-	id: id(),
-	studentUserId: text('student_user_id').notNull().references(() => user.id, { onDelete: 'cascade' }),
-	surahNumber: integer('surah_number').notNull(),
-	surahAr: text('surah_ar').notNull(),
-	surahEn: text('surah_en').notNull(),
-	ayahsTotal: integer('ayahs_total').notNull(),
-	ayahsDone: integer('ayahs_done').notNull().default(0),
-	status: text('status').notNull().default('in_progress'), // in_progress | memorized | revising
-	updatedAt: integer('updated_at', { mode: 'timestamp_ms' }).notNull().$defaultFn(() => new Date())
-}, (t) => [uniqueIndex('progress_student_surah_idx').on(t.studentUserId, t.surahNumber)]);
+export const progress = sqliteTable(
+	'progress',
+	{
+		id: id(),
+		studentUserId: text('student_user_id')
+			.notNull()
+			.references(() => user.id, { onDelete: 'cascade' }),
+		surahNumber: integer('surah_number').notNull(),
+		surahAr: text('surah_ar').notNull(),
+		surahEn: text('surah_en').notNull(),
+		ayahsTotal: integer('ayahs_total').notNull(),
+		ayahsDone: integer('ayahs_done').notNull().default(0),
+		status: text('status').notNull().default('in_progress'), // in_progress | memorized | revising
+		updatedAt: integer('updated_at', { mode: 'timestamp_ms' })
+			.notNull()
+			.$defaultFn(() => new Date())
+	},
+	(t) => [uniqueIndex('progress_student_surah_idx').on(t.studentUserId, t.surahNumber)]
+);
 
 export const outbox = sqliteTable('outbox', {
 	id: id(),

@@ -48,7 +48,7 @@
 			<p class="font-ayah text-lg leading-8 text-gold/90">﴿وَقُل رَّبِّ زِدْنِي عِلْمًا﴾</p>
 			<h1 class="mt-1 font-display text-[clamp(1.7rem,6vw,2.6rem)] font-black">{i18n.t('nav_contact')}</h1>
 			<p class="mt-2 max-w-2xl leading-8 text-white/75">
-				{i18n.pick('عندك سؤال عن المسارات أو الباقات أو المواعيد؟ راسلنا واتساب أو املأ النموذج وسنرد عليك.', 'Questions about tracks, packages or times? Message us on WhatsApp or use the form and we will reply.')}
+				{i18n.pick('راسلنا واتساب أو املأ النموذج.', 'Message us on WhatsApp or use the form.')}
 			</p>
 		</div>
 	</div>

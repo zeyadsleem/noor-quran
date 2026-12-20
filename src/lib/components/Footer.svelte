@@ -1,7 +1,6 @@
 <script lang="ts">
 	import Mail from '@lucide/svelte/icons/mail';
 	import MessageCircle from '@lucide/svelte/icons/message-circle';
-	import Phone from '@lucide/svelte/icons/phone';
 	import Clock from '@lucide/svelte/icons/clock';
 	import Logo from './Logo.svelte';
 	import { SITE } from '#lib/config.ts';
@@ -10,9 +9,7 @@
 	const platform = [
 		{ href: '/', ar: 'الرئيسية', en: 'Home' },
 		{ href: '/plan', ar: 'خطة الحفظ', en: 'Memorization plan' },
-		{ href: '/library', ar: 'المكتبة والمسارات', en: 'Library & tracks' },
 		{ href: '/halaqat', ar: 'الحلقات المباشرة', en: 'Live halaqat' },
-		{ href: '/teachers', ar: 'الشيخ محمد الكومي', en: 'Sheikh Mohamed El-Koumi' },
 		{ href: '/pricing', ar: 'الباقات', en: 'Packages' },
 		{ href: '/about', ar: 'عن الشيخ محمد الكومي', en: 'About Sheikh Mohamed' }
 	];
@@ -34,11 +31,10 @@
 			<Logo light />
 			<p class="mt-4 max-w-sm text-sm leading-7 text-white/75">
 				{i18n.pick(
-					'منصة لتحفيظ القرآن الكريم وتعليمه أونلاين: خطة حفظ يومية واضحة، حلقات مباشرة فردية وجماعية، ومتابعة للورد والمراجعة — للكبار والأطفال، من أي مكان في العالم.',
-					'Online Quran memorization and teaching: a clear daily plan, live 1-on-1 and group halaqat, and follow-up on your wird and revision — for adults and kids, from anywhere.'
+					'تحفيظ القرآن أونلاين مع الشيخ محمد الكومي.',
+					'Online Quran memorization with Sheikh Mohamed El-Koumi.'
 				)}
 			</p>
-			<p class="font-ayah mt-5 text-xl leading-relaxed text-gold">﴿ وَقُل رَّبِّ زِدْنِي عِلْمًا ﴾</p>
 		</div>
 		<nav aria-label={i18n.pick('المنصة', 'Platform')}>
 			<h3 class="font-display flex items-center gap-2 font-black text-gold">
@@ -103,14 +99,6 @@
 						href="mailto:{SITE.email}"
 					>
 						<Mail class="h-4 w-4 shrink-0 text-gold" /><span dir="ltr" class="break-all">{SITE.email}</span>
-					</a>
-				</li>
-				<li>
-					<a
-						class="flex min-h-11 items-center gap-2 text-white/75 transition hover:text-white"
-						href="tel:{SITE.phone.replaceAll(' ', '')}"
-					>
-						<Phone class="h-4 w-4 shrink-0 text-gold" /><span dir="ltr">{SITE.phone}</span>
 					</a>
 				</li>
 				<li class="flex min-h-11 items-center gap-2 text-white/60">

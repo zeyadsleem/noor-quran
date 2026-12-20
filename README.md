@@ -15,17 +15,17 @@ simulated reminders outbox.
 
 ## Stack
 
-| Layer | Choice |
-|---|---|
-| Framework | SvelteKit 3 / Svelte 5 (runes) |
-| Styling | Tailwind CSS v4, shadcn-svelte / Bits UI owned components, Lucide icons |
-| Fonts | Self-hosted via Fontsource (no Google Fonts): Cairo Variable headings, Tajawal Arabic body, Inter Variable Latin, Amiri ayah quotes; swap + metric-matched fallbacks + preloaded Arabic subsets, CLS 0 measured |
-| API | Hono typed routes + Zod validation, mounted at `/api/*` |
-| Auth | Better Auth (email + password) |
-| Data | Drizzle ORM + Cloudflare D1 (libSQL file locally, same schema) |
-| Client data | TanStack Query / Table / Form |
-| Infra | Alchemy v2 (`alchemy.run.ts`, local state) on Cloudflare free tier |
-| Tests | Vitest (slot generation, overlap/group capacity, package balance) |
+| Layer       | Choice                                                                                                                                                                                                          |
+| ----------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Framework   | SvelteKit 3 / Svelte 5 (runes)                                                                                                                                                                                  |
+| Styling     | Tailwind CSS v4, shadcn-svelte / Bits UI owned components, Lucide icons                                                                                                                                         |
+| Fonts       | Self-hosted via Fontsource (no Google Fonts): Cairo Variable headings, Tajawal Arabic body, Inter Variable Latin, Amiri ayah quotes; swap + metric-matched fallbacks + preloaded Arabic subsets, CLS 0 measured |
+| API         | Hono typed routes + Zod validation, mounted at `/api/*`                                                                                                                                                         |
+| Auth        | Better Auth (email + password)                                                                                                                                                                                  |
+| Data        | Drizzle ORM + Cloudflare D1 (libSQL file locally, same schema)                                                                                                                                                  |
+| Client data | TanStack Query / Table / Form                                                                                                                                                                                   |
+| Infra       | Alchemy v2 (`alchemy.run.ts`, local state) on Cloudflare free tier                                                                                                                                              |
+| Tests       | Vitest (slot generation, overlap/group capacity, package balance)                                                                                                                                               |
 
 Design: deep emerald/teal + warm sand/gold, subtle geometric pattern, dark mode,
 mobile-first with bottom-nav dashboards and stacked cards (audited at
@@ -45,9 +45,9 @@ lessons, progress, reminders) unless `SEED_DEMO=false`.
 
 ### Demo accounts (seeded, documented on purpose)
 
-| Role | Email | Password |
-|---|---|---|
-| Student | `demo@noor.app` | `demo1234` |
+| Role            | Email              | Password   |
+| --------------- | ------------------ | ---------- |
+| Student         | `demo@noor.app`    | `demo1234` |
 | Teacher / admin | `teacher@noor.app` | `demo1234` |
 
 ## Scripts

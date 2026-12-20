@@ -12,6 +12,8 @@
 	import cairoArabic from '@fontsource-variable/cairo/files/cairo-arabic-wght-normal.woff2?url';
 	import tajawalArabic400 from '@fontsource/tajawal/files/tajawal-arabic-400-normal.woff2?url';
 	import tajawalArabic700 from '@fontsource/tajawal/files/tajawal-arabic-700-normal.woff2?url';
+	import cairoLatin from '@fontsource-variable/cairo/files/cairo-latin-wght-normal.woff2?url';
+	import interLatin from '@fontsource-variable/inter/files/inter-latin-wght-normal.woff2?url';
 	let { data, children } = $props();
 	// Render in the cookie locale from the first byte: setting it here runs
 	// during SSR and again at hydration, before any child reads i18n.
@@ -23,9 +25,15 @@
 </script>
 
 <svelte:head>
-	<link rel="preload" href={cairoArabic} as="font" type="font/woff2" crossorigin="anonymous" />
-	<link rel="preload" href={tajawalArabic400} as="font" type="font/woff2" crossorigin="anonymous" />
-	<link rel="preload" href={tajawalArabic700} as="font" type="font/woff2" crossorigin="anonymous" />
+	{#if data.locale === 'en'}
+		<!-- EN first paint is Latin: preload Cairo/Inter Latin, not Arabic subsets. -->
+		<link rel="preload" href={cairoLatin} as="font" type="font/woff2" crossorigin="anonymous" />
+		<link rel="preload" href={interLatin} as="font" type="font/woff2" crossorigin="anonymous" />
+	{:else}
+		<link rel="preload" href={cairoArabic} as="font" type="font/woff2" crossorigin="anonymous" />
+		<link rel="preload" href={tajawalArabic400} as="font" type="font/woff2" crossorigin="anonymous" />
+		<link rel="preload" href={tajawalArabic700} as="font" type="font/woff2" crossorigin="anonymous" />
+	{/if}
 </svelte:head>
 
 <ModeWatcher />

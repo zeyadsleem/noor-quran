@@ -21,8 +21,10 @@ jobs:
           node-version: 24
           cache: pnpm
       - run: pnpm install --frozen-lockfile
+      # Vite+ lint + format (type-aware oxlint, oxfmt)
       - run: pnpm exec vp lint
       - run: pnpm exec vp fmt --check
+      # Svelte type check (vp check's tsrs does not replace svelte-check)
       - run: pnpm run check
       - run: pnpm run test
       - run: pnpm run build
@@ -41,3 +43,18 @@ jobs:
           name: playwright-report
           path: playwright-report/
           retention-days: 7
+
+      # Desloppify codebase-health scan (mechanical detectors only in CI
+      # profile). Non-blocking: SvelteKit routes/.svelte imports are not
+      # resolved by the TypeScript plugin, so orphaned/test-health findings
+      # include known false positives; the step is for visibility.
+      - name: Setup Python for Desloppify
+        continue-on-error: true
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Desloppify scan (non-blocking)
+        continue-on-error: true
+        run: |
+          python -m pip install "git+https://github.com/peteromallet/desloppify@3a7735d531a96b6a226bfbdc9fd662b14195f857"
+          python -m desloppify --lang typescript scan --profile ci --no-badge

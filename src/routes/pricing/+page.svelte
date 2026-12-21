@@ -6,6 +6,7 @@
 	import Header from '#lib/components/Header.svelte';
 	import Footer from '#lib/components/Footer.svelte';
 	import { i18n } from '#lib/i18n.svelte.ts';
+	import { FAQS } from '#lib/config.ts';
 	import type { PageData } from './$types';
 	let { data }: { data: PageData } = $props();
 	let mode = $state<'individual' | 'group'>('individual');
@@ -13,23 +14,7 @@
 	const per = (priceEgp: number, sessions: number) => Math.round(priceEgp / sessions);
 	const fmtEgp = (n: number) => n.toLocaleString(i18n.ar ? 'ar-EG' : 'en-US');
 
-	type Pair = readonly [string, string];
-	const faqs: { q: Pair; a: Pair }[] = [
-		{
-			q: ['هل الحصة التجريبية مجانية فعلًا؟', 'Is the trial class really free?'],
-			a: ['نعم، حصة مباشرة ٣٠ دقيقة دون أي التزام: نسمع تلاوتك، نحدد مستواك ومسارك المناسب، ونرسم خطة وردك قبل أن تختار أي باقة.', 'Yes — a live 30-minute class with no commitment: we hear your recitation, place your level and track, and sketch your wird plan before you choose any package.']
-		},
-		{
-			q: ['ما الفرق بين الباقة الفردية والجماعية؟', 'What is the difference between 1-on-1 and group?'],
-			a: ['الفردية حصة خاصة بك وحدك مع المعلّم بخطة شخصية كاملة. الجماعية حلقة صغيرة حتى ٦ طلاب في مستوى متقارب، تأخذ فيها دورك في التسميع وتستمع لزملائك، وبنحو نصف السعر.', '1-on-1 is a private class with a fully personal plan. Group is a small halaqa of up to 6 students at a similar level where you take your recitation turn and listen to peers, at about half the price.']
-		},
-
-		{
-			q: ['كيف أدفع وأفعّل باقتي؟', 'How do I pay and activate my package?'],
-			a: ['تواصل معنا عبر واتساب بعد اختيار الباقة، وسنرشدك لطريقة الدفع المناسبة لبلدك ونفعّل رصيد حصصك فور التأكيد. الأسعار بالجنيه المصري.', 'Message us on WhatsApp after choosing a package; we will guide you to the payment method for your country and activate your session balance on confirmation. Prices are in Egyptian pounds (EGP).']
-		},
-
-	];
+	const faqs = FAQS;
 </script>
 
 <svelte:head><title>{i18n.pick('الباقات | نور', 'Packages | Noor')}</title></svelte:head>

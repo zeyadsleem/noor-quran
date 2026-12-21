@@ -2,6 +2,8 @@
 	import '../app.css';
 	import { onMount } from 'svelte';
 	import { browser } from '$app/env';
+	import { goto } from '$app/navigation';
+	import { registerWebMcpTools } from '#lib/webmcp.ts';
 	import { QueryClient, QueryClientProvider } from '@tanstack/svelte-query';
 	import { ModeWatcher } from 'mode-watcher';
 	import { Toaster } from 'svelte-sonner';
@@ -21,7 +23,12 @@
 	const queryClient = new QueryClient({
 		defaultOptions: { queries: { enabled: browser, staleTime: 30_000, retry: 1 } }
 	});
-	onMount(() => i18n.init());
+	onMount(() => {
+		i18n.init();
+		// WebMCP: expose safe read-only tools (+ booking-form navigation)
+		// to browser AI agents; no-op where unsupported.
+		return registerWebMcpTools((path) => goto(path));
+	});
 </script>
 
 <svelte:head>

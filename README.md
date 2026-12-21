@@ -112,6 +112,15 @@ Notes: `alchemy.run.ts` uses `Alchemy.localState()` and declares no D1
 when `ALCHEMY_DEPLOY=1`. A manual path (`bun run build && cf deploy` with
 `cloudflare.config.ts`) is kept as a fallback.
 
+## WebMCP (for browser AI agents)
+
+The site registers safe [WebMCP](https://github.com/webmachinelearning/webmcp)
+tools from `src/lib/webmcp.ts` (typed with `webmcp-types`, feature-detected
+via `document.modelContext` with a `navigator.modelContext` fallback, so
+unsupported browsers are unaffected): `list_tracks`, `get_pricing` (EGP),
+`teacher_info`, `navigate_to_booking` (opens the booking form with presets —
+never submits), `contact_info`, and `faq`. All other tools are read-only.
+
 ## Screenshots
 
 See `docs/screenshots/` (desktop, mobile 390 and 320). Regenerate with

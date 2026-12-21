@@ -44,8 +44,9 @@ export async function loadStudent(locals: App.Locals, platform?: App.Platform | 
 
 export async function loadAdmin(locals: App.Locals, platform?: App.Platform | null) {
 	if (!locals.user) redirect(302, '/login');
+	const userId = locals.user.id;
 	const db = getDb(platform);
-	const profile = await ensureProfile(db, locals.user.id);
+	const profile = await ensureProfile(db, userId);
 	if (profile.role === 'student') redirect(302, '/dashboard');
 	const [allLessons, subs, teachers, outboxRows, availabilityRows] = await Promise.all([
 		db
@@ -62,7 +63,7 @@ export async function loadAdmin(locals: App.Locals, platform?: App.Platform | nu
 		db.select().from(s.outbox).orderBy(desc(s.outbox.createdAt)).limit(30),
 		db.select().from(s.availability).orderBy(asc(s.availability.dayOfWeek))
 	]);
-	const myTeacher = teachers.find((t) => t.userId === locals.user!.id) ?? teachers[0];
+	const myTeacher = teachers.find((t) => t.userId === userId) ?? teachers[0];
 	const students = new Map<
 		string,
 		{

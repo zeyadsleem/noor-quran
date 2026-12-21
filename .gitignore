@@ -16,3 +16,7 @@ dist
 .vitest/
 playwright-report/
 test-results/
+
+# Desloppify local state
+.desloppify/
+scorecard.png

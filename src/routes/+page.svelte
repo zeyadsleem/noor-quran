@@ -95,7 +95,7 @@
 					)}
 				</p>
 				<p class="font-ayah mt-6 text-[clamp(1.35rem,4.5vw,1.8rem)] leading-relaxed text-[var(--cream)]">
-					﴿ وَرَتِّلِ الْقُرْآنَ تَرْتِيلًا ﴾
+					<bdi dir="rtl">﴿ وَرَتِّلِ الْقُرْآنَ تَرْتِيلًا ﴾</bdi>
 					<span class="ms-2 align-middle text-sm text-gold">{i18n.pick('المزّمّل ٤', 'Al-Muzzammil 4')}</span>
 				</p>
 				<div class="mt-7 flex flex-col gap-3 min-[480px]:flex-row">
@@ -132,7 +132,7 @@
 					></div>
 					<figcaption class="absolute inset-x-0 bottom-0 px-4 pb-4 text-center sm:px-8 sm:pb-5">
 						<p class="font-ayah keep-cream inline-block max-w-full rounded-full border border-gold/35 bg-[oklch(0.1_0.03_168/0.55)] px-4 py-1.5 text-[clamp(1.05rem,3.6vw,1.45rem)] leading-relaxed text-[var(--cream)] backdrop-blur-sm sm:px-5">
-							﴿ خَيْرُكُمْ مَنْ تَعَلَّمَ الْقُرْآنَ وَعَلَّمَهُ ﴾
+							<bdi dir="rtl">﴿ خَيْرُكُمْ مَنْ تَعَلَّمَ الْقُرْآنَ وَعَلَّمَهُ ﴾</bdi>
 						</p>
 					</figcaption>
 				</figure>
@@ -443,7 +443,7 @@
 			<div class="pattern-star pointer-events-none absolute inset-0 opacity-60" aria-hidden="true"></div>
 			<div class="relative">
 				<p class="font-ayah text-[clamp(1.3rem,4.5vw,1.9rem)] leading-relaxed text-gold">
-					﴿ إِنَّ هَٰذَا الْقُرْآنَ يَهْدِي لِلَّتِي هِيَ أَقْوَمُ ﴾
+					<bdi dir="rtl">﴿ إِنَّ هَٰذَا الْقُرْآنَ يَهْدِي لِلَّتِي هِيَ أَقْوَمُ ﴾</bdi>
 				</p>
 				<h2 class="font-display mx-auto mt-5 max-w-2xl text-[clamp(1.6rem,5.5vw,2.6rem)] font-black leading-snug">
 					{i18n.pick('ابدأ اليوم بحصة تجريبية مجانية', 'Start today with a free trial class')}

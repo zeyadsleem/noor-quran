@@ -64,7 +64,7 @@
 				</h1>
 				<div class="ornament-line mt-6 w-44"></div>
 				<p class="font-ayah mt-6 text-[clamp(1.25rem,4vw,1.7rem)] leading-[2]">
-					﴿وَرَتِّلِ الْقُرْآنَ تَرْتِيلًا﴾
+					<bdi dir="rtl">﴿وَرَتِّلِ الْقُرْآنَ تَرْتِيلًا﴾</bdi>
 					<span class="text-base text-amber-200/90">{i18n.pick('[المزمل: ٤]', '[Al-Muzzammil: 4]')}</span>
 				</p>
 				<p class="mt-4 max-w-xl text-[oklch(0.9_0.02_110)]">

@@ -153,7 +153,7 @@
 	<div class="pattern-star pointer-events-none absolute inset-0" aria-hidden="true"></div>
 	<div class="relative flex flex-wrap items-center justify-between gap-5">
 		<div class="min-w-0">
-			<p class="font-ayah text-lg leading-8 text-gold/90">﴿وَقُل رَّبِّ زِدْنِي عِلْمًا﴾</p>
+			<p class="font-ayah text-lg leading-8 text-gold/90"><bdi dir="rtl">﴿وَقُل رَّبِّ زِدْنِي عِلْمًا﴾</bdi></p>
 			<h1 class="font-display text-[clamp(1.6rem,5.5vw,2.3rem)] font-black">{i18n.pick('لوحة التقدم', 'Progress board')}</h1>
 			<p class="mt-1 text-sm text-white/75">
 				{totalAyahs} {i18n.pick('آية محفوظة', 'ayahs memorized')} · {memorized} {i18n.pick('سور مكتملة', 'surahs completed')} · {revising.length} {i18n.pick('في المراجعة', 'in review')}
@@ -210,7 +210,7 @@
 			{/each}
 		</ul>
 		{#if wirdPercent === 100}
-			<p class="font-ayah mt-3 text-center text-lg text-amber-800 dark:text-gold">﴿إِنَّ هَٰذَا الْقُرْآنَ يَهْدِي لِلَّتِي هِيَ أَقْوَمُ﴾</p>
+			<p class="font-ayah mt-3 text-center text-lg text-amber-800 dark:text-gold"><bdi dir="rtl">﴿إِنَّ هَٰذَا الْقُرْآنَ يَهْدِي لِلَّتِي هِيَ أَقْوَمُ﴾</bdi></p>
 		{/if}
 	</section>
 

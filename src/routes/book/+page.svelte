@@ -135,7 +135,7 @@
 			<div class="pattern-star pointer-events-none absolute inset-0" aria-hidden="true"></div>
 			<div class="relative">
 			<CircleCheck class="mx-auto h-14 w-14 text-gold" />
-			<p class="font-ayah mt-3 text-lg text-white/70">﴿وَقُل رَّبِّ زِدْنِي عِلْمًا﴾</p>
+			<p class="font-ayah mt-3 text-lg text-white/70"><bdi dir="rtl">﴿وَقُل رَّبِّ زِدْنِي عِلْمًا﴾</bdi></p>
 			<h1 class="mt-4 font-display text-[clamp(1.5rem,6vw,2.2rem)] font-black">{i18n.pick('تم تأكيد حجزك', 'Your class is booked')}</h1>
 			<p class="mt-2 text-white/75">
 				{trackLabel(track, i18n.locale)} · {i18n.ar ? success.teacherNameAr : success.teacherNameEn}<br />
@@ -158,7 +158,7 @@
 		<div class="panel-deep relative overflow-hidden rounded-[2rem] border border-gold/25 px-5 py-7 shadow-lift sm:px-8">
 			<div class="pattern-star pointer-events-none absolute inset-0" aria-hidden="true"></div>
 			<div class="relative">
-				<p class="font-ayah text-lg leading-8 text-gold/90">﴿خَيْرُكُمْ مَنْ تَعَلَّمَ الْقُرْآنَ وَعَلَّمَهُ﴾</p>
+				<p class="font-ayah text-lg leading-8 text-gold/90"><bdi dir="rtl">﴿خَيْرُكُمْ مَنْ تَعَلَّمَ الْقُرْآنَ وَعَلَّمَهُ﴾</bdi></p>
 				<h1 class="mt-1 font-display text-[clamp(1.7rem,6vw,2.6rem)] font-black">{isTrial ? i18n.pick('حجز حصة تعريفية', 'Book an intro class') : i18n.pick('احجز حصتك', 'Book your class')}</h1>
 				<p class="mt-1.5 max-w-xl text-sm leading-7 text-white/75">{i18n.pick('خمس خطوات قصيرة: المسار، معلّمك الشيخ محمد الكومي، الباقة، الوقت، ثم بياناتك — ونبدأ رحلتك مع القرآن.', 'Five short steps: track, your teacher Sheikh Mohamed El-Koumi, package, time, then your details.')}</p>
 				<p class="mt-2 flex flex-wrap items-center gap-1.5 text-sm text-white/70">

@@ -17,7 +17,7 @@
 		<div class="pattern-star pointer-events-none absolute inset-0" aria-hidden="true"></div>
 		<div class="relative grid items-center gap-5 p-6 sm:p-8 lg:grid-cols-[1fr_17rem]">
 			<div class="min-w-0">
-				<p class="font-ayah text-lg leading-8 text-gold/90">﴿خَيْرُكُمْ مَنْ تَعَلَّمَ الْقُرْآنَ وَعَلَّمَهُ﴾</p>
+				<p class="font-ayah text-lg leading-8 text-gold/90"><bdi dir="rtl">﴿خَيْرُكُمْ مَنْ تَعَلَّمَ الْقُرْآنَ وَعَلَّمَهُ﴾</bdi></p>
 				<h1 class="mt-1 font-display text-[clamp(1.7rem,6vw,2.6rem)] font-black">{i18n.pick('الشيخ محمد الكومي', 'Sheikh Mohamed El-Koumi')}</h1>
 				<p class="mt-2 max-w-2xl leading-8 text-white/75">
 					{i18n.pick('خريج كلية التربية بتفهنا الأشراف، جامعة الأزهر. في «نور» معلّم واحد فقط: الشيخ محمد يتابع كل طالب بنفسه في الحفظ والتلاوة والتجويد والقاعدة النورانية والعربية لغير الناطقين، من أول ورد إلى إتمام الحفظ.', 'Graduate of the Faculty of Education in Tafahna Al-Ashraf, Al-Azhar University. At Noor there is one teacher: Sheikh Mohamed follows every student personally in memorization, recitation & tajweed, Noorani Qaida and Arabic for non-natives.')}

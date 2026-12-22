@@ -14,7 +14,7 @@
 	<div class="pattern-star pointer-events-none absolute inset-0" aria-hidden="true"></div>
 	<div class="relative flex flex-wrap items-end justify-between gap-4">
 		<div class="min-w-0">
-			<p class="font-ayah text-lg leading-8 text-gold/90">﴿وَرَتِّلِ الْقُرْآنَ تَرْتِيلًا﴾</p>
+			<p class="font-ayah text-lg leading-8 text-gold/90"><bdi dir="rtl">﴿وَرَتِّلِ الْقُرْآنَ تَرْتِيلًا﴾</bdi></p>
 			<h1 class="font-display text-[clamp(1.5rem,5.5vw,2.2rem)] font-black">{i18n.pick('حصصي', 'My classes')}</h1>
 			<p class="mt-1 text-sm text-white/75">{upcoming.length} {i18n.pick('حصة قادمة', 'upcoming')} · {past.length} {i18n.pick('سابقة', 'past')}</p>
 		</div>

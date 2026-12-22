@@ -33,7 +33,7 @@
 				</h1>
 				<div class="ornament-line mt-6 w-44"></div>
 				<p class="font-ayah mt-6 text-[clamp(1.25rem,4vw,1.7rem)] leading-[2]">
-					﴿خَيْرُكُمْ مَنْ تَعَلَّمَ الْقُرْآنَ وَعَلَّمَهُ﴾
+					<bdi dir="rtl">﴿خَيْرُكُمْ مَنْ تَعَلَّمَ الْقُرْآنَ وَعَلَّمَهُ﴾</bdi>
 					<span class="text-base text-amber-200/90">{i18n.pick('[رواه البخاري]', '[Sahih al-Bukhari]')}</span>
 				</p>
 				<p class="mt-4 max-w-xl text-[oklch(0.9_0.02_110)]">

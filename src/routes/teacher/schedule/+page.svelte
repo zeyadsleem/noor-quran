@@ -34,7 +34,7 @@
 <div class="panel-deep relative overflow-hidden rounded-[2rem] border border-gold/25 px-5 py-6 shadow-lift sm:px-7">
 	<div class="pattern-star pointer-events-none absolute inset-0" aria-hidden="true"></div>
 	<div class="relative">
-		<p class="font-ayah text-lg leading-8 text-gold/90">﴿إِنَّ الصَّلَاةَ كَانَتْ عَلَى الْمُؤْمِنِينَ كِتَابًا مَّوْقُوتًا﴾</p>
+		<p class="font-ayah text-lg leading-8 text-gold/90"><bdi dir="rtl">﴿إِنَّ الصَّلَاةَ كَانَتْ عَلَى الْمُؤْمِنِينَ كِتَابًا مَّوْقُوتًا﴾</bdi></p>
 		<h1 class="flex items-center gap-2 font-display text-[clamp(1.5rem,5.5vw,2.2rem)] font-black">
 			<Clock class="h-7 w-7 shrink-0 text-gold" />{i18n.pick('مواعيد التوفر الأسبوعية', 'Weekly availability')}
 		</h1>

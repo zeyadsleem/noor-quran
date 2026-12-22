@@ -14,7 +14,7 @@
 <div class="panel-deep relative overflow-hidden rounded-[2rem] border border-gold/25 px-5 py-6 shadow-lift sm:px-7">
 	<div class="pattern-star pointer-events-none absolute inset-0" aria-hidden="true"></div>
 	<div class="relative">
-		<p class="font-ayah text-lg leading-8 text-gold/90">﴿وَرَتِّلِ الْقُرْآنَ تَرْتِيلًا﴾</p>
+		<p class="font-ayah text-lg leading-8 text-gold/90"><bdi dir="rtl">﴿وَرَتِّلِ الْقُرْآنَ تَرْتِيلًا﴾</bdi></p>
 		<h1 class="font-display text-[clamp(1.5rem,5.5vw,2.2rem)] font-black">{i18n.pick('كل الحصص', 'All classes')}</h1>
 		<p class="mt-1 text-sm text-white/75">{shown.length} {i18n.pick('حصة', 'classes')}</p>
 	</div>

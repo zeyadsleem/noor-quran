@@ -43,7 +43,7 @@
 			<div class="panel-deep relative overflow-hidden">
 				<div class="pattern-star pointer-events-none absolute inset-0" aria-hidden="true"></div>
 				<div class="relative flex h-full flex-col p-6 sm:p-8">
-					<p class="font-ayah text-xl leading-9 text-gold">﴿خَيْرُكُمْ مَنْ تَعَلَّمَ الْقُرْآنَ وَعَلَّمَهُ﴾</p>
+					<p class="font-ayah text-xl leading-9 text-gold"><bdi dir="rtl">﴿خَيْرُكُمْ مَنْ تَعَلَّمَ الْقُرْآنَ وَعَلَّمَهُ﴾</bdi></p>
 					<h2 class="mt-2 font-display text-2xl font-black leading-snug">{i18n.pick('ابدأ رحلتك مع القرآن خطوة بخطوة', 'Start your Quran journey, step by step')}</h2>
 					<img src="/img/hero-mushaf.webp" width="1600" height="900" alt={i18n.pick('مصحف مفتوح', 'An open mushaf')} class="arch-top mt-5 aspect-[16/9] w-full border border-gold/40 object-cover object-center shadow-lift lg:aspect-auto lg:min-h-0 lg:flex-1" loading="lazy" />
 					<ul class="mt-5 grid gap-2.5 text-sm font-semibold text-white/85">

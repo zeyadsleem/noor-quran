@@ -28,7 +28,7 @@
 	<div class="pattern-star pointer-events-none absolute inset-0" aria-hidden="true"></div>
 	<div class="relative flex flex-wrap items-end justify-between gap-4">
 		<div class="min-w-0">
-			<p class="font-ayah text-lg leading-8 text-gold/90">﴿وَقُل رَّبِّ زِدْنِي عِلْمًا﴾</p>
+			<p class="font-ayah text-lg leading-8 text-gold/90"><bdi dir="rtl">﴿وَقُل رَّبِّ زِدْنِي عِلْمًا﴾</bdi></p>
 			<h1 class="font-display text-[clamp(1.5rem,5.5vw,2.2rem)] font-black">
 				{i18n.pick('أهلًا', 'Hello')}، {data.user?.name}
 			</h1>

@@ -45,7 +45,7 @@
 	<div class="panel-deep relative overflow-hidden rounded-[2rem] border border-gold/25 px-6 py-7 shadow-lift sm:px-8">
 		<div class="pattern-star pointer-events-none absolute inset-0" aria-hidden="true"></div>
 		<div class="relative">
-			<p class="font-ayah text-lg leading-8 text-gold/90">﴿وَقُل رَّبِّ زِدْنِي عِلْمًا﴾</p>
+			<p class="font-ayah text-lg leading-8 text-gold/90"><bdi dir="rtl">﴿وَقُل رَّبِّ زِدْنِي عِلْمًا﴾</bdi></p>
 			<h1 class="mt-1 font-display text-[clamp(1.7rem,6vw,2.6rem)] font-black">{i18n.t('nav_contact')}</h1>
 			<p class="mt-2 max-w-2xl leading-8 text-white/75">
 				{i18n.pick('راسلنا واتساب أو املأ النموذج.', 'Message us on WhatsApp or use the form.')}

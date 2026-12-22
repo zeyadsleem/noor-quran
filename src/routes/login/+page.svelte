@@ -50,7 +50,7 @@
 			<div class="panel-deep relative overflow-hidden">
 				<div class="pattern-star pointer-events-none absolute inset-0" aria-hidden="true"></div>
 				<div class="relative flex h-full flex-col p-6 sm:p-8">
-					<p class="font-ayah text-xl leading-9 text-gold">﴿وَرَتِّلِ الْقُرْآنَ تَرْتِيلًا﴾</p>
+					<p class="font-ayah text-xl leading-9 text-gold"><bdi dir="rtl">﴿وَرَتِّلِ الْقُرْآنَ تَرْتِيلًا﴾</bdi></p>
 					<h2 class="mt-2 font-display text-2xl font-black leading-snug">{i18n.pick('وردك اليومي بانتظارك', 'Your daily wird is waiting')}</h2>
 					<img src="/img/live-lesson.webp" width="1000" height="1250" alt={i18n.pick('حصة قرآن مباشرة', 'A live Quran class')} class="arch-top mt-5 aspect-[16/9] w-full border border-gold/40 object-cover shadow-lift lg:aspect-auto lg:min-h-0 lg:flex-1" loading="lazy" />
 					<ul class="mt-5 grid gap-2.5 text-sm font-semibold text-white/85">

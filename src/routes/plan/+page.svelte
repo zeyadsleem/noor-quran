@@ -81,7 +81,7 @@
 				</h1>
 				<div class="ornament-line mt-6 w-44"></div>
 				<p class="font-ayah mt-6 text-[clamp(1.35rem,4.5vw,1.9rem)] leading-[2]">
-					﴿وَلَقَدْ يَسَّرْنَا الْقُرْآنَ لِلذِّكْرِ فَهَلْ مِن مُّدَّكِرٍ﴾
+					<bdi dir="rtl">﴿وَلَقَدْ يَسَّرْنَا الْقُرْآنَ لِلذِّكْرِ فَهَلْ مِن مُّدَّكِرٍ﴾</bdi>
 					<span class="text-base text-amber-200/90">{i18n.pick('[القمر: ١٧]', '[Al-Qamar: 17]')}</span>
 				</p>
 				<p class="mt-4 max-w-xl text-[oklch(0.9_0.02_110)]">

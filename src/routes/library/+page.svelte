@@ -150,7 +150,7 @@
 		<div class="panel-deep relative mt-14 overflow-hidden rounded-[2rem] px-6 py-10 text-center sm:px-10">
 			<div class="pattern-star absolute inset-0" aria-hidden="true"></div>
 			<div class="relative">
-				<p class="font-ayah text-[clamp(1.3rem,4vw,1.8rem)] leading-[2]">﴿اقْرَأْ بِاسْمِ رَبِّكَ الَّذِي خَلَقَ﴾ <span class="text-base text-amber-200/90">{i18n.pick('[العلق: ١]', '[Al-Alaq: 1]')}</span></p>
+				<p class="font-ayah text-[clamp(1.3rem,4vw,1.8rem)] leading-[2]"><bdi dir="rtl">﴿اقْرَأْ بِاسْمِ رَبِّكَ الَّذِي خَلَقَ﴾</bdi> <span class="text-base text-amber-200/90">{i18n.pick('[العلق: ١]', '[Al-Alaq: 1]')}</span></p>
 				<h2 class="mt-3 font-display text-[clamp(1.4rem,4.5vw,2rem)] font-black">{i18n.pick('لا تعرف مستواك؟ نحدده معًا مجانًا', 'Not sure of your level? We will place you, free')}</h2>
 				<div class="mt-7 flex flex-wrap justify-center gap-3">
 					<a href="/book?trial=1" class="gold-cta inline-flex min-h-12 items-center rounded-full px-8 font-display font-black">{i18n.t('nav_trial')}</a>

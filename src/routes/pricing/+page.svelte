@@ -125,7 +125,7 @@
 			<div class="panel-deep relative mx-auto mt-14 max-w-5xl overflow-hidden rounded-[2rem] px-6 py-10 text-center sm:px-10">
 				<div class="pattern-star absolute inset-0" aria-hidden="true"></div>
 				<div class="relative">
-					<p class="font-ayah text-[clamp(1.25rem,4vw,1.7rem)] leading-[2]">﴿وَقُل رَّبِّ زِدْنِي عِلْمًا﴾ <span class="text-base text-amber-200/90">{i18n.pick('[طه: ١١٤]', '[Ta-Ha: 114]')}</span></p>
+					<p class="font-ayah text-[clamp(1.25rem,4vw,1.7rem)] leading-[2]"><bdi dir="rtl">﴿وَقُل رَّبِّ زِدْنِي عِلْمًا﴾</bdi> <span class="text-base text-amber-200/90">{i18n.pick('[طه: ١١٤]', '[Ta-Ha: 114]')}</span></p>
 					<h2 class="mt-3 font-display text-[clamp(1.4rem,4.5vw,2rem)] font-black">{i18n.pick('ابدأ بحصة مجانية، واختر باقتك بعدها', 'Start with a free class, choose your package after')}</h2>
 					<a href="/book?trial=1" class="gold-cta mt-7 inline-flex min-h-12 items-center rounded-full px-9 font-display font-black">{i18n.t('nav_trial')}</a>
 				</div>

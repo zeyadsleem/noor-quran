@@ -57,7 +57,7 @@
 							<Icon class="h-5 w-5 shrink-0" />{i18n.ar ? item.labelAr : item.labelEn}
 						</a>
 					{/each}
-					<p class="font-ayah px-3 pb-1 pt-4 text-center text-[15px] leading-7 text-white/55">﴿وَقُل رَّبِّ زِدْنِي عِلْمًا﴾</p>
+					<p class="font-ayah px-3 pb-1 pt-4 text-center text-[15px] leading-7 text-white/55"><bdi dir="rtl">﴿وَقُل رَّبِّ زِدْنِي عِلْمًا﴾</bdi></p>
 				</div>
 			</nav>
 		</aside>

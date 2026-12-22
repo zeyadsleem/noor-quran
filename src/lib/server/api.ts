@@ -1,26 +1,31 @@
 import { Hono } from 'hono';
 import { zValidator } from '@hono/zod-validator';
 import { z } from 'zod';
-import { and, asc, desc, eq, gte, ne } from 'drizzle-orm';
 import { getDb } from './db';
-import * as s from './db/schema';
 import { getAuth } from './auth';
-import { SITE } from '#lib/config.ts';
-import { remainingSessions, slotDecision, zonedToUtc } from '#lib/shared/booking.ts';
+import { SITE } from '#lib/domain/catalog.ts';
+import { ensureProfile } from './services/profile';
+import { serializeLesson } from './services/serialize';
+import { createContactMessage, listPackages, listTeachers } from './services/catalog';
 import {
-	availabilityFor,
+	adminUpdateLesson,
+	cancelLesson,
 	createBooking,
-	ensureProfile,
-	parseJson,
-	publicTeacher,
-	refundLesson,
-	serializeLesson,
-	studentLessons
-} from './domain';
+	getLesson,
+	mergedAvailability,
+	rescheduleLesson
+} from './services/booking';
+import { studentOverview, upsertProgress } from './services/student';
+import { adminOverview, getAvailability, putAvailability } from './services/admin';
 
+/**
+ * API layer (top): HTTP, validation, auth only.
+ * All business/DB work lives in services/*, which depend on domain + db.
+ * Domain (src/lib/domain) imports nothing outside itself.
+ */
 const trackEnum = z.enum(['hifz', 'tajweed', 'qaida', 'arabic']);
+const dateStr = z.string().regex(/^\d{4}-\d{2}-\d{2}$/);
 
-/** Typed Hono API mounted at /api/* inside SvelteKit. */
 export function createApi(platform?: App.Platform | null) {
 	const db = getDb(platform);
 
@@ -33,6 +38,12 @@ export function createApi(platform?: App.Platform | null) {
 
 	const app = new Hono()
 		.basePath('/api')
+		.use('*', async (c, next) => {
+			await next();
+			// Authenticated/dynamic API responses are never shared-cached.
+			c.header('Cache-Control', 'no-store');
+			c.header('X-Request-Id', crypto.randomUUID());
+		})
 		.get('/health', (c) =>
 			c.json({ ok: true, service: 'noor-api', time: new Date().toISOString() })
 		)
@@ -42,31 +53,11 @@ export function createApi(platform?: App.Platform | null) {
 			'/teachers',
 			zValidator(
 				'query',
-				z.object({
-					track: z.string().optional(),
-					language: z.string().optional()
-				})
+				z.object({ track: z.string().optional(), language: z.string().optional() })
 			),
-			async (c) => {
-				const { track, language } = c.req.valid('query');
-				const rows = await db.select().from(s.teachers).where(eq(s.teachers.active, true));
-				const filtered = rows
-					.map(publicTeacher)
-					.filter(
-						(t) =>
-							(!track || t.tracks.includes(track)) && (!language || t.languages.includes(language))
-					);
-				return c.json({ teachers: filtered });
-			}
+			async (c) => c.json({ teachers: await listTeachers(db, c.req.valid('query')) })
 		)
-		.get('/packages', async (c) => {
-			const rows = await db
-				.select()
-				.from(s.packages)
-				.where(eq(s.packages.active, true))
-				.orderBy(asc(s.packages.sort));
-			return c.json({ packages: rows.map(({ priceUsd: _legacyUsd, ...pkg }) => pkg) });
-		})
+		.get('/packages', async (c) => c.json({ packages: await listPackages(db) }))
 		.get(
 			'/availability',
 			zValidator(
@@ -75,50 +66,15 @@ export function createApi(platform?: App.Platform | null) {
 					teacherId: z.string().min(1),
 					track: trackEnum,
 					mode: z.enum(['individual', 'group']).default('individual'),
-					date: z.string().regex(/^\d{4}-\d{2}-\d{2}$/),
+					date: dateStr,
 					trial: z.string().optional()
 				})
 			),
 			async (c) => {
 				const q = c.req.valid('query');
-				const duration = q.trial === '1' ? SITE.trialDurationMin : SITE.lessonDurationMin;
-				let teachers: s.Teacher[];
-				if (q.teacherId === 'any') {
-					const all = await db.select().from(s.teachers).where(eq(s.teachers.active, true));
-					teachers = all.filter((t) => parseJson<string[]>(t.tracks, []).includes(q.track));
-				} else {
-					const [t] = await db
-						.select()
-						.from(s.teachers)
-						.where(eq(s.teachers.id, q.teacherId))
-						.limit(1);
-					teachers = t ? [t] : [];
-				}
-				if (!teachers.length) return c.json({ error: 'teacher_not_found' }, 404);
-				// Merge: a slot is available if any candidate teacher can take it.
-				const perTeacher = await Promise.all(
-					teachers.map((t) => availabilityFor(db, t, q.date, q.mode, q.track, duration))
-				);
-				const merged = new Map<
-					number,
-					{
-						startMin: number;
-						label: string;
-						startsAt: string;
-						available: boolean;
-						seatsLeft: number;
-					}
-				>();
-				for (const slots of perTeacher)
-					for (const slot of slots) {
-						const prev = merged.get(slot.startMin);
-						if (!prev || (slot.available && !prev.available)) merged.set(slot.startMin, slot);
-					}
-				return c.json({
-					date: q.date,
-					timezone: SITE.timezone,
-					slots: [...merged.values()].sort((a, b) => a.startMin - b.startMin)
-				});
+				const slots = await mergedAvailability(db, { ...q, trial: q.trial === '1' });
+				if (!slots) return c.json({ error: 'teacher_not_found' }, 404);
+				return c.json({ date: q.date, timezone: SITE.timezone, slots });
 			}
 		)
 		.post(
@@ -131,7 +87,7 @@ export function createApi(platform?: App.Platform | null) {
 					mode: z.enum(['individual', 'group']).default('individual'),
 					isTrial: z.boolean().default(false),
 					packageId: z.string().optional(),
-					date: z.string().regex(/^\d{4}-\d{2}-\d{2}$/),
+					date: dateStr,
 					startMin: z.number().int().min(0).max(1439),
 					timezone: z.string().min(1).max(60).default('Africa/Cairo'),
 					studentName: z.string().min(2).max(80),
@@ -182,8 +138,7 @@ export function createApi(platform?: App.Platform | null) {
 				})
 			),
 			async (c) => {
-				const body = c.req.valid('json');
-				await db.insert(s.contactMessages).values({ ...body, phone: body.phone ?? '' });
+				await createContactMessage(db, c.req.valid('json'));
 				return c.json({ ok: true }, 201);
 			}
 		)
@@ -192,35 +147,11 @@ export function createApi(platform?: App.Platform | null) {
 		.get('/me', async (c) => {
 			const auth = await sessionUser(c.req.raw.headers);
 			if (!auth) return c.json({ error: 'unauthorized' }, 401);
-			const [lessons, subs, prog] = await Promise.all([
-				studentLessons(db, auth.user.id, auth.user.email),
-				db
-					.select({ sub: s.subscriptions, pkg: s.packages })
-					.from(s.subscriptions)
-					.innerJoin(s.packages, eq(s.subscriptions.packageId, s.packages.id))
-					.where(eq(s.subscriptions.studentUserId, auth.user.id))
-					.orderBy(desc(s.subscriptions.createdAt)),
-				db
-					.select()
-					.from(s.progress)
-					.where(eq(s.progress.studentUserId, auth.user.id))
-					.orderBy(asc(s.progress.surahNumber))
-			]);
+			const overview = await studentOverview(db, auth.user.id, auth.user.email);
 			return c.json({
 				user: { id: auth.user.id, name: auth.user.name, email: auth.user.email },
 				profile: auth.profile,
-				lessons: lessons.map((r) => serializeLesson(r.lesson, r.teacher)),
-				subscriptions: subs.map((r) => ({
-					id: r.sub.id,
-					packageNameAr: r.pkg.nameAr,
-					packageNameEn: r.pkg.nameEn,
-					mode: r.pkg.mode,
-					totalSessions: r.sub.totalSessions,
-					usedSessions: r.sub.usedSessions,
-					remaining: remainingSessions(r.sub.totalSessions, r.sub.usedSessions),
-					status: r.sub.status
-				})),
-				progress: prog
+				...overview
 			});
 		})
 		.post(
@@ -239,91 +170,37 @@ export function createApi(platform?: App.Platform | null) {
 			async (c) => {
 				const auth = await sessionUser(c.req.raw.headers);
 				if (!auth) return c.json({ error: 'unauthorized' }, 401);
-				const body = c.req.valid('json');
-				const done = Math.min(body.ayahsDone, body.ayahsTotal);
-				const [row] = await db
-					.insert(s.progress)
-					.values({ studentUserId: auth.user.id, ...body, ayahsDone: done, updatedAt: new Date() })
-					.onConflictDoUpdate({
-						target: [s.progress.studentUserId, s.progress.surahNumber],
-						set: {
-							ayahsDone: done,
-							ayahsTotal: body.ayahsTotal,
-							status: body.status,
-							updatedAt: new Date()
-						}
-					})
-					.returning();
-				return c.json({ progress: row });
+				return c.json({ progress: await upsertProgress(db, auth.user.id, c.req.valid('json')) });
 			}
 		)
 		.patch('/lessons/:id/cancel', async (c) => {
 			const auth = await sessionUser(c.req.raw.headers);
 			if (!auth) return c.json({ error: 'unauthorized' }, 401);
-			const [lesson] = await db
-				.select()
-				.from(s.lessons)
-				.where(eq(s.lessons.id, c.req.param('id')))
-				.limit(1);
+			const lesson = await getLesson(db, c.req.param('id'));
 			if (!lesson) return c.json({ error: 'not_found' }, 404);
 			const isOwner =
 				lesson.studentUserId === auth.user.id || lesson.studentEmail === auth.user.email;
 			if (!isOwner && auth.profile.role === 'student') return c.json({ error: 'forbidden' }, 403);
 			if (lesson.status !== 'booked') return c.json({ error: 'not_cancellable' }, 422);
-			await db.update(s.lessons).set({ status: 'cancelled' }).where(eq(s.lessons.id, lesson.id));
-			await refundLesson(db, lesson);
+			await cancelLesson(db, lesson);
 			return c.json({ id: lesson.id, status: 'cancelled' });
 		})
 		.patch(
 			'/lessons/:id/reschedule',
-			zValidator(
-				'json',
-				z.object({
-					date: z.string().regex(/^\d{4}-\d{2}-\d{2}$/),
-					startMin: z.number().int().min(0).max(1439)
-				})
-			),
+			zValidator('json', z.object({ date: dateStr, startMin: z.number().int().min(0).max(1439) })),
 			async (c) => {
 				const auth = await sessionUser(c.req.raw.headers);
 				if (!auth) return c.json({ error: 'unauthorized' }, 401);
-				const [lesson] = await db
-					.select()
-					.from(s.lessons)
-					.where(eq(s.lessons.id, c.req.param('id')))
-					.limit(1);
+				const lesson = await getLesson(db, c.req.param('id'));
 				if (!lesson) return c.json({ error: 'not_found' }, 404);
 				const isOwner =
 					lesson.studentUserId === auth.user.id || lesson.studentEmail === auth.user.email;
 				if (!isOwner && auth.profile.role === 'student') return c.json({ error: 'forbidden' }, 403);
 				if (lesson.status !== 'booked') return c.json({ error: 'not_reschedulable' }, 422);
 				const { date, startMin } = c.req.valid('json');
-				const duration = lesson.endsAt.getTime() - lesson.startsAt.getTime();
-				const startsAt = zonedToUtc(date, startMin, SITE.timezone);
-				const endsAt = new Date(startsAt.getTime() + duration);
-				if (startsAt.getTime() < Date.now() + 15 * 60_000)
-					return c.json({ error: 'slot_in_past' }, 422);
-				const others = await db
-					.select()
-					.from(s.lessons)
-					.where(
-						and(
-							eq(s.lessons.teacherId, lesson.teacherId),
-							ne(s.lessons.id, lesson.id),
-							ne(s.lessons.status, 'cancelled'),
-							gte(s.lessons.startsAt, new Date(startsAt.getTime() - 3 * 3600_000))
-						)
-					);
-				const decision = slotDecision(
-					startsAt,
-					endsAt,
-					lesson.mode as 'individual' | 'group',
-					lesson.track,
-					others,
-					SITE.groupCapacity
-				);
-				if (!decision.ok) return c.json({ error: decision.error }, 409);
-				await db.update(s.lessons).set({ startsAt, endsAt }).where(eq(s.lessons.id, lesson.id));
-				return c.json({ id: lesson.id, startsAt: startsAt.toISOString() });
+				const result = await rescheduleLesson(db, lesson, date, startMin);
+				if (!result.ok) return c.json({ error: result.error }, result.status as 409);
+				return c.json({ id: lesson.id, startsAt: result.startsAt.toISOString() });
 			}
 		)
 
@@ -335,114 +212,33 @@ export function createApi(platform?: App.Platform | null) {
 			c.set('auth' as never, auth as never);
 			await next();
 		})
-		.get('/admin/overview', async (c) => {
-			const now = new Date();
-			const [allLessons, subs, teachers, outboxRows] = await Promise.all([
-				db
-					.select({ lesson: s.lessons, teacher: s.teachers })
-					.from(s.lessons)
-					.innerJoin(s.teachers, eq(s.lessons.teacherId, s.teachers.id))
-					.orderBy(asc(s.lessons.startsAt)),
-				db
-					.select({ sub: s.subscriptions, pkg: s.packages })
-					.from(s.subscriptions)
-					.innerJoin(s.packages, eq(s.subscriptions.packageId, s.packages.id))
-					.orderBy(desc(s.subscriptions.createdAt)),
-				db.select().from(s.teachers).where(eq(s.teachers.active, true)),
-				db.select().from(s.outbox).orderBy(desc(s.outbox.createdAt)).limit(30)
-			]);
-			const students = new Map<
-				string,
-				{ name: string; email: string; lessons: number; upcoming: number }
-			>();
-			for (const { lesson } of allLessons) {
-				const cur = students.get(lesson.studentEmail) ?? {
-					name: lesson.studentName,
-					email: lesson.studentEmail,
-					lessons: 0,
-					upcoming: 0
-				};
-				cur.lessons++;
-				if (lesson.status === 'booked' && lesson.startsAt > now) cur.upcoming++;
-				students.set(lesson.studentEmail, cur);
-			}
-			return c.json({
-				stats: {
-					teachers: teachers.length,
-					students: students.size,
-					upcoming: allLessons.filter(
-						(r) => r.lesson.status === 'booked' && r.lesson.startsAt >= now
-					).length,
-					completed: allLessons.filter((r) => r.lesson.status === 'completed').length,
-					trials: allLessons.filter((r) => r.lesson.isTrial).length,
-					activeSubscriptions: subs.filter((r) => r.sub.status === 'active').length
-				},
-				lessons: allLessons.map((r) => serializeLesson(r.lesson, r.teacher)),
-				students: [...students.values()],
-				subscriptions: subs.map((r) => ({
-					id: r.sub.id,
-					studentName: r.sub.studentName,
-					studentEmail: r.sub.studentEmail,
-					packageNameAr: r.pkg.nameAr,
-					packageNameEn: r.pkg.nameEn,
-					mode: r.pkg.mode,
-					priceEgp: r.pkg.priceEgp,
-					totalSessions: r.sub.totalSessions,
-					usedSessions: r.sub.usedSessions,
-					remaining: remainingSessions(r.sub.totalSessions, r.sub.usedSessions),
-					status: r.sub.status,
-					createdAt: r.sub.createdAt.toISOString()
-				})),
-				teachers: teachers.map(publicTeacher),
-				outbox: outboxRows.map((o) => ({
-					...o,
-					scheduledFor: o.scheduledFor.toISOString(),
-					createdAt: o.createdAt.toISOString()
-				}))
-			});
-		})
+		.get('/admin/overview', async (c) => c.json(await adminOverview(db)))
 		.patch(
 			'/admin/lessons/:id',
 			zValidator(
 				'json',
 				z.object({
 					status: z.enum(['booked', 'completed', 'cancelled', 'no_show']).optional(),
-					meetingLink: z.string().max(300).optional()
+					// Meeting links are rendered as hrefs: https only, fail closed.
+					meetingLink: z
+						.string()
+						.max(300)
+						.refine((v) => v === '' || v.startsWith('https://'), 'https_required')
+						.optional()
 				})
 			),
 			async (c) => {
-				const [lesson] = await db
-					.select()
-					.from(s.lessons)
-					.where(eq(s.lessons.id, c.req.param('id')))
-					.limit(1);
+				const lesson = await getLesson(db, c.req.param('id'));
 				if (!lesson) return c.json({ error: 'not_found' }, 404);
-				const body = c.req.valid('json');
-				const [updated] = await db
-					.update(s.lessons)
-					.set(body)
-					.where(eq(s.lessons.id, lesson.id))
-					.returning();
-				if (body.status === 'cancelled' && lesson.status === 'booked')
-					await refundLesson(db, lesson);
+				const updated = await adminUpdateLesson(db, lesson, c.req.valid('json'));
 				return c.json({ lesson: serializeLesson(updated) });
 			}
 		)
 		.get('/admin/availability', async (c) => {
 			const auth = c.get('auth' as never) as { user: { id: string } };
-			const [teacher] = await db
-				.select()
-				.from(s.teachers)
-				.where(eq(s.teachers.userId, auth.user.id))
-				.limit(1);
-			const target = teacher ?? (await db.select().from(s.teachers).limit(1))[0];
-			if (!target) return c.json({ error: 'no_teacher' }, 404);
-			const rows = await db
-				.select()
-				.from(s.availability)
-				.where(eq(s.availability.teacherId, target.id))
-				.orderBy(asc(s.availability.dayOfWeek));
-			return c.json({ teacher: publicTeacher(target), availability: rows });
+			const result = await getAvailability(db, auth.user.id);
+			if (!result) return c.json({ error: 'no_teacher' }, 404);
+			return c.json(result);
 		})
 		.put(
 			'/admin/availability',
@@ -459,28 +255,13 @@ export function createApi(platform?: App.Platform | null) {
 							})
 						)
 						.length(7)
+						.refine((days) => days.every((d) => d.endMin > d.startMin), 'invalid_window')
 				})
 			),
 			async (c) => {
 				const auth = c.get('auth' as never) as { user: { id: string } };
-				const [teacher] = await db
-					.select()
-					.from(s.teachers)
-					.where(eq(s.teachers.userId, auth.user.id))
-					.limit(1);
-				const target = teacher ?? (await db.select().from(s.teachers).limit(1))[0];
-				if (!target) return c.json({ error: 'no_teacher' }, 404);
-				for (const day of c.req.valid('json').days) {
-					await db
-						.update(s.availability)
-						.set({ startMin: day.startMin, endMin: day.endMin, isOpen: day.isOpen })
-						.where(
-							and(
-								eq(s.availability.teacherId, target.id),
-								eq(s.availability.dayOfWeek, day.dayOfWeek)
-							)
-						);
-				}
+				const ok = await putAvailability(db, auth.user.id, c.req.valid('json').days);
+				if (!ok) return c.json({ error: 'no_teacher' }, 404);
 				return c.json({ ok: true });
 			}
 		);

@@ -7,12 +7,12 @@
 	import Phone from '@lucide/svelte/icons/phone';
 	import Clock from '@lucide/svelte/icons/clock';
 	import Send from '@lucide/svelte/icons/send';
-	import Header from '#lib/components/Header.svelte';
-	import Footer from '#lib/components/Footer.svelte';
-	import { Input } from '#lib/components/ui/input/index.ts';
-	import { Label } from '#lib/components/ui/label/index.ts';
-	import { Textarea } from '#lib/components/ui/textarea/index.ts';
-	import { SITE } from '#lib/config.ts';
+	import Header from '#lib/features/layout/Header.svelte';
+	import Footer from '#lib/features/layout/Footer.svelte';
+	import { Input } from '#lib/ui/input/index.ts';
+	import { Label } from '#lib/ui/label/index.ts';
+	import { Textarea } from '#lib/ui/textarea/index.ts';
+	import { SITE } from '#lib/domain/catalog.ts';
 	import { i18n } from '#lib/i18n.svelte.ts';
 	import type { PageData } from './$types';
 	let { data }: { data: PageData } = $props();

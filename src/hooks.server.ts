@@ -8,11 +8,10 @@ import { ensureReady } from '#lib/server/bootstrap.ts';
 
 registerEnv(workerEnv as NoorEnv);
 
-// Security headers on every response. CSP ships report-only first so a
-// missed source (inline SvelteKit bootstrap, fonts, images) shows up in
-// violation reports instead of breaking the live site; promote it to
-// Content-Security-Policy once reports stay clean.
-const CSP_REPORT_ONLY = [
+// Security headers on every response. CSP is enforced (fail closed):
+// 'unsafe-inline' covers the SvelteKit bootstrap + locale script, fonts and
+// images are self-hosted, and nothing loads from a third-party origin.
+const CSP = [
 	"default-src 'self'",
 	"script-src 'self' 'unsafe-inline'",
 	"style-src 'self' 'unsafe-inline'",
@@ -33,7 +32,7 @@ function withSecurityHeaders(response: Response): Response {
 	headers.set('X-Frame-Options', 'DENY');
 	headers.set('Permissions-Policy', 'camera=(), microphone=(), geolocation=()');
 	headers.set('Cross-Origin-Opener-Policy', 'same-origin-allow-popups');
-	headers.set('Content-Security-Policy-Report-Only', CSP_REPORT_ONLY);
+	headers.set('Content-Security-Policy', CSP);
 	return new Response(response.body, {
 		status: response.status,
 		statusText: response.statusText,

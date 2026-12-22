@@ -1,14 +1,9 @@
 import type { PageServerLoad } from './$types';
-import { asc, eq } from 'drizzle-orm';
 import { getDb } from '#lib/server/db/index.ts';
-import * as s from '#lib/server/db/schema.ts';
-import { publicTeacher } from '#lib/server/domain.ts';
+import { listPackages, listTeachers } from '#lib/server/services/catalog.ts';
 
 export const load: PageServerLoad = async ({ platform }) => {
 	const db = getDb(platform);
-	const [teachers, packages] = await Promise.all([
-		db.select().from(s.teachers).where(eq(s.teachers.active, true)),
-		db.select().from(s.packages).where(eq(s.packages.active, true)).orderBy(asc(s.packages.sort))
-	]);
-	return { teachers: teachers.map(publicTeacher), packages };
+	const [teachers, packages] = await Promise.all([listTeachers(db), listPackages(db)]);
+	return { teachers, packages };
 };

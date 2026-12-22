@@ -13,12 +13,12 @@
 	import Users from '@lucide/svelte/icons/users';
 	import MessageCircle from '@lucide/svelte/icons/message-circle';
 	import ArrowLeft from '@lucide/svelte/icons/arrow-left';
-	import Header from '#lib/components/Header.svelte';
-	import Footer from '#lib/components/Footer.svelte';
-	import TeacherCard from '#lib/components/TeacherCard.svelte';
-	import PackageCard from '#lib/components/PackageCard.svelte';
-	import { Button } from '#lib/components/ui/button/index.ts';
-	import { SITE, TRACKS } from '#lib/config.ts';
+	import Header from '#lib/features/layout/Header.svelte';
+	import Footer from '#lib/features/layout/Footer.svelte';
+	import TeacherCard from '#lib/features/teachers/TeacherCard.svelte';
+	import PackageCard from '#lib/features/packages/PackageCard.svelte';
+	import { Button } from '#lib/ui/button/index.ts';
+	import { SITE, TRACKS } from '#lib/domain/catalog.ts';
 	import { i18n } from '#lib/i18n.svelte.ts';
 	import type { PageData } from './$types';
 

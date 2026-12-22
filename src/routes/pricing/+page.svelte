@@ -3,10 +3,10 @@
 	import Crown from '@lucide/svelte/icons/crown';
 	import Check from '@lucide/svelte/icons/check';
 	import ChevronDown from '@lucide/svelte/icons/chevron-down';
-	import Header from '#lib/components/Header.svelte';
-	import Footer from '#lib/components/Footer.svelte';
+	import Header from '#lib/features/layout/Header.svelte';
+	import Footer from '#lib/features/layout/Footer.svelte';
 	import { i18n } from '#lib/i18n.svelte.ts';
-	import { FAQS } from '#lib/config.ts';
+	import { FAQS } from '#lib/domain/catalog.ts';
 	import type { PageData } from './$types';
 	let { data }: { data: PageData } = $props();
 	let mode = $state<'individual' | 'group'>('individual');

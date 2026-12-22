@@ -4,7 +4,7 @@
 	import Users from '@lucide/svelte/icons/users';
 	import Clock from '@lucide/svelte/icons/clock';
 	import Wallet from '@lucide/svelte/icons/wallet';
-	import DashShell from '#lib/components/DashShell.svelte';
+	import DashShell from '#lib/features/layout/DashShell.svelte';
 	import type { LayoutData } from './$types';
 	import type { Snippet } from 'svelte';
 	let { data, children }: { data: LayoutData; children: Snippet } = $props();

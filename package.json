@@ -24,8 +24,10 @@
 		"prepare": "vp config && svelte-kit sync || echo ''",
 		"lint": "vp lint",
 		"fmt": "vp fmt",
+		"format": "vp fmt",
 		"test:e2e": "playwright test",
-		"bundle": "node scripts/bundle-report.mjs"
+		"bundle": "node scripts/bundle-report.mjs",
+		"check:arch": "node scripts/check-architecture.mjs"
 	},
 	"dependencies": {
 		"@fontsource-variable/cairo": "^5.3.1",
@@ -38,8 +40,9 @@
 		"@tanstack/svelte-form": "^1.33.6",
 		"@tanstack/svelte-query": "^6.4.12",
 		"@tanstack/svelte-table": "^9.3.2",
+		"@ui-sdk/core": "0.1.0-beta.26",
+		"@ui-sdk/svelte": "0.1.0-beta.26",
 		"better-auth": "^1.7.31",
-		"bits-ui": "^2.24.3",
 		"clsx": "^2.1.1",
 		"drizzle-orm": "^0.45.4",
 		"hono": "^5.0.3",

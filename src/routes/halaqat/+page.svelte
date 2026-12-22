@@ -6,8 +6,8 @@
 	import Users from '@lucide/svelte/icons/users';
 	import Clock from '@lucide/svelte/icons/clock';
 	import Check from '@lucide/svelte/icons/check';
-	import Header from '#lib/components/Header.svelte';
-	import Footer from '#lib/components/Footer.svelte';
+	import Header from '#lib/features/layout/Header.svelte';
+	import Footer from '#lib/features/layout/Footer.svelte';
 	import { i18n } from '#lib/i18n.svelte.ts';
 	import type { PageData } from './$types';
 	let { data }: { data: PageData } = $props();

@@ -1,22 +1,20 @@
 import { eq, ne } from 'drizzle-orm';
 import type { Db } from './db';
 import * as s from './db/schema';
-import { addDays, localDateStr, zonedToUtc } from '#lib/shared/slots.ts';
-import { SITE } from '#lib/config.ts';
+import { addDays, localDateStr, zonedToUtc } from '#lib/domain/slots.ts';
+import { PACKAGES, SITE, TEACHER } from '#lib/domain/catalog.ts';
 
 export const DEMO_STUDENT_EMAIL = 'demo@noor.app';
 export const DEMO_TEACHER_EMAIL = 'teacher@noor.app';
 export const DEMO_PASSWORD = 'demo1234';
 
+// Single source of truth: teacher + EGP prices live in domain/catalog.ts;
+// the seed only adds DB/demo fields (rating, hours, legacy priceUsd=0).
 const TEACHERS = [
 	{
-		slug: 'mohamed-elkoumi',
-		nameAr: 'الشيخ محمد الكومي',
-		nameEn: 'Sheikh Mohamed El-Koumi',
-		titleAr: 'خريج كلية التربية بتفهنا الأشراف، جامعة الأزهر',
-		titleEn: 'Graduate of the Faculty of Education in Tafahna Al-Ashraf, Al-Azhar University',
+		...TEACHER,
 		tracks: ['hifz', 'tajweed', 'qaida', 'arabic'],
-		languages: ['ar', 'en'],
+		languages: [...TEACHER.languages],
 		rating: 4.9,
 		reviewsCount: 132,
 		yearsExp: 9,
@@ -27,94 +25,11 @@ const TEACHERS = [
 		bioAr:
 			'أنا الشيخ محمد الكومي، خريج كلية التربية بتفهنا الأشراف، جامعة الأزهر. أتابع كل طالب بنفسي: خطة ورد يومية واضحة، تسميع وتصحيح تلاوة أثناء القراءة، ومراجعة أسبوعية حتى يثبت الحفظ ويحسن الأداء.',
 		bioEn:
-			'I am Sheikh Mohamed El-Koumi, a graduate of the Faculty of Education in Tafahna Al-Ashraf, Al-Azhar University. I follow every student personally: a clear daily wird plan, recitation correction as you read, and weekly revision until memorization sticks.',
-		availabilityAr: 'السبت–الخميس · ٩ص–٩م',
-		availabilityEn: 'Sat–Thu · 9am–9pm'
+			'I am Sheikh Mohamed El-Koumi, a graduate of the Faculty of Education in Tafahna Al-Ashraf, Al-Azhar University. I follow every student personally: a clear daily wird plan, recitation correction as you read, and weekly revision until memorization sticks.'
 	}
 ];
 
-const PACKAGES = [
-	{
-		slug: 'ind-4',
-		nameAr: 'الأساسية',
-		nameEn: 'Starter',
-		mode: 'individual',
-		sessions: 4,
-		priceUsd: 0,
-		priceEgp: 300,
-		popular: false
-	},
-	{
-		slug: 'ind-8',
-		nameAr: 'المنتظمة',
-		nameEn: 'Regular',
-		mode: 'individual',
-		sessions: 8,
-		priceUsd: 0,
-		priceEgp: 550,
-		popular: true
-	},
-	{
-		slug: 'ind-12',
-		nameAr: 'المكثفة',
-		nameEn: 'Intensive',
-		mode: 'individual',
-		sessions: 12,
-		priceUsd: 0,
-		priceEgp: 750,
-		popular: false
-	},
-	{
-		slug: 'ind-20',
-		nameAr: 'رحلة الحفظ',
-		nameEn: 'Hifz Journey',
-		mode: 'individual',
-		sessions: 20,
-		priceUsd: 0,
-		priceEgp: 1100,
-		popular: false
-	},
-	{
-		slug: 'grp-4',
-		nameAr: 'جماعية أساسية',
-		nameEn: 'Group Starter',
-		mode: 'group',
-		sessions: 4,
-		priceUsd: 0,
-		priceEgp: 150,
-		popular: false
-	},
-	{
-		slug: 'grp-8',
-		nameAr: 'جماعية منتظمة',
-		nameEn: 'Group Regular',
-		mode: 'group',
-		sessions: 8,
-		priceUsd: 0,
-		priceEgp: 275,
-		popular: true
-	},
-	{
-		slug: 'grp-12',
-		nameAr: 'جماعية مكثفة',
-		nameEn: 'Group Intensive',
-		mode: 'group',
-		sessions: 12,
-		priceUsd: 0,
-		priceEgp: 375,
-		popular: false
-	},
-	{
-		slug: 'grp-20',
-		nameAr: 'جماعية رحلة الحفظ',
-		nameEn: 'Group Hifz Journey',
-		mode: 'group',
-		sessions: 20,
-		priceUsd: 0,
-		priceEgp: 550,
-		popular: false
-	}
-];
+const SEED_PACKAGES = PACKAGES.map((p) => ({ ...p, priceUsd: 0 }));
 
 let refCounter = 1000;
 const ref = () => `NUR-${(refCounter++).toString(36).toUpperCase().padStart(4, '0')}`;
@@ -192,7 +107,7 @@ export async function seedDemo(db: Db, studentId: string, teacherUserId: string)
 
 	const pkgRows: Record<string, string> = {};
 	const existingPkgs = await db.select().from(s.packages);
-	for (const [i, p] of PACKAGES.entries()) {
+	for (const [i, p] of SEED_PACKAGES.entries()) {
 		const found = existingPkgs.find((x) => x.slug === p.slug);
 		if (found) {
 			await db

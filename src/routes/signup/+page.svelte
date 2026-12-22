@@ -6,10 +6,10 @@
 	import BookOpenCheck from '@lucide/svelte/icons/book-open-check';
 	import Flame from '@lucide/svelte/icons/flame';
 	import RotateCcw from '@lucide/svelte/icons/rotate-ccw';
-	import Logo from '#lib/components/Logo.svelte';
-	import LocaleToggle from '#lib/components/LocaleToggle.svelte';
-	import { Input } from '#lib/components/ui/input/index.ts';
-	import { Label } from '#lib/components/ui/label/index.ts';
+	import Logo from '#lib/features/layout/Logo.svelte';
+	import LocaleToggle from '#lib/features/layout/LocaleToggle.svelte';
+	import { Input } from '#lib/ui/input/index.ts';
+	import { Label } from '#lib/ui/label/index.ts';
 	import { signUp } from '#lib/auth-client.ts';
 	import { i18n } from '#lib/i18n.svelte.ts';
 

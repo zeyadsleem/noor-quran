@@ -6,10 +6,10 @@
 	import Flame from '@lucide/svelte/icons/flame';
 	import RotateCcw from '@lucide/svelte/icons/rotate-ccw';
 	import Sunrise from '@lucide/svelte/icons/sunrise';
-	import LessonCard from '#lib/components/LessonCard.svelte';
-	import { Button } from '#lib/components/ui/button/index.ts';
-	import { Badge } from '#lib/components/ui/badge/index.ts';
-	import { usagePercent, progressPercent } from '#lib/shared/booking.ts';
+	import LessonCard from '#lib/features/lessons/LessonCard.svelte';
+	import { Button } from '#lib/ui/button/index.ts';
+	import { Badge } from '#lib/ui/badge/index.ts';
+	import { usagePercent, progressPercent } from '#lib/domain/booking.ts';
 	import { i18n } from '#lib/i18n.svelte.ts';
 	import type { PageData } from './$types';
 	let { data }: { data: PageData } = $props();

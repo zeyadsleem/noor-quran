@@ -12,7 +12,7 @@
  * fallback. Browsers without WebMCP simply skip registration.
  */
 import type { WebMCP } from 'webmcp-types';
-import { FAQS, PACKAGES, SITE, TEACHER, TRACKS } from '#lib/config.ts';
+import { FAQS, PACKAGES, SITE, TEACHER, TRACKS } from '#lib/domain/catalog.ts';
 
 declare global {
 	interface Navigator {
@@ -193,7 +193,7 @@ export function createWebMcpTools(navigate: NavigateFn): WebMCP.ModelContextTool
 				hoursEn: SITE.hoursEn,
 				timezone: SITE.timezone,
 				contactPath: '/contact',
-				// The published details are still placeholders in config.ts;
+				// The published details are still placeholders in domain/catalog.ts;
 				// say so instead of presenting them as confirmed contacts.
 				detailsArePlaceholders:
 					SITE.email.endsWith('.example') || SITE.whatsappLink.includes('000000000')

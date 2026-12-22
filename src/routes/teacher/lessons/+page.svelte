@@ -1,5 +1,5 @@
 <script lang="ts">
-	import AdminLessonCard from '#lib/components/AdminLessonCard.svelte';
+	import AdminLessonCard from '#lib/features/lessons/AdminLessonCard.svelte';
 	import { i18n } from '#lib/i18n.svelte.ts';
 	import type { PageData } from './$types';
 	let { data }: { data: PageData } = $props();

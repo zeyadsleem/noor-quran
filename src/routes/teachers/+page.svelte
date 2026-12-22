@@ -1,8 +1,8 @@
 <script lang="ts">
-	import Header from '#lib/components/Header.svelte';
-	import Footer from '#lib/components/Footer.svelte';
-	import TeacherCard from '#lib/components/TeacherCard.svelte';
-	import { Button } from '#lib/components/ui/button/index.ts';
+	import Header from '#lib/features/layout/Header.svelte';
+	import Footer from '#lib/features/layout/Footer.svelte';
+	import TeacherCard from '#lib/features/teachers/TeacherCard.svelte';
+	import { Button } from '#lib/ui/button/index.ts';
 	import { i18n } from '#lib/i18n.svelte.ts';
 	import type { PageData } from './$types';
 

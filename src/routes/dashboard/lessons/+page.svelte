@@ -1,6 +1,6 @@
 <script lang="ts">
 	import CalendarPlus from '@lucide/svelte/icons/calendar-plus';
-	import LessonCard from '#lib/components/LessonCard.svelte';
+	import LessonCard from '#lib/features/lessons/LessonCard.svelte';
 	import { i18n } from '#lib/i18n.svelte.ts';
 	import type { PageData } from './$types';
 	let { data }: { data: PageData } = $props();

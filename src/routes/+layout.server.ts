@@ -1,6 +1,6 @@
 import type { LayoutServerLoad } from './$types';
 import { getDb } from '#lib/server/db/index.ts';
-import { getProfile } from '#lib/server/domain.ts';
+import { getProfile } from '#lib/server/services/profile.ts';
 
 export const load: LayoutServerLoad = async ({ locals, platform, cookies }) => {
 	let role: string | null = null;

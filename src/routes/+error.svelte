@@ -1,8 +1,8 @@
 <script lang="ts">
 	import { page } from '$app/state';
 	import Compass from '@lucide/svelte/icons/compass';
-	import Logo from '#lib/components/Logo.svelte';
-	import { Button } from '#lib/components/ui/button/index.ts';
+	import Logo from '#lib/features/layout/Logo.svelte';
+	import { Button } from '#lib/ui/button/index.ts';
 	import { i18n } from '#lib/i18n.svelte.ts';
 </script>
 

@@ -3,7 +3,7 @@
 	import CalendarDays from '@lucide/svelte/icons/calendar-days';
 	import TrendingUp from '@lucide/svelte/icons/trending-up';
 	import CalendarPlus from '@lucide/svelte/icons/calendar-plus';
-	import DashShell from '#lib/components/DashShell.svelte';
+	import DashShell from '#lib/features/layout/DashShell.svelte';
 	import type { LayoutData } from './$types';
 	import type { Snippet } from 'svelte';
 	let { data, children }: { data: LayoutData; children: Snippet } = $props();

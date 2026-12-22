@@ -22,7 +22,7 @@ simulated reminders outbox.
 | Layer       | Choice                                                                                                                                                                                                          |
 | ----------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | Framework   | SvelteKit 3 / Svelte 5 (runes)                                                                                                                                                                                  |
-| Styling     | Tailwind CSS v4, shadcn-svelte / Bits UI owned components, Lucide icons                                                                                                                                         |
+| Styling     | Tailwind CSS v4, UI SDK (@ui-sdk/svelte) wrappers in src/lib/ui, features in src/lib/features, Lucide icons                                                                                                                                         |
 | Fonts       | Self-hosted via Fontsource (no Google Fonts): Cairo Variable headings, Tajawal Arabic body, Inter Variable Latin, Amiri ayah quotes; swap + metric-matched fallbacks + preloaded Arabic subsets, CLS 0 measured |
 | API         | Hono typed routes + Zod validation, mounted at `/api/*`                                                                                                                                                         |
 | Auth        | Better Auth (email + password)                                                                                                                                                                                  |
@@ -92,7 +92,7 @@ returned on cancellation before class; completion/no-show keeps it consumed.
 ## Configuration
 
 - **Contact details** (WhatsApp/email/phone placeholders): one editable place —
-  `src/lib/config.ts` (`SITE`), used by the contact page, footer and buttons.
+  `src/lib/domain/catalog.ts` (`SITE`, teacher, EGP prices — single source), used by the contact page, footer and buttons.
 - **Env**: see `.env.example` (`BETTER_AUTH_SECRET`, `BETTER_AUTH_URL`,
   `SEED_DEMO`, `DATABASE_URL`, optional reminder provider keys).
 - **Reminders** are written to an outbox table with `simulated` status and are

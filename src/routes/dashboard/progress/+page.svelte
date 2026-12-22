@@ -13,11 +13,11 @@
 	import RotateCcw from '@lucide/svelte/icons/rotate-ccw';
 	import Sunrise from '@lucide/svelte/icons/sunrise';
 	import Target from '@lucide/svelte/icons/target';
-	import { Button } from '#lib/components/ui/button/index.ts';
-	import { Input } from '#lib/components/ui/input/index.ts';
-	import { Label } from '#lib/components/ui/label/index.ts';
-	import { Badge } from '#lib/components/ui/badge/index.ts';
-	import { progressPercent } from '#lib/shared/booking.ts';
+	import { Button } from '#lib/ui/button/index.ts';
+	import { Input } from '#lib/ui/input/index.ts';
+	import { Label } from '#lib/ui/label/index.ts';
+	import { Badge } from '#lib/ui/badge/index.ts';
+	import { progressPercent } from '#lib/domain/booking.ts';
 	import { i18n } from '#lib/i18n.svelte.ts';
 	import type { PageData } from './$types';
 	let { data }: { data: PageData } = $props();

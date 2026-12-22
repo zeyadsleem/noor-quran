@@ -17,7 +17,7 @@ import {
 	progressPercent,
 	type WorkingWindow,
 	type ExistingLesson
-} from '../src/lib/shared/booking';
+} from '../src/lib/domain/booking';
 
 const windows: WorkingWindow[] = [0, 1, 2, 3, 4, 5, 6].map((day) => ({
 	dayOfWeek: day,

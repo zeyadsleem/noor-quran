@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vite-plus/test';
 import { cn, initials, referenceCode, slugify } from '../src/lib/utils';
-import { fmtDateTime, money } from '../src/lib/shared/format';
+import { fmtDateTime, money } from '../src/lib/domain/format';
 
 describe('utils', () => {
 	it('cn merges conflicting tailwind classes', () => {

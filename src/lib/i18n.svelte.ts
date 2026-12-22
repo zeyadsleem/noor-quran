@@ -1,4 +1,4 @@
-import type { Locale } from '#lib/shared/format.ts';
+import type { Locale } from '#lib/domain/format.ts';
 
 const dict = {
 	ar: {

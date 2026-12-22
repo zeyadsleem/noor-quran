@@ -1,9 +1,9 @@
 <script lang="ts">
 	import BellRing from '@lucide/svelte/icons/bell-ring';
 	import Wallet from '@lucide/svelte/icons/wallet';
-	import { Badge } from '#lib/components/ui/badge/index.ts';
-	import { fmtDateTime } from '#lib/shared/format.ts';
-	import { usagePercent } from '#lib/shared/booking.ts';
+	import { Badge } from '#lib/ui/badge/index.ts';
+	import { fmtDateTime } from '#lib/domain/format.ts';
+	import { usagePercent } from '#lib/domain/booking.ts';
 	import { i18n } from '#lib/i18n.svelte.ts';
 	import type { PageData } from './$types';
 	let { data }: { data: PageData } = $props();

@@ -4,8 +4,8 @@
 	import GraduationCap from '@lucide/svelte/icons/graduation-cap';
 	import Users from '@lucide/svelte/icons/users';
 	import Wallet from '@lucide/svelte/icons/wallet';
-	import AdminLessonCard from '#lib/components/AdminLessonCard.svelte';
-	import { localDateStr } from '#lib/shared/slots.ts';
+	import AdminLessonCard from '#lib/features/lessons/AdminLessonCard.svelte';
+	import { localDateStr } from '#lib/domain/slots.ts';
 	import { i18n } from '#lib/i18n.svelte.ts';
 	import type { PageData } from './$types';
 	let { data }: { data: PageData } = $props();

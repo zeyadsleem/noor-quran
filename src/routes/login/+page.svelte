@@ -11,11 +11,11 @@
 	import Flame from '@lucide/svelte/icons/flame';
 	import RotateCcw from '@lucide/svelte/icons/rotate-ccw';
 	import User from '@lucide/svelte/icons/user';
-	import Logo from '#lib/components/Logo.svelte';
-	import LocaleToggle from '#lib/components/LocaleToggle.svelte';
-	import { Button } from '#lib/components/ui/button/index.ts';
-	import { Input } from '#lib/components/ui/input/index.ts';
-	import { Label } from '#lib/components/ui/label/index.ts';
+	import Logo from '#lib/features/layout/Logo.svelte';
+	import LocaleToggle from '#lib/features/layout/LocaleToggle.svelte';
+	import { Button } from '#lib/ui/button/index.ts';
+	import { Input } from '#lib/ui/input/index.ts';
+	import { Label } from '#lib/ui/label/index.ts';
 	import { signIn } from '#lib/auth-client.ts';
 	import { i18n } from '#lib/i18n.svelte.ts';
 

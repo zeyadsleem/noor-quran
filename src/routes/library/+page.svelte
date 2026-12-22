@@ -5,9 +5,9 @@
 	import Sprout from '@lucide/svelte/icons/sprout';
 	import Layers from '@lucide/svelte/icons/layers';
 	import Check from '@lucide/svelte/icons/check';
-	import Header from '#lib/components/Header.svelte';
-	import Footer from '#lib/components/Footer.svelte';
-	import { TRACKS } from '#lib/config.ts';
+	import Header from '#lib/features/layout/Header.svelte';
+	import Footer from '#lib/features/layout/Footer.svelte';
+	import { TRACKS } from '#lib/domain/catalog.ts';
 	import { i18n } from '#lib/i18n.svelte.ts';
 	import type { PageData } from './$types';
 	let { data }: { data: PageData } = $props();

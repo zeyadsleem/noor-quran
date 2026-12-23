@@ -22,7 +22,7 @@
 	import type { PageData } from './$types';
 	let { data }: { data: PageData } = $props();
 	import { rpc } from '#lib/rpc/client.ts';
-	import { BarChart } from 'layerchart';
+	import { onMount, type Component } from 'svelte';
 
 	const SURAHS = [
 		{ n: 1, ar: 'الفاتحة', en: 'Al-Fatiha', ayahs: 7 }, { n: 36, ar: 'يس', en: 'Ya-Sin', ayahs: 83 },
@@ -95,6 +95,13 @@
 		};
 	}));
 	const weekMax = $derived(Math.max(1, ...week.map((d) => d.classes)));
+
+	// LayerChart loads lazily after mount (below-the-fold chart); the sr-only
+	// data list below keeps the numbers available before/without it.
+	let WeeklyReportChart = $state<Component<{ week: typeof week; weekMax: number }> | null>(null);
+	onMount(async () => {
+		WeeklyReportChart = (await import('#lib/features/lessons/WeeklyReportChart.svelte')).default;
+	});
 
 	/* Surah -> juz it starts in (juz start surahs; ayah-1 starts marked). */
 	const JUZ_STARTS = [1,2,2,3,4,4,5,6,7,8,9,11,12,15,17,18,21,23,25,27,29,33,36,39,41,46,51,58,67,78];
@@ -292,20 +299,9 @@
 		role="img"
 		aria-label={i18n.pick('رسم بياني للحصص المكتملة كل يوم في آخر سبعة أيام', 'Bar chart of completed classes per day over the last seven days')}
 	>
-		<BarChart
-			data={week}
-			x="label"
-			y="classes"
-			yDomain={[0, weekMax]}
-			series={[
-				{
-					key: 'classes',
-					label: i18n.pick('حصص مكتملة', 'Completed classes'),
-					color: 'var(--gold)'
-				}
-			]}
-			padding={{ left: 28, right: 12, top: 12, bottom: 28 }}
-		/>
+		{#if WeeklyReportChart}
+			<WeeklyReportChart {week} {weekMax} />
+		{/if}
 	</div>
 	<ul class="sr-only">
 		{#each week as d}

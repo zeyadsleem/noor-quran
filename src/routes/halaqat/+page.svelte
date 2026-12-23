@@ -1,5 +1,6 @@
 <script lang="ts">
 	import Video from '@lucide/svelte/icons/video';
+	import Seo from '#lib/features/layout/Seo.svelte';
 	import Mic from '@lucide/svelte/icons/mic';
 	import Ear from '@lucide/svelte/icons/ear';
 	import CalendarCheck from '@lucide/svelte/icons/calendar-check';
@@ -49,7 +50,13 @@
 
 </script>
 
-<svelte:head><title>{i18n.pick('الحلقات المباشرة | نور', 'Live halaqat | Noor')}</title></svelte:head>
+<Seo
+	path="/halaqat"
+	titleAr="الحلقات المباشرة | نور"
+	titleEn="Live halaqat | Noor"
+	descriptionAr="حلقات قرآن جماعية مباشرة صغيرة حتى ٦ طلاب في مستوى متقارب، بجدول أسبوعي وباقات شهرية بالجنيه المصري تبدأ من 150 ج.م."
+	descriptionEn="Small live group Quran halaqat of up to 6 students at a similar level, on a weekly schedule with monthly packages in Egyptian pounds from 150 EGP."
+/>
 <Header user={data.user} role={data.role} />
 
 <main>

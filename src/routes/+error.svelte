@@ -1,10 +1,20 @@
 <script lang="ts">
 	import { page } from '$app/state';
+	import Seo from '#lib/features/layout/Seo.svelte';
 	import Compass from '@lucide/svelte/icons/compass';
 	import Logo from '#lib/features/layout/Logo.svelte';
 	import { Button } from '#lib/ui/button/index.ts';
 	import { i18n } from '#lib/i18n.svelte.ts';
 </script>
+
+<Seo
+	path="/"
+	titleAr="الصفحة غير موجودة | نور"
+	titleEn="Page not found | Noor"
+	descriptionAr="هذه الصفحة غير موجودة في نور."
+	descriptionEn="This page does not exist on Noor."
+	noindex
+/>
 
 <main class="mesh-bg flex min-h-dvh flex-col px-4 py-6">
 	<Logo />

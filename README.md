@@ -24,10 +24,12 @@ simulated reminders outbox.
 | Framework   | SvelteKit 3 / Svelte 5 (runes)                                                                                                                                                                                  |
 | Styling     | Tailwind CSS v4, UI SDK (@ui-sdk/svelte) wrappers in src/lib/ui, features in src/lib/features, Lucide icons                                                                                                     |
 | Fonts       | Self-hosted via Fontsource (no Google Fonts): Cairo Variable headings, Tajawal Arabic body, Inter Variable Latin, Amiri ayah quotes; swap + metric-matched fallbacks + preloaded Arabic subsets, CLS 0 measured |
-| API         | Hono typed routes + Zod validation, mounted at `/api/*`                                                                                                                                                         |
+| API         | oRPC contract-first (`src/lib/rpc/contract.ts`, typed client in `src/lib/rpc/client.ts`) implemented in `src/lib/server/rpc.ts` and mounted under Hono at `/api/rpc/*`; legacy REST routes under `/api/*` are a thin Hono adapter calling the same procedures with the same Zod schemas |
 | Auth        | Better Auth (email + password)                                                                                                                                                                                  |
 | Data        | Drizzle ORM + Cloudflare D1 (libSQL file locally, same schema)                                                                                                                                                  |
-| Client data | TanStack Query / Table / Form                                                                                                                                                                                   |
+| Client data | TanStack Query / Table / Form / Virtual (teacher all-classes list)                                                                                                                                              |
+| Charts      | LayerChart `BarChart` (student weekly report on `/dashboard/progress`)                                                                                                                                          |
+| SEO         | svelte-meta-tags (title/description/canonical/robots/OG/Twitter per page via `src/lib/features/layout/Seo.svelte` + `src/lib/seo.ts`), JSON-LD graph from the domain catalog (organization, Sheikh Mohamed, EGP course offers, FAQ; placeholder contacts never published), `super-sitemap` at `/sitemap.xml`, `static/robots.txt` (private areas disallowed + noindexed) |
 | Infra       | Alchemy v2 (`alchemy.run.ts`, local state) on Cloudflare free tier                                                                                                                                              |
 | Tests       | Vitest (slot generation, overlap/group capacity, package balance)                                                                                                                                               |
 
@@ -75,11 +77,14 @@ bun run screenshots    # screenshots + mobile layout audit (dev server must run)
 - `/dashboard`, `/dashboard/lessons`, `/dashboard/progress` (student)
 - `/teacher`, `/teacher/lessons`, `/teacher/students`, `/teacher/schedule`,
   `/teacher/packages` (teacher/admin, incl. reminders outbox)
-- API: `GET /api/health|teachers|packages|availability` (teachers returns the single sheikh), `POST /api/bookings`
-  (201 + reference, 409 `slot_taken`/`group_full`), `POST /api/contact`,
+- API: typed oRPC at `/api/rpc/*` (contract in `src/lib/rpc/contract.ts`; the browser
+  client uses it for every call — no ad-hoc fetch). Legacy REST mirrors it:
+  `GET /api/health|teachers|packages|availability` (teachers returns the single sheikh),
+  `POST /api/bookings` (201 + reference, 409 `slot_taken`/`group_full`), `POST /api/contact`,
   `GET /api/me`, `POST /api/me/progress`, `PATCH /api/lessons/:id/cancel|reschedule`,
   `GET /api/admin/overview`, `PATCH /api/admin/lessons/:id`,
-  `GET|PUT /api/admin/availability`
+  `GET|PUT /api/admin/availability`. Admin procedures enforce teacher/admin RBAC server-side.
+- SEO: `/sitemap.xml` (super-sitemap, public routes only) and `/robots.txt`.
 
 ## Pricing model
 

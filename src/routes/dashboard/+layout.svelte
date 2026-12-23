@@ -1,4 +1,5 @@
 <script lang="ts">
+	import { MetaTags } from 'svelte-meta-tags';
 	import LayoutDashboard from '@lucide/svelte/icons/layout-dashboard';
 	import CalendarDays from '@lucide/svelte/icons/calendar-days';
 	import TrendingUp from '@lucide/svelte/icons/trending-up';
@@ -14,6 +15,9 @@
 		{ href: '/book', labelAr: 'احجز حصة', labelEn: 'Book', icon: CalendarPlus }
 	];
 </script>
+
+<!-- Private area: never indexed (also disallowed in robots.txt). -->
+<MetaTags robots="noindex, nofollow" />
 
 <DashShell titleAr="لوحة الطالب" titleEn="Student dashboard" {nav} userName={data.user?.name ?? ''}>
 	{@render children()}

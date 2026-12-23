@@ -1,5 +1,6 @@
 <script lang="ts">
 	import BookOpen from '@lucide/svelte/icons/book-open';
+	import Seo from '#lib/features/layout/Seo.svelte';
 	import BookMarked from '@lucide/svelte/icons/book-marked';
 	import ScrollText from '@lucide/svelte/icons/scroll-text';
 	import Sprout from '@lucide/svelte/icons/sprout';
@@ -65,7 +66,13 @@
 	];
 </script>
 
-<svelte:head><title>{i18n.pick('المكتبة والمسارات | نور', 'Library & tracks | Noor')}</title></svelte:head>
+<Seo
+	path="/library"
+	titleAr="المكتبة والمسارات | نور"
+	titleEn="Library & tracks | Noor"
+	descriptionAr="أربعة مسارات ومكتبة مرتبة في مستويات متدرجة: حفظ، تلاوة وتجويد، قاعدة نورانية، وعربي لغير الناطقين، من التأسيس إلى إتقان التلاوة."
+	descriptionEn="Four tracks and a library arranged in gradual levels: memorization, recitation and tajweed, Noorani Qaida, and Arabic for non-natives, from foundations to mastery."
+/>
 <Header user={data.user} role={data.role} />
 
 <main>

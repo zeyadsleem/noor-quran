@@ -1,5 +1,6 @@
 <script lang="ts">
 	import { createMutation, createQuery } from '@tanstack/svelte-query';
+	import Seo from '#lib/features/layout/Seo.svelte';
 	import { createForm } from '@tanstack/svelte-form';
 	import { z } from 'zod';
 	import { toast } from 'svelte-sonner';
@@ -24,11 +25,17 @@
 	import { initials } from '#lib/utils.ts';
 	import { i18n } from '#lib/i18n.svelte.ts';
 	import type { PageData } from './$types';
+	import { rpc } from '#lib/rpc/client.ts';
 
 	let { data }: { data: PageData } = $props();
 
 	const userTz = Intl.DateTimeFormat().resolvedOptions().timeZone || 'Africa/Cairo';
-	let track = $state(data.preset.track || 'hifz');
+	type Track = 'hifz' | 'tajweed' | 'qaida' | 'arabic';
+	let track = $state<Track>(
+		(['hifz', 'tajweed', 'qaida', 'arabic'] as const).includes(data.preset.track as Track)
+			? (data.preset.track as Track)
+			: 'hifz'
+	);
 	let teacherId = $state(data.teachers[0]?.id ?? 'any');
 	let mode = $state<'individual' | 'group'>(data.preset.mode === 'group' ? 'group' : 'individual');
 	let isTrial = $state(data.preset.trial);
@@ -53,25 +60,22 @@
 	type Slot = { startMin: number; label: string; startsAt: string; available: boolean; seatsLeft: number };
 	const slotsQuery = createQuery(() => ({
 		queryKey: ['noor-slots', teacherId, track, mode, date, isTrial],
-		queryFn: async (): Promise<Slot[]> => {
-			const qs = new URLSearchParams({ teacherId, track, mode, date, ...(isTrial ? { trial: '1' } : {}) });
-			const res = await fetch(`/api/availability?${qs}`);
-			if (!res.ok) throw new Error('availability failed');
-			return ((await res.json()) as { slots: Slot[] }).slots;
-		}
+		queryFn: async (): Promise<Slot[]> =>
+			(
+				await rpc.availability({
+					teacherId,
+					track,
+					mode,
+					date,
+					trial: isTrial
+				})
+			).slots
 	}));
 	const slots = $derived(slotsQuery.data ?? []);
 
 	const booking = createMutation(() => ({
-		mutationFn: async (payload: Record<string, unknown>) => {
-			const res = await fetch('/api/bookings', {
-				method: 'POST', headers: { 'content-type': 'application/json' },
-				body: JSON.stringify(payload)
-			});
-			const json = (await res.json().catch(() => ({}))) as { message?: string; referenceCode: string; startsAt: string; teacherNameAr: string; teacherNameEn: string; remainingSessions: number | null };
-			if (!res.ok) throw new Error(json.message ?? i18n.pick('تعذّر إتمام الحجز', 'Booking failed'));
-			return json;
-		},
+		mutationFn: async (payload: Parameters<typeof rpc.createBooking>[0]) =>
+			rpc.createBooking(payload),
 		onSuccess: (json) => {
 			success = json;
 			toast.success(i18n.pick('تم تأكيد حجزك', 'Your class is booked'));
@@ -126,7 +130,13 @@
 		`min-h-14 w-full cursor-pointer rounded-2xl border p-3.5 text-start transition ${active ? 'border-gold bg-sand/60 shadow-soft ring-2 ring-gold/40 dark:bg-gold/10' : 'bg-card hover:border-gold/60'}`;
 </script>
 
-<svelte:head><title>{i18n.pick('احجز حصة | نور', 'Book a class | Noor')}</title></svelte:head>
+<Seo
+	path="/book"
+	titleAr="احجز حصة | نور"
+	titleEn="Book a class | Noor"
+	descriptionAr="احجز حصة تجريبية مجانية أو باقة شهرية مع الشيخ محمد الكومي: اختر المسار والوقت المناسب بتوقيتك، واحصل على تأكيد فوري برقم الحجز."
+	descriptionEn="Book a free trial class or a monthly package with Sheikh Mohamed El-Koumi: pick your track and a time in your timezone, and get instant confirmation with a booking reference."
+/>
 <Header user={data.user} role={data.role} />
 
 <main class="pattern-star-light mx-auto w-full max-w-5xl px-4 pb-32 pt-6 sm:px-6 lg:pb-14">

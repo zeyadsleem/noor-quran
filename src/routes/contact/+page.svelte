@@ -1,5 +1,6 @@
 <script lang="ts">
 	import { createForm } from '@tanstack/svelte-form';
+	import Seo from '#lib/features/layout/Seo.svelte';
 	import { z } from 'zod';
 	import { toast } from 'svelte-sonner';
 	import Mail from '@lucide/svelte/icons/mail';
@@ -17,6 +18,7 @@
 	import type { PageData } from './$types';
 	let { data }: { data: PageData } = $props();
 	let sent = $state(false);
+	import { rpc } from '#lib/rpc/client.ts';
 
 	const form = createForm(() => ({
 		defaultValues: { name: '', email: '', phone: '', message: '' },
@@ -29,17 +31,24 @@
 			})
 		},
 		onSubmit: async ({ value }) => {
-			const res = await fetch('/api/contact', {
-				method: 'POST', headers: { 'content-type': 'application/json' },
-				body: JSON.stringify(value)
-			});
-			if (res.ok) { sent = true; toast.success(i18n.pick('وصلتنا رسالتك، سنرد قريبًا', 'Message received — we will reply soon')); }
-			else toast.error(i18n.pick('تعذّر الإرسال، حاول مرة أخرى', 'Could not send, try again'));
+			try {
+				await rpc.contact({ ...value, phone: value.phone || undefined });
+				sent = true;
+				toast.success(i18n.pick('وصلتنا رسالتك، سنرد قريبًا', 'Message received — we will reply soon'));
+			} catch {
+				toast.error(i18n.pick('تعذّر الإرسال، حاول مرة أخرى', 'Could not send, try again'));
+			}
 		}
 	}));
 </script>
 
-<svelte:head><title>{i18n.pick('تواصل معنا | نور', 'Contact | Noor')}</title></svelte:head>
+<Seo
+	path="/contact"
+	titleAr="تواصل معنا | نور"
+	titleEn="Contact | Noor"
+	descriptionAr="تواصل مع نور للاستفسار عن حصص تحفيظ القرآن الكريم أونلاين والباقات الفردية والجماعية والحصة التجريبية المجانية."
+	descriptionEn="Contact Noor about live online Quran memorization classes, 1-on-1 and group packages, and the free trial class."
+/>
 <Header user={data.user} role={data.role} />
 <main class="pattern-star-light mx-auto w-full max-w-6xl px-4 py-6 sm:px-6 sm:py-8">
 	<div class="panel-deep relative overflow-hidden rounded-[2rem] border border-gold/25 px-6 py-7 shadow-lift sm:px-8">

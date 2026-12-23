@@ -1,5 +1,6 @@
 <script lang="ts">
 	import Check from '@lucide/svelte/icons/check';
+	import Seo from '#lib/features/layout/Seo.svelte';
 	import Sunrise from '@lucide/svelte/icons/sunrise';
 	import Repeat from '@lucide/svelte/icons/repeat';
 	import Sprout from '@lucide/svelte/icons/sprout';
@@ -66,7 +67,13 @@
 	];
 </script>
 
-<svelte:head><title>{i18n.pick('خطة الحفظ | نور', 'Memorization plan | Noor')}</title></svelte:head>
+<Seo
+	path="/plan"
+	titleAr="خطة الحفظ | نور"
+	titleEn="Memorization plan | Noor"
+	descriptionAr="خطة حفظ متدرجة بورد يومي ومراجعة أسبوعية: مراحل الحفظ من جزء عمّ إلى الإتقان، وجدول ورد أسبوعي واضح مع الشيخ محمد الكومي."
+	descriptionEn="A gradual memorization plan with a daily wird and weekly revision: stages from Juz Amma to mastery, with a clear weekly schedule guided by Sheikh Mohamed El-Koumi."
+/>
 <Header user={data.user} role={data.role} />
 
 <main>

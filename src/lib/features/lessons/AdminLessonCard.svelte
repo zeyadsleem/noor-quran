@@ -9,20 +9,23 @@
 	import { Input } from '#lib/ui/input/index.ts';
 	import type { LessonDTO } from '#lib/types.ts';
 	import { i18n } from '#lib/i18n.svelte.ts';
+	import { rpc } from '#lib/rpc/client.ts';
 
 	let { lesson }: { lesson: LessonDTO } = $props();
 	let meetingLink = $state(lesson.meetingLink);
 	let busy = $state(false);
 
-	async function patch(body: Record<string, unknown>, msg: string) {
+	async function patch(
+		body: { status?: 'booked' | 'completed' | 'cancelled' | 'no_show'; meetingLink?: string },
+		msg: string
+	) {
 		busy = true;
 		try {
-			const res = await fetch(`/api/admin/lessons/${lesson.id}`, {
-				method: 'PATCH', headers: { 'content-type': 'application/json' }, body: JSON.stringify(body)
-			});
-			if (!res.ok) { toast.error(i18n.pick('تعذّر التحديث', 'Update failed')); return; }
+			await rpc.admin.updateLesson({ id: lesson.id, ...body });
 			toast.success(msg);
 			await invalidateAll();
+		} catch {
+			toast.error(i18n.pick('تعذّر التحديث', 'Update failed'));
 		} finally { busy = false; }
 	}
 </script>

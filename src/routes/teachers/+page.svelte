@@ -1,5 +1,6 @@
 <script lang="ts">
 	import Header from '#lib/features/layout/Header.svelte';
+	import Seo from '#lib/features/layout/Seo.svelte';
 	import Footer from '#lib/features/layout/Footer.svelte';
 	import TeacherCard from '#lib/features/teachers/TeacherCard.svelte';
 	import { Button } from '#lib/ui/button/index.ts';
@@ -10,7 +11,13 @@
 	const sheikh = $derived(data.teachers[0]);
 </script>
 
-<svelte:head><title>{i18n.pick('الشيخ محمد الكومي | نور', 'Sheikh Mohamed El-Koumi | Noor')}</title></svelte:head>
+<Seo
+	path="/teachers"
+	titleAr="الشيخ محمد الكومي | نور"
+	titleEn="Sheikh Mohamed El-Koumi | Noor"
+	descriptionAr="الشيخ محمد الكومي، خريج كلية التربية بتفهنا الأشراف، جامعة الأزهر، يتابع كل طالب بنفسه بخطة ورد يومية وتسميع وتصحيح تلاوة ومراجعة أسبوعية."
+	descriptionEn="Sheikh Mohamed El-Koumi, graduate of the Faculty of Education in Tafahna Al-Ashraf, Al-Azhar University, follows every student personally with a daily wird plan and weekly revision."
+/>
 <Header user={data.user} role={data.role} />
 <main class="pattern-star-light mx-auto w-full max-w-7xl px-4 py-6 sm:px-6 sm:py-8">
 	<div class="panel-deep relative overflow-hidden rounded-[2rem] border border-gold/25 shadow-lift">

@@ -1,5 +1,6 @@
 <script lang="ts">
 	import Check from '@lucide/svelte/icons/check';
+	import Seo from '#lib/features/layout/Seo.svelte';
 	import Header from '#lib/features/layout/Header.svelte';
 	import Footer from '#lib/features/layout/Footer.svelte';
 	import { i18n } from '#lib/i18n.svelte.ts';
@@ -18,7 +19,13 @@
 	];
 </script>
 
-<svelte:head><title>{i18n.pick('عن الشيخ محمد الكومي | نور', 'About Sheikh Mohamed El-Koumi | Noor')}</title></svelte:head>
+<Seo
+	path="/about"
+	titleAr="عن الشيخ محمد الكومي | نور"
+	titleEn="About Sheikh Mohamed El-Koumi | Noor"
+	descriptionAr="عن الشيخ محمد الكومي، خريج كلية التربية بتفهنا الأشراف، جامعة الأزهر، ومنهجه في تحفيظ القرآن الكريم وتصحيح التلاوة ومتابعة الطلاب."
+	descriptionEn="About Sheikh Mohamed El-Koumi, graduate of the Faculty of Education in Tafahna Al-Ashraf, Al-Azhar University, and his approach to Quran memorization and recitation correction."
+/>
 <Header user={data.user} role={data.role} />
 
 <main>

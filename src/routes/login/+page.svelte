@@ -1,5 +1,6 @@
 <script lang="ts">
 	import { goto } from '$app/navigation';
+	import Seo from '#lib/features/layout/Seo.svelte';
 	import { page } from '$app/state';
 	import { toast } from 'svelte-sonner';
 	import Eye from '@lucide/svelte/icons/eye';
@@ -18,6 +19,7 @@
 	import { Label } from '#lib/ui/label/index.ts';
 	import { signIn } from '#lib/auth-client.ts';
 	import { i18n } from '#lib/i18n.svelte.ts';
+	import { rpc } from '#lib/rpc/client.ts';
 
 	let email = $state(page.url.searchParams.get('demo') === 'teacher' ? 'teacher@noor.app' : page.url.searchParams.get('demo') ? 'demo@noor.app' : '');
 	let password = $state(page.url.searchParams.get('demo') ? 'demo1234' : '');
@@ -35,12 +37,19 @@
 				return;
 			}
 			toast.success(i18n.pick('أهلًا بعودتك إلى نور', 'Welcome back to Noor'));
-			const res = await fetch('/api/me').then((r) => r.json()).catch(() => null) as { profile?: { role?: string } } | null;
-			await goto(res?.profile?.role && res.profile.role !== 'student' ? '/teacher' : '/dashboard', { invalidateAll: true });
+			const me = await rpc.me({}).catch(() => null);
+			await goto(me?.profile.role && me.profile.role !== 'student' ? '/teacher' : '/dashboard', { invalidateAll: true });
 		} finally { loading = false; }
 	}
 </script>
-<svelte:head><title>{i18n.pick('تسجيل الدخول | نور', 'Sign in | Noor')}</title></svelte:head>
+<Seo
+	path="/login"
+	titleAr="تسجيل الدخول | نور"
+	titleEn="Sign in | Noor"
+	descriptionAr="تسجيل الدخول إلى حسابك في نور لمتابعة حصصك وتقدمك."
+	descriptionEn="Sign in to your Noor account to follow your classes and progress."
+	noindex
+/>
 <main class="pattern-star-light flex min-h-dvh flex-col px-4 py-6 sm:px-6">
 	<div class="mx-auto flex w-full max-w-5xl items-center justify-between">
 		<Logo /><LocaleToggle />

@@ -1,5 +1,6 @@
 <script lang="ts">
 	import BookOpen from '@lucide/svelte/icons/book-open';
+	import Seo from '#lib/features/layout/Seo.svelte';
 	import CalendarCheck from '@lucide/svelte/icons/calendar-check';
 	import Video from '@lucide/svelte/icons/video';
 	import TrendingUp from '@lucide/svelte/icons/trending-up';
@@ -70,7 +71,13 @@
 
 </script>
 
-<svelte:head><title>{i18n.pick('نور | تحفيظ القرآن الكريم أونلاين', 'Noor | Quran Memorization Online')}</title></svelte:head>
+<Seo
+	path="/"
+	titleAr="نور | تحفيظ القرآن الكريم أونلاين"
+	titleEn="Noor | Quran Memorization Online"
+	descriptionAr="تعلّم القرآن الكريم أونلاين مع الشيخ محمد الكومي: حفظ، تلاوة وتجويد، قاعدة نورانية، وعربي لغير الناطقين. حصص مباشرة فردية وجماعية وحصة تجريبية مجانية، بباقات شهرية بالجنيه المصري."
+	descriptionEn="Learn the Quran online with Sheikh Mohamed El-Koumi: memorization, recitation and tajweed, Noorani Qaida and Arabic for non-natives. Live 1-on-1 and group classes, a free trial, and monthly packages in Egyptian pounds."
+/>
 <Header user={data.user} role={data.role} />
 
 <main>

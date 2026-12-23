@@ -1,4 +1,5 @@
 <script lang="ts">
+	import { MetaTags } from 'svelte-meta-tags';
 	import LayoutDashboard from '@lucide/svelte/icons/layout-dashboard';
 	import CalendarDays from '@lucide/svelte/icons/calendar-days';
 	import Users from '@lucide/svelte/icons/users';
@@ -16,6 +17,9 @@
 		{ href: '/teacher/packages', labelAr: 'الباقات', labelEn: 'Packages', icon: Wallet }
 	];
 </script>
+
+<!-- Private area: never indexed (also disallowed in robots.txt). -->
+<MetaTags robots="noindex, nofollow" />
 
 <DashShell titleAr="لوحة المعلّم / الإدارة" titleEn="Teacher / admin panel" {nav} userName={data.user?.name ?? ''}>
 	{@render children()}

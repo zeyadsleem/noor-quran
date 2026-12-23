@@ -9,8 +9,19 @@ Architecture (enforced by `pnpm run check:arch` in CI):
   pages and WebMCP all read prices/teacher from here.
 - `src/lib/server/services/` — business + DB work; depends on domain + db.
 - `src/lib/server/db/` — Drizzle schema + client only.
-- `src/lib/server/api.ts` — top layer: HTTP, zod validation, auth only;
-  never touches the schema directly.
+- `src/lib/rpc/contract.ts` — shared oRPC contract (Zod in/out + defined
+  errors); `src/lib/rpc/client.ts` is the only browser API transport
+  (no ad-hoc fetch to /api/*). `src/lib/server/rpc.ts` implements the
+  contract (auth + teacher/admin RBAC server-side) over services.
+- `src/lib/server/api.ts` — top layer: Hono shell mounting oRPC at
+  `/api/rpc/*` plus legacy REST routes that validate with the contract
+  schemas and call the same procedures; never touches the schema directly.
+- SEO: `src/lib/seo.ts` (canonical origin, meta builder, JSON-LD from the
+  domain catalog — placeholder contacts never published) rendered via
+  svelte-meta-tags in `src/lib/features/layout/Seo.svelte`;
+  `/sitemap.xml` is super-sitemap (public routes only), `static/robots.txt`
+  disallows private areas (also noindexed). TanStack Virtual powers the
+  teacher all-classes list; LayerChart the student weekly report.
 - `src/lib/ui/` — UI SDK (`@ui-sdk/svelte` + `@ui-sdk/core`, exact
   0.1.0-beta.26) wrappers + `tokens.css` (single token source, light and
   fully customized dark; text pairs measured >= 4.5 contrast in CI).

@@ -1,5 +1,6 @@
 <script lang="ts">
 	import { goto } from '$app/navigation';
+	import Seo from '#lib/features/layout/Seo.svelte';
 	import { toast } from 'svelte-sonner';
 	import LoaderCircle from '@lucide/svelte/icons/loader-circle';
 	import UserPlus from '@lucide/svelte/icons/user-plus';
@@ -35,7 +36,14 @@
 		} finally { loading = false; }
 	}
 </script>
-<svelte:head><title>{i18n.pick('إنشاء حساب | نور', 'Create account | Noor')}</title></svelte:head>
+<Seo
+	path="/signup"
+	titleAr="إنشاء حساب | نور"
+	titleEn="Create account | Noor"
+	descriptionAr="أنشئ حسابك في نور واحجز حصتك التجريبية المجانية."
+	descriptionEn="Create your Noor account and book your free trial class."
+	noindex
+/>
 <main class="pattern-star-light flex min-h-dvh flex-col px-4 py-6 sm:px-6">
 	<div class="mx-auto flex w-full max-w-5xl items-center justify-between"><Logo /><LocaleToggle /></div>
 	<div class="mx-auto my-auto w-full max-w-5xl py-8">

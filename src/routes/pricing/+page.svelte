@@ -1,5 +1,6 @@
 <script lang="ts">
 	import Gift from '@lucide/svelte/icons/gift';
+	import Seo from '#lib/features/layout/Seo.svelte';
 	import Crown from '@lucide/svelte/icons/crown';
 	import Check from '@lucide/svelte/icons/check';
 	import ChevronDown from '@lucide/svelte/icons/chevron-down';
@@ -17,7 +18,13 @@
 	const faqs = FAQS;
 </script>
 
-<svelte:head><title>{i18n.pick('الباقات | نور', 'Packages | Noor')}</title></svelte:head>
+<Seo
+	path="/pricing"
+	titleAr="الباقات | نور"
+	titleEn="Packages | Noor"
+	descriptionAr="باقات شهرية بالجنيه المصري لحصص قرآن مباشرة فردية وجماعية: فردي 300/550/750/1100 ج.م، وجماعي 150/275/375/550 ج.م، مع حصة تجريبية مجانية."
+	descriptionEn="Monthly packages in Egyptian pounds for live 1-on-1 and group Quran classes: individual 300/550/750/1100 EGP, group 150/275/375/550 EGP, with a free trial class."
+/>
 <Header user={data.user} role={data.role} />
 
 <main>

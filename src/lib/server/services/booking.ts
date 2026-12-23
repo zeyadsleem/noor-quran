@@ -90,14 +90,14 @@ export interface BookingInput {
 	teacherId?: string;
 	mode: 'individual' | 'group';
 	isTrial: boolean;
-	packageId?: string;
+	packageId?: string | undefined;
 	date: string;
 	startMin: number;
 	timezone: string;
 	studentName: string;
 	studentEmail: string;
 	studentPhone: string;
-	notes?: string;
+	notes?: string | undefined;
 	studentUserId?: string | null;
 }
 

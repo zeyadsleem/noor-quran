@@ -21,6 +21,8 @@
 	import { i18n } from '#lib/i18n.svelte.ts';
 	import type { PageData } from './$types';
 	let { data }: { data: PageData } = $props();
+	import { rpc } from '#lib/rpc/client.ts';
+	import { BarChart } from 'layerchart';
 
 	const SURAHS = [
 		{ n: 1, ar: 'الفاتحة', en: 'Al-Fatiha', ayahs: 7 }, { n: 36, ar: 'يس', en: 'Ya-Sin', ayahs: 83 },
@@ -44,10 +46,15 @@
 	async function save(payload: { surahNumber: number; surahAr: string; surahEn: string; ayahsTotal: number; ayahsDone: number; status: string }) {
 		busy = true;
 		try {
-			const res = await fetch('/api/me/progress', {
-				method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify(payload)
-			});
-			if (!res.ok) { toast.error(i18n.pick('تعذّر حفظ التقدم', 'Could not save progress')); return; }
+			try {
+				await rpc.upsertProgress({
+					...payload,
+					status: payload.status as 'in_progress' | 'memorized' | 'revising'
+				});
+			} catch {
+				toast.error(i18n.pick('تعذّر حفظ التقدم', 'Could not save progress'));
+				return;
+			}
 			toast.success(i18n.pick('تم تحديث تقدمك، بارك الله فيك', 'Progress updated'));
 			await invalidateAll();
 		} finally { busy = false; }
@@ -263,6 +270,49 @@
 		</div>
 	</section>
 </div>
+
+
+<!-- Weekly report chart (LayerChart) -->
+<section
+	class="mt-4 rounded-[1.75rem] border border-gold/30 bg-card p-5 shadow-soft"
+	aria-label={i18n.pick('التقرير الأسبوعي', 'Weekly report')}
+>
+	<div class="flex flex-wrap items-center justify-between gap-2">
+		<h2 class="flex items-center gap-2.5 font-display text-lg font-black">
+			<span class="panel-deep flex h-10 w-9 items-center justify-center rounded-t-full rounded-b-lg border border-gold/40 text-gold"><ChartColumn class="h-5 w-5" /></span>
+			{i18n.pick('التقرير الأسبوعي', 'Weekly report')}
+		</h2>
+		<p class="text-sm font-bold text-muted-foreground">
+			{week.reduce((sum, d) => sum + d.classes, 0)}
+			{i18n.pick('حصة مكتملة في آخر ٧ أيام', 'classes completed in the last 7 days')}
+		</p>
+	</div>
+	<div
+		class="mt-4 h-56 w-full"
+		role="img"
+		aria-label={i18n.pick('رسم بياني للحصص المكتملة كل يوم في آخر سبعة أيام', 'Bar chart of completed classes per day over the last seven days')}
+	>
+		<BarChart
+			data={week}
+			x="label"
+			y="classes"
+			yDomain={[0, weekMax]}
+			series={[
+				{
+					key: 'classes',
+					label: i18n.pick('حصص مكتملة', 'Completed classes'),
+					color: 'var(--gold)'
+				}
+			]}
+			padding={{ left: 28, right: 12, top: 12, bottom: 28 }}
+		/>
+	</div>
+	<ul class="sr-only">
+		{#each week as d}
+			<li>{d.label}: {d.classes}</li>
+		{/each}
+	</ul>
+</section>
 
 <!-- Surah cards (existing tracking controls) -->
 <h2 class="mt-8 flex items-center gap-3 font-display text-lg font-black">{i18n.pick('سُوَري', 'My surahs')}<span class="ornament-line min-w-6 flex-1" aria-hidden="true"></span></h2>

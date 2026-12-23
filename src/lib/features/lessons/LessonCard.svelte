@@ -13,6 +13,7 @@
 	import type { LessonDTO } from '#lib/types.ts';
 	import { initials } from '#lib/utils.ts';
 	import { i18n } from '#lib/i18n.svelte.ts';
+	import { rpc, rpcErrorCode } from '#lib/rpc/client.ts';
 
 	let { lesson, showStudent = false, admin = false }: { lesson: LessonDTO; showStudent?: boolean; admin?: boolean } = $props();
 	const tz = Intl.DateTimeFormat().resolvedOptions().timeZone || 'Africa/Cairo';
@@ -22,24 +23,23 @@
 	let newHour = $state(17);
 	let busy = $state(false);
 
-	async function act(url: string, method: string, body?: unknown, okMsg?: string) {
+	async function act(run: () => Promise<unknown>, okMsg?: string) {
 		busy = true;
 		try {
-			const res = await fetch(url, {
-				method, headers: { 'content-type': 'application/json' },
-				body: body ? JSON.stringify(body) : undefined
-			});
-			const json = (await res.json().catch(() => ({}))) as { error?: string };
-			if (!res.ok) {
-				toast.error(json.error === 'slot_taken'
-					? i18n.pick('هذا الموعد محجوز، اختر وقتًا آخر', 'That time is taken, pick another')
-					: i18n.pick('تعذّر تنفيذ الطلب', 'Request failed'));
-				return false;
-			}
+			await run();
 			toast.success(okMsg ?? i18n.pick('تم بنجاح', 'Done'));
 			await invalidateAll();
 			return true;
-		} finally { busy = false; }
+		} catch (error) {
+			toast.error(
+				rpcErrorCode(error) === 'slot_taken'
+					? i18n.pick('هذا الموعد محجوز، اختر وقتًا آخر', 'That time is taken, pick another')
+					: i18n.pick('تعذّر تنفيذ الطلب', 'Request failed')
+			);
+			return false;
+		} finally {
+			busy = false;
+		}
 	}
 </script>
 
@@ -82,7 +82,7 @@
 						<CalendarClock class="h-4 w-4" />{i18n.pick('إعادة جدولة', 'Reschedule')}
 					</Button>
 					<Button variant="ghost" disabled={busy} class="text-destructive"
-						onclick={() => act(`/api/lessons/${lesson.id}/cancel`, 'PATCH', undefined, i18n.pick('تم إلغاء الحصة وعاد رصيدها لباقتك', 'Class cancelled; session returned to your package'))}>
+						onclick={() => act(() => rpc.cancelLesson({ id: lesson.id }), i18n.pick('تم إلغاء الحصة وعاد رصيدها لباقتك', 'Class cancelled; session returned to your package'))}>
 						<X class="h-4 w-4" />{i18n.pick('إلغاء الحصة', 'Cancel class')}
 					</Button>
 				{/if}
@@ -103,7 +103,7 @@
 				</label>
 				<button type="button" disabled={busy} class="gold-cta inline-flex min-h-11 items-center justify-center rounded-xl px-5 text-sm font-black transition hover:brightness-105 disabled:opacity-50"
 					onclick={async () => {
-						if (await act(`/api/lessons/${lesson.id}/reschedule`, 'PATCH', { date: newDate, startMin: newHour * 60 }, i18n.pick('تمت إعادة الجدولة', 'Rescheduled'))) rescheduling = false;
+						if (await act(() => rpc.rescheduleLesson({ id: lesson.id, date: newDate, startMin: newHour * 60 }), i18n.pick('تمت إعادة الجدولة', 'Rescheduled'))) rescheduling = false;
 					}}>{i18n.pick('تأكيد الموعد الجديد', 'Confirm new time')}</button>
 			</div>
 		{/if}

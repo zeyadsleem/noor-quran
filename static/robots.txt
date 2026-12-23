@@ -1,0 +1,9 @@
+User-agent: *
+Allow: /
+Disallow: /dashboard
+Disallow: /teacher
+Disallow: /login
+Disallow: /signup
+Disallow: /api/
+
+Sitemap: https://noor.zeyadsleem1.workers.dev/sitemap.xml

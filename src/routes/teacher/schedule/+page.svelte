@@ -4,6 +4,7 @@
 	import { i18n } from '#lib/i18n.svelte.ts';
 	import type { PageData } from './$types';
 	let { data }: { data: PageData } = $props();
+	import { rpc } from '#lib/rpc/client.ts';
 
 	const DAYS = [
 		{ ar: 'الأحد', en: 'Sunday' }, { ar: 'الاثنين', en: 'Monday' }, { ar: 'الثلاثاء', en: 'Tuesday' },
@@ -20,11 +21,19 @@
 	async function save() {
 		busy = true;
 		try {
-			const res = await fetch('/api/admin/availability', {
-				method: 'PUT', headers: { 'content-type': 'application/json' },
-				body: JSON.stringify({ days: days.map((d) => ({ dayOfWeek: d.dayOfWeek, startMin: d.startHour * 60, endMin: d.endHour * 60, isOpen: d.isOpen })) })
-			});
-			if (!res.ok) { toast.error(i18n.pick('تعذّر حفظ المواعيد', 'Could not save schedule')); return; }
+			try {
+				await rpc.admin.putAvailability({
+					days: days.map((d) => ({
+						dayOfWeek: d.dayOfWeek,
+						startMin: d.startHour * 60,
+						endMin: d.endHour * 60,
+						isOpen: d.isOpen
+					}))
+				});
+			} catch {
+				toast.error(i18n.pick('تعذّر حفظ المواعيد', 'Could not save schedule'));
+				return;
+			}
 			toast.success(i18n.pick('تم حفظ مواعيدك', 'Schedule saved'));
 		} finally { busy = false; }
 	}

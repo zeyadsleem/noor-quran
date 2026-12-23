@@ -21,12 +21,15 @@ if (!root) {
 	);
 	process.exit(1);
 }
+const rootDir = root;
 
 const gzipCache = new Map();
+/** @param {string} path @returns {number} */
 function gzipSize(path) {
-	if (!gzipCache.has(path)) gzipCache.set(path, gzipSync(readFileSync(join(root, path))).length);
+	if (!gzipCache.has(path)) gzipCache.set(path, gzipSync(readFileSync(join(rootDir, path))).length);
 	return gzipCache.get(path);
 }
+/** @param {number} n */
 const kb = (n) => `${(n / 1024).toFixed(1)} KB`;
 
 const files = [];
@@ -35,7 +38,7 @@ const files = [];
 		const path = join(dir, entry.name);
 		if (entry.isDirectory()) walk(path);
 		else if (['.js', '.css'].includes(extname(entry.name))) {
-			files.push({ path: relative(root, path), gzip: gzipSize(relative(root, path)) });
+			files.push({ path: relative(rootDir, path), gzip: gzipSize(relative(rootDir, path)) });
 		}
 	}
 })(root);
@@ -49,15 +52,17 @@ const routeBudgetKb = Number(process.env.BUNDLE_BUDGET_KB ?? 350);
 const totalBudgetKb = Number(process.env.BUNDLE_TOTAL_BUDGET_KB ?? 550);
 let failed = false;
 
-const manifestPath = join(root, '.vite/manifest.json');
+const manifestPath = join(rootDir, '.vite/manifest.json');
 if (existsSync(manifestPath)) {
 	const manifest = JSON.parse(readFileSync(manifestPath, 'utf8'));
+	/** @param {string} key @param {Set<string>} [seen] @returns {Set<string>} */
 	const closure = (key, seen = new Set()) => {
 		if (seen.has(key) || !manifest[key]) return seen;
 		seen.add(key);
 		for (const imported of manifest[key].imports ?? []) closure(imported, seen);
 		return seen;
 	};
+	/** @param {string[]} keys @returns {number} */
 	const loadSize = (keys) => {
 		const assets = new Set();
 		for (const key of keys) {
@@ -74,7 +79,7 @@ if (existsSync(manifestPath)) {
 	const routes = keys
 		.filter((k) => /\/nodes\/\d+\.js$/.test(k) && !k.endsWith('/nodes/0.js'))
 		.map((k) => ({
-			node: k.match(/nodes\/(\d+)\.js$/)[1],
+			node: k.match(/nodes\/(\d+)\.js$/)?.[1] ?? k,
 			gzip: loadSize([...entry, ...layout, k])
 		}))
 		.sort((a, b) => b.gzip - a.gzip);

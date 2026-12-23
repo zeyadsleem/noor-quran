@@ -1,7 +1,9 @@
 import type { ContractRouterClient } from '@orpc/contract';
 import { createORPCClient } from '@orpc/client';
 import { RPCLink } from '@orpc/client/fetch';
-import { noorContract } from './contract.ts';
+// Type-only: importing the contract at runtime would ship every Zod
+// schema to the browser even though the client only needs its type.
+import type { noorContract } from './contract.ts';
 
 /**
  * Typed oRPC client for the browser. All client-side API calls go

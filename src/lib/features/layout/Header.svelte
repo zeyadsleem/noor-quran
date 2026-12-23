@@ -31,7 +31,7 @@
 </script>
 
 <header
-	class="panel-deep sticky top-0 z-40 border-b border-gold/25 shadow-[0_14px_34px_-20px_oklch(0.14_0.035_168/0.9)]"
+	class="vt-header panel-deep sticky top-0 z-40 border-b border-gold/25 shadow-[0_14px_34px_-20px_oklch(0.14_0.035_168/0.9)]"
 >
 	<div class="pattern-star pointer-events-none absolute inset-0 opacity-60" aria-hidden="true"></div>
 	<div

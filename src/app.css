@@ -605,3 +605,107 @@ html:not(.dark) .panel-deep [class~='text-amber-200/90'] {
 select {
 	padding-inline-end: 2.25rem;
 }
+
+/* ===== Page transitions (220–320ms, ease-out, app-like) =====
+   Driven from src/routes/+layout.svelte via onNavigate +
+   document.startViewTransition. The layout sets --vt-enter-x/--vt-exit-x
+   per navigation so the slide mirrors with dir (RTL/LTR) and reverses on
+   history-back; the defaults below are the RTL-forward values. Only
+   transform + opacity animate (compositor-only, kind to low-end phones).
+   The sticky header and the dashboard bottom nav carry their own
+   view-transition-name, so they hold still and crossfade in place while
+   the page content moves underneath — the Android-app feel. */
+:root {
+	--vt-enter-x: -18px;
+	--vt-exit-x: 10px;
+	--vt-ease: cubic-bezier(0.22, 1, 0.36, 1);
+}
+.vt-header {
+	view-transition-name: site-header;
+}
+.vt-dash-nav {
+	view-transition-name: dash-nav;
+}
+@keyframes vt-page-in {
+	from {
+		opacity: 0;
+		transform: translate(var(--vt-enter-x), 10px);
+	}
+	to {
+		opacity: 1;
+		transform: translate(0, 0);
+	}
+}
+@keyframes vt-page-out {
+	from {
+		opacity: 1;
+		transform: translate(0, 0);
+	}
+	to {
+		opacity: 0;
+		transform: translate(var(--vt-exit-x), -6px);
+	}
+}
+@keyframes vt-fade-in {
+	from {
+		opacity: 0;
+	}
+}
+@keyframes vt-fade-out {
+	to {
+		opacity: 0;
+	}
+}
+::view-transition-group(root) {
+	animation-duration: 300ms;
+	animation-timing-function: var(--vt-ease);
+}
+::view-transition-old(root) {
+	animation: vt-page-out 220ms ease-out both;
+}
+::view-transition-new(root) {
+	animation: vt-page-in 300ms var(--vt-ease) both;
+}
+::view-transition-group(site-header),
+::view-transition-group(dash-nav) {
+	animation-duration: 260ms;
+	animation-timing-function: var(--vt-ease);
+}
+::view-transition-old(site-header),
+::view-transition-old(dash-nav) {
+	animation: vt-fade-out 220ms ease-out both;
+}
+::view-transition-new(site-header),
+::view-transition-new(dash-nav) {
+	animation: vt-fade-in 260ms ease-out both;
+}
+
+/* Fallback fade for browsers without View Transitions (class toggled from
+   the root layout after each navigation). Opacity only: a transform on the
+   shell would trap fixed bars inside it for the animation's duration. */
+@keyframes page-enter {
+	from {
+		opacity: 0;
+	}
+	to {
+		opacity: 1;
+	}
+}
+.page-shell.page-enter {
+	animation: page-enter 260ms ease-out both;
+}
+
+@media (prefers-reduced-motion: reduce) {
+	::view-transition-group(root),
+	::view-transition-old(root),
+	::view-transition-new(root),
+	::view-transition-group(site-header),
+	::view-transition-old(site-header),
+	::view-transition-new(site-header),
+	::view-transition-group(dash-nav),
+	::view-transition-old(dash-nav),
+	::view-transition-new(dash-nav),
+	.page-shell.page-enter {
+		animation: none;
+	}
+}

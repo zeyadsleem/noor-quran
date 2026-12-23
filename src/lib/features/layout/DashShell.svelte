@@ -25,7 +25,7 @@
 </script>
 
 <div class="pattern-star-light min-h-dvh">
-	<header class="panel-deep sticky top-0 z-40 shadow-lift">
+	<header class="vt-header panel-deep sticky top-0 z-40 shadow-lift">
 		<div class="pattern-star pointer-events-none absolute inset-0" aria-hidden="true"></div>
 		<div class="relative mx-auto flex min-h-16 w-full max-w-7xl items-center gap-2 px-4 py-1.5 sm:px-6">
 			<Logo light />
@@ -65,7 +65,7 @@
 	</div>
 
 	<!-- Mobile bottom nav -->
-	<nav class="panel-deep fixed inset-x-0 bottom-0 z-40 pb-[env(safe-area-inset-bottom)] shadow-lift lg:hidden" aria-label="Dashboard mobile">
+	<nav class="vt-dash-nav panel-deep fixed inset-x-0 bottom-0 z-40 pb-[env(safe-area-inset-bottom)] shadow-lift lg:hidden" aria-label="Dashboard mobile">
 		<div class="ornament-line" aria-hidden="true"></div>
 		<div class="pattern-star pointer-events-none absolute inset-0" aria-hidden="true"></div>
 		<div class="relative mx-auto grid max-w-lg" style="grid-template-columns: repeat({nav.length}, minmax(0,1fr))">

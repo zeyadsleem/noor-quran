@@ -1,3 +1,4 @@
+import { sql } from 'drizzle-orm';
 import { integer, real, sqliteTable, text, index, uniqueIndex } from 'drizzle-orm/sqlite-core';
 
 /* Better Auth core tables (sqlite provider shape) */
@@ -90,6 +91,7 @@ export const teachers = sqliteTable('teachers', {
 	studentsCount: integer('students_count').notNull().default(0),
 	timezone: text('timezone').notNull().default('Africa/Cairo'),
 	color: text('color').notNull().default('#0f766e'),
+	availabilityVersion: integer('availability_version').notNull().default(0),
 	availabilityAr: text('availability_ar').notNull().default(''),
 	availabilityEn: text('availability_en').notNull().default(''),
 	active: integer('active', { mode: 'boolean' }).notNull().default(true),
@@ -108,7 +110,7 @@ export const availability = sqliteTable(
 		endMin: integer('end_min').notNull(),
 		isOpen: integer('is_open', { mode: 'boolean' }).notNull().default(true)
 	},
-	(t) => [index('availability_teacher_idx').on(t.teacherId)]
+	(t) => [uniqueIndex('availability_teacher_day_idx').on(t.teacherId, t.dayOfWeek)]
 );
 
 export const packages = sqliteTable('packages', {
@@ -140,9 +142,24 @@ export const subscriptions = sqliteTable(
 		totalSessions: integer('total_sessions').notNull(),
 		usedSessions: integer('used_sessions').notNull().default(0),
 		status: text('status').notNull().default('active'), // active | exhausted | cancelled
+		idempotencyKey: text('idempotency_key'),
+		debitToken: text('debit_token'),
+		refundToken: text('refund_token'),
 		createdAt: createdAt()
 	},
-	(t) => [index('subs_student_idx').on(t.studentUserId), index('subs_email_idx').on(t.studentEmail)]
+	(t) => [
+		index('subs_student_idx').on(t.studentUserId),
+		index('subs_email_idx').on(t.studentEmail),
+		uniqueIndex('subs_idempotency_idx')
+			.on(t.studentEmail, t.packageId, t.idempotencyKey)
+			.where(sql`${t.idempotencyKey} IS NOT NULL`),
+		uniqueIndex('subs_one_active_user_idx')
+			.on(t.studentUserId, t.packageId)
+			.where(sql`${t.status} = 'active' AND ${t.studentUserId} IS NOT NULL`),
+		uniqueIndex('subs_one_active_email_idx')
+			.on(t.studentEmail, t.packageId)
+			.where(sql`${t.status} = 'active' AND ${t.studentUserId} IS NULL`)
+	]
 );
 
 export const lessons = sqliteTable(
@@ -170,13 +187,19 @@ export const lessons = sqliteTable(
 		status: text('status').notNull().default('booked'), // booked | completed | cancelled | no_show
 		meetingLink: text('meeting_link').notNull().default(''),
 		capacity: integer('capacity').notNull().default(1),
+		idempotencyKey: text('idempotency_key'),
+		availabilityVersion: integer('availability_version'),
+		cancelToken: text('cancel_token'),
 		notes: text('notes').notNull().default(''),
 		createdAt: createdAt()
 	},
 	(t) => [
 		index('lessons_teacher_start_idx').on(t.teacherId, t.startsAt),
 		index('lessons_student_idx').on(t.studentUserId, t.startsAt),
-		uniqueIndex('lessons_reference_idx').on(t.referenceCode)
+		uniqueIndex('lessons_reference_idx').on(t.referenceCode),
+		uniqueIndex('lessons_idempotency_idx')
+			.on(t.studentEmail, t.idempotencyKey)
+			.where(sql`${t.idempotencyKey} IS NOT NULL`)
 	]
 );
 

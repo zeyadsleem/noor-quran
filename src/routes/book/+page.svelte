@@ -88,6 +88,8 @@
 		}
 	}));
 
+	let bookingKey = crypto.randomUUID();
+	let lastFingerprint = '';
 	const detailsSchema = z.object({
 		studentName: z.string().trim().min(2, 'اكتب الاسم الكامل'),
 		studentEmail: z.email('اكتب بريدًا إلكترونيًا صحيحًا'),
@@ -102,13 +104,21 @@
 		validators: { onSubmit: detailsSchema },
 		onSubmit: async ({ value }) => {
 			if (!slot) { toast.error(i18n.pick('اختر الوقت أولًا', 'Pick a time first')); return; }
-			booking.mutate({
+			const payload = {
 				track, teacherId, mode, isTrial,
 				packageId: isTrial ? undefined : packageId,
 				date, startMin: slot.startMin, timezone: userTz,
 				studentName: value.studentName.trim(), studentEmail: value.studentEmail.trim(),
 				studentPhone: value.studentPhone.trim(), notes: value.notes.trim() || undefined
-			});
+			};
+			// One idempotency key per booking intent: a retry after a lost
+			// response replays the original booking instead of duplicating it.
+			const fingerprint = JSON.stringify(payload);
+			if (fingerprint !== lastFingerprint) {
+				lastFingerprint = fingerprint;
+				bookingKey = crypto.randomUUID();
+			}
+			booking.mutate({ ...payload, idempotencyKey: bookingKey });
 		}
 	}));
 

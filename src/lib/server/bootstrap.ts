@@ -1,5 +1,6 @@
 import { eq, sql } from 'drizzle-orm';
 import { getDb } from './db';
+import { ensureConcurrencySchema } from './db/concurrency';
 import * as s from './db/schema';
 import { getEnv } from './env';
 import { getAuth } from './auth';
@@ -47,6 +48,9 @@ async function bootstrap() {
 			if (trimmed) await db.run(sql.raw(trimmed));
 		}
 	}
+	// Race-condition guards (triggers/unique indexes) on every boot,
+	// including already-live databases created before they existed.
+	await ensureConcurrencySchema(db);
 	if (getEnv().SEED_DEMO === 'false') return;
 	// seedDemo is resumable/idempotent and returns fast once complete.
 	const student = await ensureUser(DEMO_STUDENT_EMAIL, 'طالب تجريبي');

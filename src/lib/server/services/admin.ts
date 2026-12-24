@@ -1,4 +1,4 @@
-import { and, asc, desc, eq } from 'drizzle-orm';
+import { asc, desc, eq, sql } from 'drizzle-orm';
 import type { Db } from '../db';
 import * as s from '../db/schema';
 import { remainingSessions } from '#lib/domain/booking.ts';
@@ -101,13 +101,28 @@ export interface AvailabilityDay {
 export async function putAvailability(db: Db, userId: string, days: AvailabilityDay[]) {
 	const target = await targetTeacher(db, userId);
 	if (!target) return false;
-	for (const day of days) {
-		await db
-			.update(s.availability)
-			.set({ startMin: day.startMin, endMin: day.endMin, isOpen: day.isOpen })
-			.where(
-				and(eq(s.availability.teacherId, target.id), eq(s.availability.dayOfWeek, day.dayOfWeek))
-			);
-	}
+	// One atomic batch: all seven days plus the availability version bump
+	// that in-flight booking claims are checked against. A concurrent
+	// save can no longer interleave day-by-day into a mixed schedule.
+	const upserts = days.map((day) =>
+		db
+			.insert(s.availability)
+			.values({
+				teacherId: target.id,
+				dayOfWeek: day.dayOfWeek,
+				startMin: day.startMin,
+				endMin: day.endMin,
+				isOpen: day.isOpen
+			})
+			.onConflictDoUpdate({
+				target: [s.availability.teacherId, s.availability.dayOfWeek],
+				set: { startMin: day.startMin, endMin: day.endMin, isOpen: day.isOpen }
+			})
+	);
+	const bump = db
+		.update(s.teachers)
+		.set({ availabilityVersion: sql`${s.teachers.availabilityVersion} + 1` })
+		.where(eq(s.teachers.id, target.id));
+	await db.batch([...upserts, bump] as unknown as Parameters<Db['batch']>[0]);
 	return true;
 }

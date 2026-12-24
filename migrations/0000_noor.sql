@@ -25,7 +25,7 @@ CREATE TABLE `availability` (
 	FOREIGN KEY (`teacher_id`) REFERENCES `teachers`(`id`) ON UPDATE no action ON DELETE cascade
 );
 --> statement-breakpoint
-CREATE INDEX `availability_teacher_idx` ON `availability` (`teacher_id`);--> statement-breakpoint
+CREATE UNIQUE INDEX `availability_teacher_day_idx` ON `availability` (`teacher_id`,`day_of_week`);--> statement-breakpoint
 CREATE TABLE `contact_messages` (
 	`id` text PRIMARY KEY NOT NULL,
 	`name` text NOT NULL,
@@ -54,6 +54,9 @@ CREATE TABLE `lessons` (
 	`status` text DEFAULT 'booked' NOT NULL,
 	`meeting_link` text DEFAULT '' NOT NULL,
 	`capacity` integer DEFAULT 1 NOT NULL,
+	`idempotency_key` text,
+	`availability_version` integer,
+	`cancel_token` text,
 	`notes` text DEFAULT '' NOT NULL,
 	`created_at` integer NOT NULL,
 	FOREIGN KEY (`teacher_id`) REFERENCES `teachers`(`id`) ON UPDATE no action ON DELETE no action,
@@ -66,6 +69,7 @@ CREATE UNIQUE INDEX `lessons_reference_code_unique` ON `lessons` (`reference_cod
 CREATE INDEX `lessons_teacher_start_idx` ON `lessons` (`teacher_id`,`starts_at`);--> statement-breakpoint
 CREATE INDEX `lessons_student_idx` ON `lessons` (`student_user_id`,`starts_at`);--> statement-breakpoint
 CREATE UNIQUE INDEX `lessons_reference_idx` ON `lessons` (`reference_code`);--> statement-breakpoint
+CREATE UNIQUE INDEX `lessons_idempotency_idx` ON `lessons` (`student_email`,`idempotency_key`) WHERE `idempotency_key` IS NOT NULL;--> statement-breakpoint
 CREATE TABLE `outbox` (
 	`id` text PRIMARY KEY NOT NULL,
 	`lesson_id` text,
@@ -144,6 +148,9 @@ CREATE TABLE `subscriptions` (
 	`total_sessions` integer NOT NULL,
 	`used_sessions` integer DEFAULT 0 NOT NULL,
 	`status` text DEFAULT 'active' NOT NULL,
+	`idempotency_key` text,
+	`debit_token` text,
+	`refund_token` text,
 	`created_at` integer NOT NULL,
 	FOREIGN KEY (`student_user_id`) REFERENCES `user`(`id`) ON UPDATE no action ON DELETE set null,
 	FOREIGN KEY (`package_id`) REFERENCES `packages`(`id`) ON UPDATE no action ON DELETE no action
@@ -151,6 +158,9 @@ CREATE TABLE `subscriptions` (
 --> statement-breakpoint
 CREATE INDEX `subs_student_idx` ON `subscriptions` (`student_user_id`);--> statement-breakpoint
 CREATE INDEX `subs_email_idx` ON `subscriptions` (`student_email`);--> statement-breakpoint
+CREATE UNIQUE INDEX `subs_idempotency_idx` ON `subscriptions` (`student_email`,`package_id`,`idempotency_key`) WHERE `idempotency_key` IS NOT NULL;--> statement-breakpoint
+CREATE UNIQUE INDEX `subs_one_active_user_idx` ON `subscriptions` (`student_user_id`,`package_id`) WHERE `status` = 'active' AND `student_user_id` IS NOT NULL;--> statement-breakpoint
+CREATE UNIQUE INDEX `subs_one_active_email_idx` ON `subscriptions` (`student_email`,`package_id`) WHERE `status` = 'active' AND `student_user_id` IS NULL;--> statement-breakpoint
 CREATE TABLE `teachers` (
 	`id` text PRIMARY KEY NOT NULL,
 	`user_id` text,
@@ -169,6 +179,7 @@ CREATE TABLE `teachers` (
 	`students_count` integer DEFAULT 0 NOT NULL,
 	`timezone` text DEFAULT 'Africa/Cairo' NOT NULL,
 	`color` text DEFAULT '#0f766e' NOT NULL,
+	`availability_version` integer DEFAULT 0 NOT NULL,
 	`availability_ar` text DEFAULT '' NOT NULL,
 	`availability_en` text DEFAULT '' NOT NULL,
 	`active` integer DEFAULT true NOT NULL,
@@ -196,3 +207,87 @@ CREATE TABLE `verification` (
 	`created_at` integer,
 	`updated_at` integer
 );
+
+--> statement-breakpoint
+CREATE TRIGGER IF NOT EXISTS lessons_booking_guard_insert_v1
+	BEFORE INSERT ON lessons
+	WHEN NEW.status = 'booked'
+	BEGIN
+		SELECT RAISE(ABORT, 'slot_taken') WHERE EXISTS (
+		SELECT 1 FROM lessons l
+		WHERE l.teacher_id = NEW.teacher_id
+			AND l.id <> NEW.id
+			AND l.status <> 'cancelled'
+			AND l.starts_at < NEW.ends_at
+			AND NEW.starts_at < l.ends_at
+			AND (NEW.mode = 'individual' OR l.mode = 'individual' OR l.track <> NEW.track)
+	);
+		SELECT RAISE(ABORT, 'group_full')
+			WHERE NEW.mode = 'group' AND (
+	SELECT COUNT(*) FROM lessons l
+	WHERE l.teacher_id = NEW.teacher_id
+		AND l.id <> NEW.id
+		AND l.status <> 'cancelled'
+		AND l.starts_at < NEW.ends_at
+		AND NEW.starts_at < l.ends_at
+		AND l.mode = 'group'
+		AND l.track = NEW.track
+) >= NEW.capacity;
+		SELECT RAISE(ABORT, 'availability_changed')
+			WHERE NEW.availability_version IS NOT NULL AND NOT EXISTS (
+				SELECT 1 FROM teachers t
+				WHERE t.id = NEW.teacher_id AND t.active = 1
+					AND t.availability_version = NEW.availability_version
+			);
+		SELECT RAISE(ABORT, 'balance_unavailable')
+			WHERE NEW.subscription_id IS NOT NULL
+				AND NEW.idempotency_key IS NOT NULL
+				AND NOT EXISTS (
+					SELECT 1 FROM subscriptions sub
+					WHERE sub.id = NEW.subscription_id
+						AND sub.debit_token = NEW.idempotency_key
+				);
+	END;
+
+--> statement-breakpoint
+CREATE TRIGGER IF NOT EXISTS lessons_booking_guard_update_v1
+	BEFORE UPDATE OF teacher_id, starts_at, ends_at, mode, track, status, availability_version
+	ON lessons
+	WHEN NEW.status = 'booked' AND (
+		OLD.status <> 'booked'
+		OR OLD.starts_at <> NEW.starts_at
+		OR OLD.ends_at <> NEW.ends_at
+		OR OLD.mode <> NEW.mode
+		OR OLD.track <> NEW.track
+	)
+	BEGIN
+		SELECT RAISE(ABORT, 'slot_taken') WHERE EXISTS (
+		SELECT 1 FROM lessons l
+		WHERE l.teacher_id = NEW.teacher_id
+			AND l.id <> NEW.id
+			AND l.status <> 'cancelled'
+			AND l.starts_at < NEW.ends_at
+			AND NEW.starts_at < l.ends_at
+			AND (NEW.mode = 'individual' OR l.mode = 'individual' OR l.track <> NEW.track)
+	);
+		SELECT RAISE(ABORT, 'group_full')
+			WHERE NEW.mode = 'group' AND (
+	SELECT COUNT(*) FROM lessons l
+	WHERE l.teacher_id = NEW.teacher_id
+		AND l.id <> NEW.id
+		AND l.status <> 'cancelled'
+		AND l.starts_at < NEW.ends_at
+		AND NEW.starts_at < l.ends_at
+		AND l.mode = 'group'
+		AND l.track = NEW.track
+) >= NEW.capacity;
+		SELECT RAISE(ABORT, 'availability_changed')
+			WHERE NEW.availability_version IS NOT NULL
+				AND (OLD.availability_version IS NULL
+					OR NEW.availability_version <> OLD.availability_version)
+				AND NOT EXISTS (
+					SELECT 1 FROM teachers t
+					WHERE t.id = NEW.teacher_id AND t.active = 1
+						AND t.availability_version = NEW.availability_version
+				);
+	END;

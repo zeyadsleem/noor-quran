@@ -151,7 +151,8 @@ export const bookingInputSchema = z.object({
 	studentName: z.string().min(2).max(80),
 	studentEmail: z.email(),
 	studentPhone: z.string().min(7).max(24),
-	notes: z.string().max(500).optional()
+	notes: z.string().max(500).optional(),
+	idempotencyKey: z.string().min(8).max(80).optional()
 });
 
 export const contactInputSchema = z.object({
@@ -194,6 +195,7 @@ export const putAvailabilityInputSchema = z.object({
 		.array(availabilityDaySchema)
 		.length(7)
 		.refine((days) => days.every((d) => d.endMin > d.startMin), 'invalid_window')
+		.refine((days) => new Set(days.map((d) => d.dayOfWeek)).size === 7, 'duplicate_day')
 });
 
 const emptyInput = z.object({});
@@ -207,7 +209,7 @@ const errors = {
 			code: z.enum(['not_found', 'teacher_not_found', 'no_teacher', 'package_not_found'])
 		})
 	},
-	CONFLICT: { data: z.object({ code: z.enum(['slot_taken', 'group_full']) }) },
+	CONFLICT: { data: z.object({ code: z.enum(['slot_taken', 'group_full', 'state_conflict']) }) },
 	UNPROCESSABLE_CONTENT: {
 		data: z.object({ code: z.enum(['not_cancellable', 'not_reschedulable', 'slot_in_past']) })
 	}

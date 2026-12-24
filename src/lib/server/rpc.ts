@@ -115,7 +115,14 @@ export const noorRouter = os.router({
 			if (result.status === 422)
 				throw errors.UNPROCESSABLE_CONTENT({ data: { code: 'slot_in_past' } });
 			throw errors.CONFLICT({
-				data: { code: result.error === 'group_full' ? 'group_full' : 'slot_taken' },
+				data: {
+					code:
+						result.error === 'group_full'
+							? 'group_full'
+							: result.error === 'state_conflict'
+								? 'state_conflict'
+								: 'slot_taken'
+				},
 				message:
 					result.error === 'group_full'
 						? 'اكتمل عدد هذه الحصة الجماعية، اختر وقتًا آخر.'
@@ -162,7 +169,8 @@ export const noorRouter = os.router({
 			throw errors.FORBIDDEN({ data: { code: 'forbidden' } });
 		if (lesson.status !== 'booked')
 			throw errors.UNPROCESSABLE_CONTENT({ data: { code: 'not_cancellable' } });
-		await cancelLesson(context.db, lesson);
+		const cancelled = await cancelLesson(context.db, lesson);
+		if (!cancelled) throw errors.UNPROCESSABLE_CONTENT({ data: { code: 'not_cancellable' } });
 		return { id: lesson.id, status: 'cancelled' };
 	}),
 	rescheduleLesson: os.rescheduleLesson.use(authed).handler(async ({ input, context, errors }) => {
@@ -180,7 +188,14 @@ export const noorRouter = os.router({
 			if (result.status === 422)
 				throw errors.UNPROCESSABLE_CONTENT({ data: { code: 'slot_in_past' } });
 			throw errors.CONFLICT({
-				data: { code: result.error === 'group_full' ? 'group_full' : 'slot_taken' }
+				data: {
+					code:
+						result.error === 'group_full'
+							? 'group_full'
+							: result.error === 'state_conflict'
+								? 'state_conflict'
+								: 'slot_taken'
+				}
 			});
 		}
 		return { id: lesson.id, startsAt: result.startsAt.toISOString() };
@@ -213,6 +228,7 @@ export const noorRouter = os.router({
 					status: input.status,
 					meetingLink: input.meetingLink
 				});
+				if (!updated) throw errors.CONFLICT({ data: { code: 'state_conflict' } });
 				return { lesson: serializeLesson(updated) };
 			}),
 		getAvailability: os.admin.getAvailability

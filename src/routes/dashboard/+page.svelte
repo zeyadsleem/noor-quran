@@ -92,7 +92,7 @@
 	<h2 class="flex items-center gap-3 font-display text-lg font-black">{i18n.pick('حصصك القادمة', 'Upcoming classes')}<span class="ornament-line min-w-6 flex-1" aria-hidden="true"></span></h2>
 	{#if upcoming.length}
 		<div class="mt-3 grid gap-3">
-			{#each upcoming.slice(0, 4) as lesson}<LessonCard {lesson} />{/each}
+			{#each upcoming.slice(0, 4) as lesson (lesson.id)}<LessonCard {lesson} />{/each}
 		</div>
 	{:else}
 		<div class="arch-card pattern-star-light mt-3 border border-dashed border-gold/40 bg-card px-5 pb-6 pt-6 text-center shadow-soft">
@@ -107,7 +107,7 @@
 	<section class="mt-8">
 		<h2 class="flex items-center gap-3 font-display text-lg font-black">{i18n.pick('آخر تقدمك', 'Latest progress')}<span class="ornament-line min-w-6 flex-1" aria-hidden="true"></span></h2>
 		<div class="mt-3 grid gap-3 sm:grid-cols-2">
-			{#each data.progress.slice(0, 4) as p}
+			{#each data.progress.slice(0, 4) as p (p.surahNumber)}
 				<div class="pattern-star-light rounded-[1.75rem] border border-gold/25 bg-card p-4 shadow-soft">
 					<div class="flex items-center justify-between gap-2">
 						<p class="font-display font-bold">{i18n.pick('سورة', 'Surah')} {i18n.ar ? p.surahAr : p.surahEn}</p>

@@ -31,11 +31,15 @@
 			await invalidateAll();
 			return true;
 		} catch (error) {
+			const code = rpcErrorCode(error);
 			toast.error(
-				rpcErrorCode(error) === 'slot_taken'
+				code === 'slot_taken'
 					? i18n.pick('هذا الموعد محجوز، اختر وقتًا آخر', 'That time is taken, pick another')
-					: i18n.pick('تعذّر تنفيذ الطلب', 'Request failed')
+					: code === 'stale_version'
+						? i18n.pick('تغيّرت الحصة من مكان آخر، حدّثنا الصفحة لك', 'This class changed elsewhere; refreshed for you')
+						: i18n.pick('تعذّر تنفيذ الطلب', 'Request failed')
 			);
+			if (code === 'stale_version') await invalidateAll();
 			return false;
 		} finally {
 			busy = false;
@@ -82,7 +86,7 @@
 						<CalendarClock class="h-4 w-4" />{i18n.pick('إعادة جدولة', 'Reschedule')}
 					</Button>
 					<Button variant="ghost" disabled={busy} class="text-destructive"
-						onclick={() => act(() => rpc.cancelLesson({ id: lesson.id }), i18n.pick('تم إلغاء الحصة وعاد رصيدها لباقتك', 'Class cancelled; session returned to your package'))}>
+						onclick={() => act(() => rpc.cancelLesson({ id: lesson.id, expectedVersion: lesson.version }), i18n.pick('تم إلغاء الحصة وعاد رصيدها لباقتك', 'Class cancelled; session returned to your package'))}>
 						<X class="h-4 w-4" />{i18n.pick('إلغاء الحصة', 'Cancel class')}
 					</Button>
 				{/if}
@@ -103,7 +107,7 @@
 				</label>
 				<button type="button" disabled={busy} class="gold-cta inline-flex min-h-11 items-center justify-center rounded-xl px-5 text-sm font-black transition hover:brightness-105 disabled:opacity-50"
 					onclick={async () => {
-						if (await act(() => rpc.rescheduleLesson({ id: lesson.id, date: newDate, startMin: newHour * 60 }), i18n.pick('تمت إعادة الجدولة', 'Rescheduled'))) rescheduling = false;
+						if (await act(() => rpc.rescheduleLesson({ id: lesson.id, date: newDate, startMin: newHour * 60, expectedVersion: lesson.version }), i18n.pick('تمت إعادة الجدولة', 'Rescheduled'))) rescheduling = false;
 					}}>{i18n.pick('تأكيد الموعد الجديد', 'Confirm new time')}</button>
 			</div>
 		{/if}

@@ -1,28 +1,42 @@
 <script lang="ts">
 	import { toast } from 'svelte-sonner';
+	import { untrack } from 'svelte';
 	import Clock from '@lucide/svelte/icons/clock';
 	import { i18n } from '#lib/i18n.svelte.ts';
 	import type { PageData } from './$types';
 	let { data }: { data: PageData } = $props();
-	import { rpc } from '#lib/rpc/client.ts';
+	import { invalidateAll } from '$app/navigation';
+	import { rpc, rpcErrorCode } from '#lib/rpc/client.ts';
 
 	const DAYS = [
 		{ ar: 'الأحد', en: 'Sunday' }, { ar: 'الاثنين', en: 'Monday' }, { ar: 'الثلاثاء', en: 'Tuesday' },
 		{ ar: 'الأربعاء', en: 'Wednesday' }, { ar: 'الخميس', en: 'Thursday' }, { ar: 'الجمعة', en: 'Friday' },
 		{ ar: 'السبت', en: 'Saturday' }
 	];
-	let days = $state(
+	const daysFrom = (availability: typeof data.availability) =>
 		Array.from({ length: 7 }, (_, d) => {
-			const row = data.availability.find((a) => a.dayOfWeek === d);
+			const row = availability.find((a) => a.dayOfWeek === d);
 			return { dayOfWeek: d, startHour: (row?.startMin ?? 540) / 60, endHour: (row?.endMin ?? 1260) / 60, isOpen: row?.isOpen ?? d !== 5 };
-		})
-	);
+		});
+	let days = $state(daysFrom(data.availability));
+	// CAS: version this tab read; a stale save gets 409, not a silent wipe.
+	let expectedVersion = $state(untrack(() => data.myTeacher?.availabilityVersion ?? 0));
+	let loadedVersion = $state(untrack(() => data.myTeacher?.availabilityVersion ?? 0));
+	$effect(() => {
+		const fresh = data.myTeacher?.availabilityVersion ?? 0;
+		if (fresh !== loadedVersion) {
+			loadedVersion = fresh;
+			expectedVersion = fresh;
+			days = daysFrom(data.availability);
+		}
+	});
 	let busy = $state(false);
 	async function save() {
 		busy = true;
 		try {
 			try {
-				await rpc.admin.putAvailability({
+				const saved = await rpc.admin.putAvailability({
+					expectedVersion,
 					days: days.map((d) => ({
 						dayOfWeek: d.dayOfWeek,
 						startMin: d.startHour * 60,
@@ -30,8 +44,15 @@
 						isOpen: d.isOpen
 					}))
 				});
-			} catch {
-				toast.error(i18n.pick('تعذّر حفظ المواعيد', 'Could not save schedule'));
+				expectedVersion = saved.version;
+				loadedVersion = saved.version;
+			} catch (error) {
+				toast.error(
+					rpcErrorCode(error) === 'stale_version'
+						? i18n.pick('تغيّرت المواعيد من مكان آخر، حدّثنا الصفحة لك', 'Schedule changed elsewhere; refreshed for you')
+						: i18n.pick('تعذّر حفظ المواعيد', 'Could not save schedule')
+				);
+				await invalidateAll();
 				return;
 			}
 			toast.success(i18n.pick('تم حفظ مواعيدك', 'Schedule saved'));

@@ -16,6 +16,7 @@ import {
 } from './services/booking';
 import { studentOverview, upsertProgress } from './services/student';
 import { adminOverview, getAvailability, putAvailability } from './services/admin';
+import { clientIp } from './services/rate-limit';
 
 /**
  * oRPC router implementing the shared contract (`src/lib/rpc/contract.ts`).
@@ -32,6 +33,8 @@ export interface SessionUser {
 
 export interface RpcContext {
 	db: Db;
+	/** Rate-limit subject for public mutations. */
+	clientIp: string;
 	/** Resolve the Better Auth session + profile, or null when signed out. */
 	sessionUser: () => Promise<SessionUser | null>;
 }
@@ -43,6 +46,7 @@ export function createRpcContext(
 ): RpcContext {
 	return {
 		db,
+		clientIp: clientIp(headers),
 		sessionUser: async () => {
 			const session = await getAuth(platform).api.getSession({ headers });
 			if (!session) return null;
@@ -105,7 +109,8 @@ export const noorRouter = os.router({
 		const auth = await context.sessionUser().catch(() => null);
 		const result = await createBooking(context.db, {
 			...input,
-			studentUserId: auth?.user.id ?? null
+			studentUserId: auth?.user.id ?? null,
+			clientIp: context.clientIp
 		});
 		if (!result.ok) {
 			if (result.status === 404)
@@ -114,19 +119,28 @@ export const noorRouter = os.router({
 				});
 			if (result.status === 422)
 				throw errors.UNPROCESSABLE_CONTENT({ data: { code: 'slot_in_past' } });
+			if (result.status === 429)
+				throw errors.TOO_MANY_REQUESTS({
+					data: { code: 'rate_limited', retryAfterSec: result.retryAfterSec ?? 60 },
+					message: 'محاولات كثيرة في وقت قصير، انتظر قليلًا ثم حاول مرة أخرى.'
+				});
 			throw errors.CONFLICT({
 				data: {
 					code:
 						result.error === 'group_full'
 							? 'group_full'
-							: result.error === 'state_conflict'
-								? 'state_conflict'
-								: 'slot_taken'
+							: result.error === 'idempotency_conflict'
+								? 'idempotency_conflict'
+								: result.error === 'state_conflict' || result.error === 'availability_changed'
+									? 'state_conflict'
+									: 'slot_taken'
 				},
 				message:
 					result.error === 'group_full'
 						? 'اكتمل عدد هذه الحصة الجماعية، اختر وقتًا آخر.'
-						: 'هذا الموعد لم يعد متاحًا، اختر وقتًا آخر.'
+						: result.error === 'idempotency_conflict'
+							? 'تغيّرت بيانات الحجز عن المحاولة السابقة، راجعها ثم أكّد من جديد.'
+							: 'هذا الموعد لم يعد متاحًا، اختر وقتًا آخر.'
 			});
 		}
 		return {
@@ -139,8 +153,19 @@ export const noorRouter = os.router({
 			remainingSessions: result.remaining
 		};
 	}),
-	contact: os.contact.handler(async ({ input, context }) => {
-		await createContactMessage(context.db, input);
+	contact: os.contact.handler(async ({ input, context, errors }) => {
+		const result = await createContactMessage(context.db, input, context.clientIp);
+		if (!result.ok) {
+			if (result.status === 429)
+				throw errors.TOO_MANY_REQUESTS({
+					data: { code: 'rate_limited', retryAfterSec: result.retryAfterSec },
+					message: 'محاولات كثيرة في وقت قصير، انتظر قليلًا ثم حاول مرة أخرى.'
+				});
+			throw errors.CONFLICT({
+				data: { code: 'idempotency_conflict' },
+				message: 'تغيّرت الرسالة عن المحاولة السابقة، راجعها ثم أرسل من جديد.'
+			});
+		}
 		return { ok: true };
 	}),
 
@@ -156,9 +181,15 @@ export const noorRouter = os.router({
 			progress: overview.progress.map(progressDto)
 		};
 	}),
-	upsertProgress: os.upsertProgress.use(authed).handler(async ({ input, context }) => ({
-		progress: progressDto(await upsertProgress(context.db, context.auth.user.id, input))
-	})),
+	upsertProgress: os.upsertProgress.use(authed).handler(async ({ input, context, errors }) => {
+		const result = await upsertProgress(context.db, context.auth.user.id, input);
+		if (!result.ok)
+			throw errors.CONFLICT({
+				data: { code: 'stale_version' },
+				message: 'تحدّث تقدمك من مكان آخر، حدّث الصفحة ثم حاول مرة أخرى.'
+			});
+		return { progress: progressDto(result.progress) };
+	}),
 	cancelLesson: os.cancelLesson.use(authed).handler(async ({ input, context, errors }) => {
 		const { auth } = context;
 		const lesson = await getLesson(context.db, input.id);
@@ -167,11 +198,16 @@ export const noorRouter = os.router({
 			lesson.studentUserId === auth.user.id || lesson.studentEmail === auth.user.email;
 		if (!isOwner && auth.profile.role === 'student')
 			throw errors.FORBIDDEN({ data: { code: 'forbidden' } });
-		if (lesson.status !== 'booked')
+		const result = await cancelLesson(context.db, lesson, input.expectedVersion);
+		if (!result.ok) {
+			if (result.error === 'stale_version')
+				throw errors.CONFLICT({
+					data: { code: 'stale_version' },
+					message: 'تغيّرت الحصة من مكان آخر، حدّث الصفحة ثم حاول مرة أخرى.'
+				});
 			throw errors.UNPROCESSABLE_CONTENT({ data: { code: 'not_cancellable' } });
-		const cancelled = await cancelLesson(context.db, lesson);
-		if (!cancelled) throw errors.UNPROCESSABLE_CONTENT({ data: { code: 'not_cancellable' } });
-		return { id: lesson.id, status: 'cancelled' };
+		}
+		return { id: lesson.id, status: 'cancelled', version: result.version };
 	}),
 	rescheduleLesson: os.rescheduleLesson.use(authed).handler(async ({ input, context, errors }) => {
 		const { auth } = context;
@@ -183,7 +219,13 @@ export const noorRouter = os.router({
 			throw errors.FORBIDDEN({ data: { code: 'forbidden' } });
 		if (lesson.status !== 'booked')
 			throw errors.UNPROCESSABLE_CONTENT({ data: { code: 'not_reschedulable' } });
-		const result = await rescheduleLesson(context.db, lesson, input.date, input.startMin);
+		const result = await rescheduleLesson(
+			context.db,
+			lesson,
+			input.date,
+			input.startMin,
+			input.expectedVersion
+		);
 		if (!result.ok) {
 			if (result.status === 422)
 				throw errors.UNPROCESSABLE_CONTENT({ data: { code: 'slot_in_past' } });
@@ -192,15 +234,16 @@ export const noorRouter = os.router({
 					code:
 						result.error === 'group_full'
 							? 'group_full'
-							: result.error === 'state_conflict'
-								? 'state_conflict'
-								: 'slot_taken'
+							: result.error === 'stale_version'
+								? 'stale_version'
+								: result.error === 'state_conflict'
+									? 'state_conflict'
+									: 'slot_taken'
 				}
 			});
 		}
-		return { id: lesson.id, startsAt: result.startsAt.toISOString() };
+		return { id: lesson.id, startsAt: result.startsAt.toISOString(), version: result.version };
 	}),
-
 	/* ---------- Teacher / admin ---------- */
 	admin: {
 		overview: os.admin.overview.use(adminOnly).handler(async ({ context }) => {
@@ -224,12 +267,17 @@ export const noorRouter = os.router({
 			.handler(async ({ input, context, errors }) => {
 				const lesson = await getLesson(context.db, input.id);
 				if (!lesson) throw errors.NOT_FOUND({ data: { code: 'not_found' } });
-				const updated = await adminUpdateLesson(context.db, lesson, {
+				const result = await adminUpdateLesson(context.db, lesson, {
 					status: input.status,
-					meetingLink: input.meetingLink
+					meetingLink: input.meetingLink,
+					expectedVersion: input.expectedVersion
 				});
-				if (!updated) throw errors.CONFLICT({ data: { code: 'state_conflict' } });
-				return { lesson: serializeLesson(updated) };
+				if (!result.ok)
+					throw errors.CONFLICT({
+						data: { code: result.error },
+						message: 'تغيّرت الحصة من مكان آخر، حدّث الصفحة ثم حاول مرة أخرى.'
+					});
+				return { lesson: serializeLesson(result.lesson) };
 			}),
 		getAvailability: os.admin.getAvailability
 			.use(adminOnly)
@@ -241,9 +289,21 @@ export const noorRouter = os.router({
 		putAvailability: os.admin.putAvailability
 			.use(adminOnly)
 			.handler(async ({ input, context, errors }) => {
-				const ok = await putAvailability(context.db, context.auth.user.id, input.days);
-				if (!ok) throw errors.NOT_FOUND({ data: { code: 'no_teacher' } });
-				return { ok: true };
+				const result = await putAvailability(
+					context.db,
+					context.auth.user.id,
+					input.days,
+					input.expectedVersion
+				);
+				if (!result.ok) {
+					if (result.error === 'no_teacher')
+						throw errors.NOT_FOUND({ data: { code: 'no_teacher' } });
+					throw errors.CONFLICT({
+						data: { code: 'stale_version' },
+						message: 'تغيّرت المواعيد من مكان آخر، حدّث الصفحة ثم حاول مرة أخرى.'
+					});
+				}
+				return { ok: true, version: result.version };
 			})
 	}
 });

@@ -42,3 +42,18 @@ Deploy: Alchemy local state, `CI=true ALCHEMY_DEPLOY=1 alchemy deploy
 --stage prod --yes` with the vault deploy token; live
 https://noor.zeyadsleem1.workers.dev. Verify live after deploy, then push
 GitHub and confirm CI green.
+
+Concurrency (2026-12-25 extended audit): public mutations are
+rate-limited atomically in D1 (`services/rate-limit.ts`: booking
+12/10min per IP, 10/h per email, trials 2/day per email; contact
+5/10min IP, 3/h email) and every RPC request times out client-side
+(15s AbortSignal) and server-side (20s). Booking/contact idempotency
+keys are required and fingerprint-bound (changed payload = 409
+`idempotency_conflict`). Progress, availability, meeting link, lesson
+status, cancel and reschedule are CAS-guarded by a required
+`expectedVersion` checked inside the SQL statement (stale = 409
+`stale_version`; exact replays succeed with no second effect).
+Bootstrap runs once per `BOOTSTRAP_VERSION` across isolates via the
+`bootstrap_state` claim + in-isolate circuit breaker — bump that
+version whenever DDL/seed/convergence changes or it will not re-run
+on the live DB.

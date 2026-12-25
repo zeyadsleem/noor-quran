@@ -72,6 +72,8 @@ export const lessonSchema = z.object({
 	endsAt: z.string(),
 	timezone: z.string(),
 	meetingLink: z.string(),
+	/** CAS version the client must echo back as expectedVersion. */
+	version: z.number(),
 	capacity: z.number(),
 	studentName: z.string(),
 	studentEmail: z.string(),
@@ -103,6 +105,7 @@ export const progressSchema = z.object({
 	ayahsTotal: z.number(),
 	ayahsDone: z.number(),
 	status: z.string(),
+	version: z.number(),
 	updatedAt: z.string()
 });
 
@@ -152,14 +155,16 @@ export const bookingInputSchema = z.object({
 	studentEmail: z.email(),
 	studentPhone: z.string().min(7).max(24),
 	notes: z.string().max(500).optional(),
-	idempotencyKey: z.string().min(8).max(80).optional()
+	/** Required: one key per booking intent; replay is fingerprint-checked. */
+	idempotencyKey: z.string().min(8).max(80)
 });
 
 export const contactInputSchema = z.object({
 	name: z.string().min(2).max(80),
 	email: z.email(),
 	phone: z.string().max(24).optional(),
-	message: z.string().min(5).max(2000)
+	message: z.string().min(5).max(2000),
+	idempotencyKey: z.string().min(8).max(80)
 });
 
 export const progressInputSchema = z.object({
@@ -168,15 +173,21 @@ export const progressInputSchema = z.object({
 	surahEn: z.string().min(1).max(40),
 	ayahsTotal: z.number().int().min(1).max(300),
 	ayahsDone: z.number().int().min(0).max(300),
-	status: z.enum(['in_progress', 'memorized', 'revising'])
+	status: z.enum(['in_progress', 'memorized', 'revising']),
+	/** CAS: version read by the client (0 = no row yet). Required. */
+	expectedVersion: z.number().int().min(0)
 });
 
-export const lessonIdInputSchema = z.object({ id: z.string().min(1) });
+export const lessonIdInputSchema = z.object({
+	id: z.string().min(1),
+	expectedVersion: z.number().int().min(0)
+});
 
 export const rescheduleInputSchema = z.object({
 	id: z.string().min(1),
 	date: dateSchema,
-	startMin: z.number().int().min(0).max(1439)
+	startMin: z.number().int().min(0).max(1439),
+	expectedVersion: z.number().int().min(0)
 });
 
 export const adminUpdateLessonInputSchema = z.object({
@@ -187,10 +198,13 @@ export const adminUpdateLessonInputSchema = z.object({
 		.string()
 		.max(300)
 		.refine((v) => v === '' || v.startsWith('https://'), 'https_required')
-		.optional()
+		.optional(),
+	expectedVersion: z.number().int().min(0)
 });
 
 export const putAvailabilityInputSchema = z.object({
+	/** CAS: availability version read by the teacher. Required. */
+	expectedVersion: z.number().int().min(0),
 	days: z
 		.array(availabilityDaySchema)
 		.length(7)
@@ -209,7 +223,20 @@ const errors = {
 			code: z.enum(['not_found', 'teacher_not_found', 'no_teacher', 'package_not_found'])
 		})
 	},
-	CONFLICT: { data: z.object({ code: z.enum(['slot_taken', 'group_full', 'state_conflict']) }) },
+	CONFLICT: {
+		data: z.object({
+			code: z.enum([
+				'slot_taken',
+				'group_full',
+				'state_conflict',
+				'stale_version',
+				'idempotency_conflict'
+			])
+		})
+	},
+	TOO_MANY_REQUESTS: {
+		data: z.object({ code: z.literal('rate_limited'), retryAfterSec: z.number() })
+	},
 	UNPROCESSABLE_CONTENT: {
 		data: z.object({ code: z.enum(['not_cancellable', 'not_reschedulable', 'slot_in_past']) })
 	}
@@ -252,10 +279,10 @@ export const noorContract = oc.errors(errors).router({
 	upsertProgress: oc.input(progressInputSchema).output(z.object({ progress: progressSchema })),
 	cancelLesson: oc
 		.input(lessonIdInputSchema)
-		.output(z.object({ id: z.string(), status: z.string() })),
+		.output(z.object({ id: z.string(), status: z.string(), version: z.number() })),
 	rescheduleLesson: oc
 		.input(rescheduleInputSchema)
-		.output(z.object({ id: z.string(), startsAt: z.string() })),
+		.output(z.object({ id: z.string(), startsAt: z.string(), version: z.number() })),
 
 	/* ---------- Teacher / admin (RBAC enforced in the router) ---------- */
 	admin: oc.router({
@@ -305,12 +332,15 @@ export const noorContract = oc.errors(errors).router({
 		getAvailability: oc.input(emptyInput).output(
 			z.object({
 				teacher: teacherSchema,
+				version: z.number(),
 				availability: z.array(
 					availabilityDaySchema.extend({ id: z.string(), teacherId: z.string() })
 				)
 			})
 		),
-		putAvailability: oc.input(putAvailabilityInputSchema).output(z.object({ ok: z.boolean() }))
+		putAvailability: oc
+			.input(putAvailabilityInputSchema)
+			.output(z.object({ ok: z.boolean(), version: z.number() }))
 	})
 });
 

@@ -48,6 +48,21 @@ export const CONCURRENCY_DDL: string[] = [
 	`CREATE UNIQUE INDEX IF NOT EXISTS subs_one_active_email_idx
 		ON subscriptions (student_email, package_id)
 		WHERE status = 'active' AND student_user_id IS NULL`,
+	`CREATE UNIQUE INDEX IF NOT EXISTS contact_idempotency_idx
+		ON contact_messages (email, idempotency_key)
+		WHERE idempotency_key IS NOT NULL`,
+	`CREATE TABLE IF NOT EXISTS rate_limits (
+		key TEXT PRIMARY KEY,
+		count INTEGER NOT NULL DEFAULT 0,
+		window_start INTEGER NOT NULL
+	)`,
+	`CREATE TABLE IF NOT EXISTS bootstrap_state (
+		id INTEGER PRIMARY KEY,
+		version INTEGER NOT NULL DEFAULT 0,
+		claimed_at INTEGER NOT NULL DEFAULT 0,
+		completed_at INTEGER,
+		claim_token TEXT
+	)`,
 	// Atomic seat claim on insert: overlap, group capacity, the
 	// availability version the booking was checked against, and proof
 	// that this request's conditional balance debit actually happened
@@ -109,7 +124,12 @@ const COLUMNS: Array<[string, string, string]> = [
 	['subscriptions', 'refund_token', 'TEXT'],
 	['lessons', 'idempotency_key', 'TEXT'],
 	['lessons', 'availability_version', 'INTEGER'],
-	['lessons', 'cancel_token', 'TEXT']
+	['lessons', 'cancel_token', 'TEXT'],
+	['lessons', 'version', 'INTEGER NOT NULL DEFAULT 0'],
+	['lessons', 'idempotency_fingerprint', 'TEXT'],
+	['progress', 'version', 'INTEGER NOT NULL DEFAULT 0'],
+	['contact_messages', 'idempotency_key', 'TEXT'],
+	['contact_messages', 'idempotency_fingerprint', 'TEXT']
 ];
 
 async function addMissingColumns(db: Db) {

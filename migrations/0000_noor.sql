@@ -32,9 +32,12 @@ CREATE TABLE `contact_messages` (
 	`email` text NOT NULL,
 	`phone` text DEFAULT '' NOT NULL,
 	`message` text NOT NULL,
+	`idempotency_key` text,
+	`idempotency_fingerprint` text,
 	`created_at` integer NOT NULL
 );
 --> statement-breakpoint
+CREATE UNIQUE INDEX `contact_idempotency_idx` ON `contact_messages` (`email`,`idempotency_key`) WHERE `idempotency_key` IS NOT NULL;--> statement-breakpoint
 CREATE TABLE `lessons` (
 	`id` text PRIMARY KEY NOT NULL,
 	`reference_code` text NOT NULL,
@@ -54,7 +57,9 @@ CREATE TABLE `lessons` (
 	`status` text DEFAULT 'booked' NOT NULL,
 	`meeting_link` text DEFAULT '' NOT NULL,
 	`capacity` integer DEFAULT 1 NOT NULL,
+	`version` integer DEFAULT 0 NOT NULL,
 	`idempotency_key` text,
+	`idempotency_fingerprint` text,
 	`availability_version` integer,
 	`cancel_token` text,
 	`notes` text DEFAULT '' NOT NULL,
@@ -121,6 +126,7 @@ CREATE TABLE `progress` (
 	`ayahs_total` integer NOT NULL,
 	`ayahs_done` integer DEFAULT 0 NOT NULL,
 	`status` text DEFAULT 'in_progress' NOT NULL,
+	`version` integer DEFAULT 0 NOT NULL,
 	`updated_at` integer NOT NULL,
 	FOREIGN KEY (`student_user_id`) REFERENCES `user`(`id`) ON UPDATE no action ON DELETE cascade
 );
@@ -208,6 +214,20 @@ CREATE TABLE `verification` (
 	`updated_at` integer
 );
 
+--> statement-breakpoint
+CREATE TABLE `rate_limits` (
+	`key` text PRIMARY KEY NOT NULL,
+	`count` integer DEFAULT 0 NOT NULL,
+	`window_start` integer NOT NULL
+);
+--> statement-breakpoint
+CREATE TABLE `bootstrap_state` (
+	`id` integer PRIMARY KEY NOT NULL,
+	`version` integer DEFAULT 0 NOT NULL,
+	`claimed_at` integer DEFAULT 0 NOT NULL,
+	`completed_at` integer,
+	`claim_token` text
+);
 --> statement-breakpoint
 CREATE TRIGGER IF NOT EXISTS lessons_booking_guard_insert_v1
 	BEFORE INSERT ON lessons

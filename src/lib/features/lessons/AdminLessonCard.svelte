@@ -1,5 +1,6 @@
 <script lang="ts">
 	import { invalidateAll } from '$app/navigation';
+	import { untrack } from 'svelte';
 	import { toast } from 'svelte-sonner';
 	import Check from '@lucide/svelte/icons/check';
 	import Link from '@lucide/svelte/icons/link';
@@ -9,11 +10,21 @@
 	import { Input } from '#lib/ui/input/index.ts';
 	import type { LessonDTO } from '#lib/types.ts';
 	import { i18n } from '#lib/i18n.svelte.ts';
-	import { rpc } from '#lib/rpc/client.ts';
+	import { rpc, rpcErrorCode } from '#lib/rpc/client.ts';
 
 	let { lesson }: { lesson: LessonDTO } = $props();
-	let meetingLink = $state(lesson.meetingLink);
+	let meetingLink = $state(untrack(() => lesson.meetingLink));
 	let busy = $state(false);
+	// If this card is reused for another lesson (or the lesson changed
+	// elsewhere), never keep typing into the previous lesson's link.
+	let syncedFor = $state(untrack(() => `${lesson.id}:${lesson.version}`));
+	$effect(() => {
+		const key = `${lesson.id}:${lesson.version}`;
+		if (key !== syncedFor) {
+			syncedFor = key;
+			meetingLink = lesson.meetingLink;
+		}
+	});
 
 	async function patch(
 		body: { status?: 'booked' | 'completed' | 'cancelled' | 'no_show'; meetingLink?: string },
@@ -21,11 +32,16 @@
 	) {
 		busy = true;
 		try {
-			await rpc.admin.updateLesson({ id: lesson.id, ...body });
+			await rpc.admin.updateLesson({ id: lesson.id, expectedVersion: lesson.version, ...body });
 			toast.success(msg);
 			await invalidateAll();
-		} catch {
-			toast.error(i18n.pick('تعذّر التحديث', 'Update failed'));
+		} catch (error) {
+			toast.error(
+				rpcErrorCode(error) === 'stale_version'
+					? i18n.pick('تغيّرت الحصة من مكان آخر، حدّثنا الصفحة لك', 'This class changed elsewhere; refreshed for you')
+					: i18n.pick('تعذّر التحديث', 'Update failed')
+			);
+			await invalidateAll();
 		} finally { busy = false; }
 	}
 </script>

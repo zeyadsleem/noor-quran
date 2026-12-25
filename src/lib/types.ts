@@ -40,6 +40,7 @@ export interface LessonDTO {
 	endsAt: string;
 	timezone: string;
 	meetingLink: string;
+	version: number;
 	capacity: number;
 	studentName: string;
 	studentEmail: string;

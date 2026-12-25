@@ -83,11 +83,15 @@ describe('oRPC contract', () => {
 			startMin: 1020,
 			studentName: 'طالب',
 			studentEmail: 'student@example.com',
-			studentPhone: '+201000000000'
+			studentPhone: '+201000000000',
+			idempotencyKey: 'test-key-1234'
 		});
 		expect(parsed.mode).toBe('individual');
 		expect(parsed.isTrial).toBe(false);
 		expect(parsed.timezone).toBe('Africa/Cairo');
 		expect(() => bookingInputSchema.parse({ ...parsed, studentEmail: 'not-an-email' })).toThrow();
+		// Idempotency key is mandatory at the boundary (2026-12-25 audit).
+		const { idempotencyKey: _omit, ...withoutKey } = parsed;
+		expect(() => bookingInputSchema.parse(withoutKey)).toThrow();
 	});
 });

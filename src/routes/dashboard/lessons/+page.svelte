@@ -25,7 +25,7 @@
 <section class="mt-6">
 	<h2 class="flex items-center gap-3 font-display text-lg font-black">{i18n.pick('القادمة', 'Upcoming')} <span class="rounded-full bg-gold/20 px-2.5 py-0.5 text-sm text-amber-800 dark:text-gold">{upcoming.length}</span><span class="ornament-line min-w-6 flex-1" aria-hidden="true"></span></h2>
 	{#if upcoming.length}
-		<div class="mt-3 grid gap-3">{#each upcoming as lesson}<LessonCard {lesson} />{/each}</div>
+		<div class="mt-3 grid gap-3">{#each upcoming as lesson (lesson.id)}<LessonCard {lesson} />{/each}</div>
 	{:else}
 		<p class="arch-card pattern-star-light mt-3 border border-dashed border-gold/40 bg-card px-5 pb-6 pt-6 text-center text-muted-foreground shadow-soft">{i18n.pick('لا توجد حصص قادمة.', 'No upcoming classes.')}</p>
 	{/if}
@@ -34,7 +34,7 @@
 <section class="mt-8">
 	<h2 class="flex items-center gap-3 font-display text-lg font-black">{i18n.pick('السابقة', 'Past')} <span class="rounded-full bg-secondary px-2.5 py-0.5 text-sm text-muted-foreground">{past.length}</span><span class="ornament-line min-w-6 flex-1" aria-hidden="true"></span></h2>
 	{#if past.length}
-		<div class="mt-3 grid gap-3">{#each past as lesson}<LessonCard {lesson} />{/each}</div>
+		<div class="mt-3 grid gap-3">{#each past as lesson (lesson.id)}<LessonCard {lesson} />{/each}</div>
 	{:else}
 		<p class="arch-card pattern-star-light mt-3 border border-dashed border-gold/40 bg-card px-5 pb-6 pt-6 text-center text-muted-foreground shadow-soft">{i18n.pick('لا توجد حصص سابقة بعد.', 'No past classes yet.')}</p>
 	{/if}

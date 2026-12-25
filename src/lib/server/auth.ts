@@ -19,6 +19,19 @@ function createAuth(db: Db, env: NoorEnv = getEnv()) {
 		secret: env.BETTER_AUTH_SECRET ?? 'noor-local-dev-secret-change-me-in-production-0123456789',
 		database: drizzleAdapter(db, { provider: 'sqlite', schema, transaction: false }),
 		emailAndPassword: { enabled: true, minPasswordLength: 8, autoSignIn: true },
+		// Credential-stuffing brake (per isolate; public booking/contact
+		// mutations have the stronger D1-backed limiter). IP comes only
+		// from Cloudflare's header, never a client-supplied chain.
+		rateLimit: {
+			enabled: true,
+			window: 60,
+			max: 30,
+			customRules: {
+				'/sign-in/email': { window: 60, max: 10 },
+				'/sign-up/email': { window: 3600, max: 10 }
+			}
+		},
+		advanced: { ipAddress: { ipAddressHeaders: ['cf-connecting-ip'] } },
 		session: {
 			expiresIn: 60 * 60 * 24 * 30,
 			updateAge: 60 * 60 * 24,

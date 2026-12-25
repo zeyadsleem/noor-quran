@@ -19,6 +19,10 @@
 	let { data }: { data: PageData } = $props();
 	let sent = $state(false);
 	import { rpc } from '#lib/rpc/client.ts';
+	// One idempotency key per message intent: a retry after a lost
+	// response replays instead of storing the message twice.
+	let contactKey = crypto.randomUUID();
+	let lastFingerprint = '';
 
 	const form = createForm(() => ({
 		defaultValues: { name: '', email: '', phone: '', message: '' },
@@ -32,7 +36,16 @@
 		},
 		onSubmit: async ({ value }) => {
 			try {
-				await rpc.contact({ ...value, phone: value.phone || undefined });
+				const fingerprint = JSON.stringify(value);
+				if (fingerprint !== lastFingerprint) {
+					lastFingerprint = fingerprint;
+					contactKey = crypto.randomUUID();
+				}
+				await rpc.contact({
+					...value,
+					phone: value.phone || undefined,
+					idempotencyKey: contactKey
+				});
 				sent = true;
 				toast.success(i18n.pick('وصلتنا رسالتك، سنرد قريبًا', 'Message received — we will reply soon'));
 			} catch {

@@ -41,7 +41,21 @@ function withSecurityHeaders(response: Response): Response {
 }
 
 export const handle: Handle = async ({ event, resolve }) => {
-	if (!building) await ensureReady();
+	if (!building) {
+		try {
+			await ensureReady();
+		} catch {
+			// Bootstrap circuit breaker is open (or another isolate is
+			// mid-bootstrap): fail fast with a retryable 503 instead of
+			// piling every request into a fresh bootstrap attempt.
+			return withSecurityHeaders(
+				new Response('الخدمة غير متاحة مؤقتًا، حاول بعد قليل.', {
+					status: 503,
+					headers: { 'Retry-After': '5', 'Content-Type': 'text/plain; charset=utf-8' }
+				})
+			);
+		}
+	}
 	const auth = getAuth(event.platform);
 	const session = await auth.api.getSession({ headers: event.request.headers });
 	event.locals.user = session?.user ?? null;

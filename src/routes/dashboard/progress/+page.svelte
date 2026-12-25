@@ -21,7 +21,7 @@
 	import { i18n } from '#lib/i18n.svelte.ts';
 	import type { PageData } from './$types';
 	let { data }: { data: PageData } = $props();
-	import { rpc } from '#lib/rpc/client.ts';
+	import { rpc, rpcErrorCode } from '#lib/rpc/client.ts';
 	import { onMount, type Component } from 'svelte';
 
 	const SURAHS = [
@@ -49,10 +49,18 @@
 			try {
 				await rpc.upsertProgress({
 					...payload,
-					status: payload.status as 'in_progress' | 'memorized' | 'revising'
+					status: payload.status as 'in_progress' | 'memorized' | 'revising',
+					// CAS: version this tab read (0 = surah not tracked yet).
+					expectedVersion:
+						data.progress.find((p) => p.surahNumber === payload.surahNumber)?.version ?? 0
 				});
-			} catch {
-				toast.error(i18n.pick('تعذّر حفظ التقدم', 'Could not save progress'));
+			} catch (error) {
+				toast.error(
+					rpcErrorCode(error) === 'stale_version'
+						? i18n.pick('تحدّث تقدمك من مكان آخر، حدّثنا الصفحة لك', 'Progress changed elsewhere; refreshed for you')
+						: i18n.pick('تعذّر حفظ التقدم', 'Could not save progress')
+				);
+				await invalidateAll();
 				return;
 			}
 			toast.success(i18n.pick('تم تحديث تقدمك، بارك الله فيك', 'Progress updated'));
@@ -149,6 +157,11 @@
 	let wirdDone = $state<boolean[]>([false, false, false, false]);
 	$effect(() => {
 		try {
+			// Prune stale wird keys so localStorage does not grow forever.
+			const cutoff = dayKey(new Date(Date.now() - 7 * 86400_000));
+			for (const key of Object.keys(localStorage))
+				if (key.startsWith('noor-wird-') && key.slice(10) < cutoff)
+					localStorage.removeItem(key);
 			const saved = JSON.parse(localStorage.getItem(`noor-wird-${dayKey(new Date())}`) ?? 'null') as boolean[] | null;
 			if (Array.isArray(saved) && saved.length === 4) wirdDone = saved;
 		} catch { /* fresh wird */ }
@@ -313,7 +326,7 @@
 <!-- Surah cards (existing tracking controls) -->
 <h2 class="mt-8 flex items-center gap-3 font-display text-lg font-black">{i18n.pick('سُوَري', 'My surahs')}<span class="ornament-line min-w-6 flex-1" aria-hidden="true"></span></h2>
 <div class="mt-3 grid gap-3 sm:grid-cols-2">
-	{#each data.progress as p}
+	{#each data.progress as p (p.surahNumber)}
 		<article class="pattern-star-light relative overflow-hidden rounded-[1.75rem] border border-gold/25 bg-card p-5 shadow-soft">
 			<span class="gold-cta absolute inset-y-0 start-0 w-1.5" aria-hidden="true"></span>
 			<div class="flex items-start justify-between gap-2 ps-1">

@@ -42,6 +42,7 @@ export const serializeLesson = (l: s.Lesson, teacher?: s.Teacher) => ({
 	endsAt: l.endsAt.toISOString(),
 	timezone: l.timezone,
 	meetingLink: l.meetingLink,
+	version: l.version,
 	capacity: l.capacity,
 	studentName: l.studentName,
 	studentEmail: l.studentEmail,

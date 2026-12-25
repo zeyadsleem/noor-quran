@@ -187,7 +187,10 @@ export const lessons = sqliteTable(
 		status: text('status').notNull().default('booked'), // booked | completed | cancelled | no_show
 		meetingLink: text('meeting_link').notNull().default(''),
 		capacity: integer('capacity').notNull().default(1),
+		/** CAS version: bumped by every lesson mutation (cancel/reschedule/link/status). */
+		version: integer('version').notNull().default(0),
 		idempotencyKey: text('idempotency_key'),
+		idempotencyFingerprint: text('idempotency_fingerprint'),
 		availabilityVersion: integer('availability_version'),
 		cancelToken: text('cancel_token'),
 		notes: text('notes').notNull().default(''),
@@ -216,6 +219,8 @@ export const progress = sqliteTable(
 		ayahsTotal: integer('ayahs_total').notNull(),
 		ayahsDone: integer('ayahs_done').notNull().default(0),
 		status: text('status').notNull().default('in_progress'), // in_progress | memorized | revising
+		/** CAS version: a stale tab saving with an old expectedVersion gets 409. */
+		version: integer('version').notNull().default(0),
 		updatedAt: integer('updated_at', { mode: 'timestamp_ms' })
 			.notNull()
 			.$defaultFn(() => new Date())
@@ -234,13 +239,39 @@ export const outbox = sqliteTable('outbox', {
 	createdAt: createdAt()
 });
 
-export const contactMessages = sqliteTable('contact_messages', {
-	id: id(),
-	name: text('name').notNull(),
-	email: text('email').notNull(),
-	phone: text('phone').notNull().default(''),
-	message: text('message').notNull(),
-	createdAt: createdAt()
+export const contactMessages = sqliteTable(
+	'contact_messages',
+	{
+		id: id(),
+		name: text('name').notNull(),
+		email: text('email').notNull(),
+		phone: text('phone').notNull().default(''),
+		message: text('message').notNull(),
+		idempotencyKey: text('idempotency_key'),
+		idempotencyFingerprint: text('idempotency_fingerprint'),
+		createdAt: createdAt()
+	},
+	(t) => [
+		uniqueIndex('contact_idempotency_idx')
+			.on(t.email, t.idempotencyKey)
+			.where(sql`${t.idempotencyKey} IS NOT NULL`)
+	]
+);
+
+/** Fixed-window rate-limit counters, claimed atomically in SQL (services/rate-limit.ts). */
+export const rateLimits = sqliteTable('rate_limits', {
+	key: text('key').primaryKey(),
+	count: integer('count').notNull().default(0),
+	windowStart: integer('window_start').notNull()
+});
+
+/** Single-row bootstrap claim/completion marker (bootstrap.ts). */
+export const bootstrapState = sqliteTable('bootstrap_state', {
+	id: integer('id').primaryKey(),
+	version: integer('version').notNull().default(0),
+	claimedAt: integer('claimed_at').notNull().default(0),
+	completedAt: integer('completed_at'),
+	claimToken: text('claim_token')
 });
 
 export type Teacher = typeof teachers.$inferSelect;

@@ -10,6 +10,9 @@ import {
 	remainingSessions
 } from '#lib/domain/booking.ts';
 import { parseJson } from './serialize';
+import { payloadFingerprint } from './hash';
+import { bookingLimitSpecs, enforceRateLimits } from './rate-limit';
+import { backoffMs, sleep } from '../timeout';
 
 async function teacherWindows(db: Db, teacherId: string) {
 	const rows = await db
@@ -105,13 +108,17 @@ export interface BookingInput {
 	studentPhone: string;
 	notes?: string | undefined;
 	studentUserId?: string | null;
-	/** Client-generated per booking attempt; replay returns the original. */
+	/** Client-generated per booking intent (required at the API boundary);
+	 * replay with the same payload returns the original, replay with a
+	 * different payload is a 409 idempotency_conflict. */
 	idempotencyKey?: string | undefined;
+	/** Rate-limit subject; set by the API layer from cf-connecting-ip. */
+	clientIp?: string | undefined;
 }
 
 export type BookingResult =
 	| { ok: true; lesson: s.Lesson; teacher: s.Teacher; remaining: number | null }
-	| { ok: false; error: string; status: number };
+	| { ok: false; error: string; status: number; retryAfterSec?: number };
 
 const errText = (e: unknown) => String((e as { message?: string })?.message ?? e);
 const isUnique = (e: unknown) => /unique constraint/i.test(errText(e));
@@ -173,8 +180,52 @@ async function replayResult(db: Db, lesson: s.Lesson): Promise<BookingResult> {
 export async function createBooking(db: Db, input: BookingInput): Promise<BookingResult> {
 	const email = input.studentEmail.trim().toLowerCase();
 	const key = input.idempotencyKey ?? crypto.randomUUID();
+	const fingerprint = await payloadFingerprint({
+		track: input.track,
+		teacherId: input.teacherId ?? 'any',
+		mode: input.mode,
+		isTrial: input.isTrial,
+		packageId: input.packageId ?? null,
+		date: input.date,
+		startMin: input.startMin,
+		timezone: input.timezone,
+		studentName: input.studentName.trim(),
+		studentEmail: email,
+		studentPhone: input.studentPhone.trim(),
+		notes: input.notes ?? '',
+		studentUserId: input.studentUserId ?? null
+	});
 	const existing = await lessonByIdempotency(db, email, key);
-	if (existing) return replayResult(db, existing);
+	if (existing) {
+		// Same key, different payload: never silently return the old
+		// booking for a changed intent. Legacy rows predate fingerprints.
+		if (existing.idempotencyFingerprint && existing.idempotencyFingerprint !== fingerprint)
+			return { ok: false, error: 'idempotency_conflict', status: 409 };
+		return replayResult(db, existing);
+	}
+	// A concurrent twin with the same key may commit while we work;
+	// any rejection path must re-check for its lesson before answering.
+	const checkReplay = async (): Promise<BookingResult | null> => {
+		const replay = await lessonByIdempotency(db, email, key);
+		if (!replay) return null;
+		if (replay.idempotencyFingerprint && replay.idempotencyFingerprint !== fingerprint)
+			return { ok: false, error: 'idempotency_conflict', status: 409 };
+		return replayResult(db, replay);
+	};
+	// Public-mutation rate limit, claimed atomically in SQL. Checked
+	// after the replay lookup so a lost-response retry is never
+	// throttled for a booking that already exists.
+	const limited = await enforceRateLimits(
+		db,
+		bookingLimitSpecs(input.clientIp ?? 'unknown', email, input.isTrial)
+	);
+	if (!limited.allowed)
+		return {
+			ok: false,
+			error: 'rate_limited',
+			status: 429,
+			retryAfterSec: limited.retryAfterSec
+		};
 
 	const durationMin = input.isTrial ? SITE.trialDurationMin : SITE.lessonDurationMin;
 	let pkg: s.Package | null = null;
@@ -207,6 +258,7 @@ export async function createBooking(db: Db, input: BookingInput): Promise<Bookin
 	// concurrent booking (then a new subscription starts), availability
 	// edited mid-request, a concurrent subscription creation, or a
 	// reference-code collision. Slot/capacity losses are final.
+	let retryableError = 'state_conflict';
 	for (let attempt = 0; attempt < 4; attempt++) {
 		let lastError = 'slot_taken';
 		let retryable = false;
@@ -216,6 +268,8 @@ export async function createBooking(db: Db, input: BookingInput): Promise<Bookin
 			if (startsAt.getTime() < Date.now() + 15 * 60_000)
 				return { ok: false, error: 'slot_in_past', status: 422 };
 			if (!(await insideAvailability(db, teacher.id, input.date, input.startMin, durationMin))) {
+				const replay = await checkReplay();
+				if (replay) return replay;
 				lastError = 'slot_taken';
 				continue;
 			}
@@ -229,6 +283,8 @@ export async function createBooking(db: Db, input: BookingInput): Promise<Bookin
 				SITE.groupCapacity
 			);
 			if (!decision.ok) {
+				const replay = await checkReplay();
+				if (replay) return replay;
 				lastError = decision.error;
 				continue;
 			}
@@ -300,6 +356,7 @@ export async function createBooking(db: Db, input: BookingInput): Promise<Bookin
 				meetingLink: 'https://meet.example.com/noor-class',
 				capacity: input.mode === 'group' ? SITE.groupCapacity : 1,
 				idempotencyKey: key,
+				idempotencyFingerprint: fingerprint,
 				availabilityVersion: teacher.availabilityVersion,
 				notes: input.notes ?? ''
 			};
@@ -370,9 +427,10 @@ export async function createBooking(db: Db, input: BookingInput): Promise<Bookin
 				return { ok: true, lesson, teacher, remaining };
 			} catch (error) {
 				const msg = errText(error);
-				// A concurrent replay with the same key won: return its lesson.
-				const replay = await lessonByIdempotency(db, email, key);
-				if (replay) return replayResult(db, replay);
+				// A concurrent replay with the same key won: return its
+				// lesson, unless its payload differs from ours (409).
+				const replay = await checkReplay();
+				if (replay) return replay;
 				if (/group_full/.test(msg)) {
 					lastError = 'group_full';
 					continue;
@@ -383,12 +441,18 @@ export async function createBooking(db: Db, input: BookingInput): Promise<Bookin
 				}
 				if (/balance_unavailable|availability_changed/.test(msg) || isUnique(error)) {
 					retryable = true;
+					retryableError = /availability_changed/.test(msg)
+						? 'availability_changed'
+						: 'state_conflict';
 					break;
 				}
 				throw error;
 			}
 		}
 		if (!retryable) return { ok: false, error: lastError, status: 409 };
+		// Bounded backoff with jitter: immediate retries from many
+		// isolates re-collide in lockstep (retry-storm).
+		if (attempt < 3) await sleep(backoffMs(attempt, 25, 250));
 		// Refresh candidate rows (availability version may have moved).
 		candidates = await Promise.all(
 			candidates.map(async (t) => {
@@ -397,7 +461,9 @@ export async function createBooking(db: Db, input: BookingInput): Promise<Bookin
 			})
 		);
 	}
-	return { ok: false, error: 'slot_taken', status: 409 };
+	// Retries exhausted on a race a fresh read could not resolve:
+	// say so (state_conflict), do not falsely claim the slot is taken.
+	return { ok: false, error: retryableError, status: 409 };
 }
 
 /**
@@ -422,18 +488,56 @@ function refundStatement(db: Db, lesson: s.Lesson, cancelToken: string) {
 		);
 }
 
-/** Cancel a booked lesson and refund once. False when already transitioned. */
-export async function cancelLesson(db: Db, lesson: s.Lesson): Promise<boolean> {
+export type CancelResult =
+	| { ok: true; version: number; alreadyCancelled: boolean }
+	| { ok: false; error: 'stale_version' | 'not_cancellable'; currentVersion: number };
+
+/**
+ * Cancel a booked lesson and refund once. CAS on the version the
+ * client read, inside the claim statement. A retry after a lost
+ * response (already cancelled) is success, not 422, and never refunds
+ * twice: the refund stays chained to the single winning claim token.
+ */
+export async function cancelLesson(
+	db: Db,
+	lesson: s.Lesson,
+	expectedVersion: number
+): Promise<CancelResult> {
+	if (lesson.status === 'cancelled')
+		return { ok: true, version: lesson.version, alreadyCancelled: true };
+	if (lesson.status !== 'booked')
+		return { ok: false, error: 'not_cancellable', currentVersion: lesson.version };
 	const cancelToken = crypto.randomUUID();
 	const claim = db
 		.update(s.lessons)
-		.set({ status: 'cancelled', cancelToken })
-		.where(and(eq(s.lessons.id, lesson.id), eq(s.lessons.status, 'booked')))
-		.returning({ id: s.lessons.id });
+		.set({
+			status: 'cancelled',
+			cancelToken,
+			version: sql`${s.lessons.version} + 1`
+		})
+		.where(
+			and(
+				eq(s.lessons.id, lesson.id),
+				eq(s.lessons.status, 'booked'),
+				eq(s.lessons.version, expectedVersion)
+			)
+		)
+		.returning({ version: s.lessons.version });
 	const results = lesson.subscriptionId
 		? await db.batch([claim, refundStatement(db, lesson, cancelToken)])
 		: await db.batch([claim]);
-	return results[0].length > 0;
+	if (results[0].length)
+		return { ok: true, version: results[0][0].version, alreadyCancelled: false };
+	// Lost the claim: a concurrent cancel is still the outcome the
+	// caller wanted; anything else is a stale read.
+	const current = await getLesson(db, lesson.id);
+	if (current?.status === 'cancelled')
+		return { ok: true, version: current.version, alreadyCancelled: true };
+	return {
+		ok: false,
+		error: current?.status === 'booked' ? 'stale_version' : 'not_cancellable',
+		currentVersion: current?.version ?? lesson.version
+	};
 }
 
 export async function getLesson(db: Db, id: string) {
@@ -446,11 +550,18 @@ export async function rescheduleLesson(
 	db: Db,
 	lesson: s.Lesson,
 	date: string,
-	startMin: number
-): Promise<{ ok: true; startsAt: Date } | { ok: false; error: string; status: number }> {
+	startMin: number,
+	expectedVersion: number
+): Promise<
+	{ ok: true; startsAt: Date; version: number } | { ok: false; error: string; status: number }
+> {
 	const duration = lesson.endsAt.getTime() - lesson.startsAt.getTime();
 	const startsAt = zonedToUtc(date, startMin, SITE.timezone);
 	const endsAt = new Date(startsAt.getTime() + duration);
+	// Lost-response replay: already at the requested time.
+	if (lesson.status === 'booked' && lesson.startsAt.getTime() === startsAt.getTime())
+		return { ok: true, startsAt, version: lesson.version };
+	if (lesson.version !== expectedVersion) return { ok: false, error: 'stale_version', status: 409 };
 	if (startsAt.getTime() < Date.now() + 15 * 60_000)
 		return { ok: false, error: 'slot_in_past', status: 422 };
 	const [teacher] = await db
@@ -486,17 +597,29 @@ export async function rescheduleLesson(
 		// guard), availability version stamped for the trigger recheck.
 		const updated = await db
 			.update(s.lessons)
-			.set({ startsAt, endsAt, availabilityVersion: teacher.availabilityVersion })
+			.set({
+				startsAt,
+				endsAt,
+				availabilityVersion: teacher.availabilityVersion,
+				version: sql`${s.lessons.version} + 1`
+			})
 			.where(
 				and(
 					eq(s.lessons.id, lesson.id),
 					eq(s.lessons.status, 'booked'),
+					eq(s.lessons.version, expectedVersion),
 					eq(s.lessons.startsAt, lesson.startsAt),
 					eq(s.lessons.endsAt, lesson.endsAt)
 				)
 			)
-			.returning({ id: s.lessons.id });
-		if (!updated.length) return { ok: false, error: 'state_conflict', status: 409 };
+			.returning({ version: s.lessons.version });
+		if (!updated.length) {
+			const current = await getLesson(db, lesson.id);
+			if (current?.status === 'booked' && current.startsAt.getTime() === startsAt.getTime())
+				return { ok: true, startsAt, version: current.version };
+			return { ok: false, error: 'stale_version', status: 409 };
+		}
+		return { ok: true, startsAt, version: updated[0].version };
 	} catch (error) {
 		const msg = errText(error);
 		if (/group_full/.test(msg)) return { ok: false, error: 'group_full', status: 409 };
@@ -504,44 +627,69 @@ export async function rescheduleLesson(
 			return { ok: false, error: 'slot_taken', status: 409 };
 		throw error;
 	}
-	return { ok: true, startsAt };
 }
 
 /**
- * Teacher/admin lesson update. Status moves are conditional claims out
- * of 'booked' only; cancelling refunds exactly once via the claim token.
- * Returns null when a concurrent transition already won.
+ * Teacher/admin lesson update with CAS: the expected version the
+ * teacher read is checked inside the claim statement for BOTH status
+ * transitions and meeting-link saves, so a stale tab cannot stamp a
+ * link (or a completion) over a newer state — or, with keyed lists,
+ * onto a different lesson. Replays of the already-applied outcome
+ * succeed without a second effect (no double refund).
  */
+export type AdminUpdateResult =
+	| { ok: true; lesson: s.Lesson }
+	| { ok: false; error: 'stale_version' | 'state_conflict'; currentVersion: number };
+
 export async function adminUpdateLesson(
 	db: Db,
 	lesson: s.Lesson,
-	body: { status?: 'booked' | 'completed' | 'cancelled' | 'no_show'; meetingLink?: string }
-): Promise<s.Lesson | null> {
-	if (!body.status || body.status === lesson.status) {
-		if (body.meetingLink === undefined) return lesson;
-		const [updated] = await db
-			.update(s.lessons)
-			.set({ meetingLink: body.meetingLink })
-			.where(and(eq(s.lessons.id, lesson.id), eq(s.lessons.status, lesson.status)))
-			.returning();
-		return updated ?? null;
+	body: {
+		status?: 'booked' | 'completed' | 'cancelled' | 'no_show';
+		meetingLink?: string;
+		expectedVersion: number;
 	}
-	if (lesson.status !== 'booked') return null;
+): Promise<AdminUpdateResult> {
+	const wantsStatus = body.status !== undefined && body.status !== lesson.status;
+	const wantsLink = body.meetingLink !== undefined && body.meetingLink !== lesson.meetingLink;
+	if (!wantsStatus && !wantsLink) return { ok: true, lesson }; // already applied
+	if (wantsStatus && lesson.status !== 'booked')
+		return { ok: false, error: 'state_conflict', currentVersion: lesson.version };
 	const cancelToken = crypto.randomUUID();
 	const claim = db
 		.update(s.lessons)
 		.set({
-			status: body.status,
+			...(wantsStatus ? { status: body.status } : {}),
 			...(body.meetingLink !== undefined ? { meetingLink: body.meetingLink } : {}),
-			...(body.status === 'cancelled' ? { cancelToken } : {})
+			...(body.status === 'cancelled' && wantsStatus ? { cancelToken } : {}),
+			version: sql`${s.lessons.version} + 1`
 		})
-		.where(and(eq(s.lessons.id, lesson.id), eq(s.lessons.status, 'booked')))
+		.where(
+			and(
+				eq(s.lessons.id, lesson.id),
+				eq(s.lessons.status, lesson.status),
+				eq(s.lessons.version, body.expectedVersion)
+			)
+		)
 		.returning();
 	const results =
-		body.status === 'cancelled' && lesson.subscriptionId
+		wantsStatus && body.status === 'cancelled' && lesson.subscriptionId
 			? await db.batch([claim, refundStatement(db, lesson, cancelToken)])
 			: await db.batch([claim]);
-	return results[0][0] ?? null;
+	const updated = results[0][0] as s.Lesson | undefined;
+	if (updated) return { ok: true, lesson: updated };
+	const current = await getLesson(db, lesson.id);
+	if (
+		current &&
+		(body.status === undefined || current.status === body.status) &&
+		(body.meetingLink === undefined || current.meetingLink === body.meetingLink)
+	)
+		return { ok: true, lesson: current };
+	return {
+		ok: false,
+		error: 'stale_version',
+		currentVersion: current?.version ?? lesson.version
+	};
 }
 
 /** Merged availability across candidate teachers for one date. */

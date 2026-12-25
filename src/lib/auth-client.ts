@@ -1,4 +1,5 @@
 import { createAuthClient } from 'better-auth/svelte';
 
-export const authClient = createAuthClient();
+// Bounded auth requests: a hung sign-in must fail, not spin forever.
+export const authClient = createAuthClient({ fetchOptions: { timeout: 15_000 } });
 export const { signIn, signUp, signOut, useSession } = authClient;

@@ -49,7 +49,7 @@
 <section class="mt-8">
 	<h2 class="flex items-center gap-3 font-display text-lg font-black">{i18n.pick('اليوم', 'Today')} <span class="rounded-full bg-gold/20 px-2.5 py-0.5 text-sm text-amber-800 dark:text-gold">{todays.length}</span><span class="ornament-line min-w-6 flex-1" aria-hidden="true"></span></h2>
 	{#if todays.length}
-		<div class="mt-3 grid gap-4">{#each todays as lesson}<AdminLessonCard {lesson} />{/each}</div>
+		<div class="mt-3 grid gap-4">{#each todays as lesson (lesson.id)}<AdminLessonCard {lesson} />{/each}</div>
 	{:else}
 		<p class="arch-card pattern-star-light mt-3 border border-dashed border-gold/40 bg-card px-5 pb-6 pt-6 text-center text-muted-foreground shadow-soft">{i18n.pick('لا توجد حصص اليوم.', 'No classes today.')}</p>
 	{/if}
@@ -58,7 +58,7 @@
 <section class="mt-8">
 	<h2 class="flex items-center gap-3 font-display text-lg font-black">{i18n.pick('أقرب الحصص القادمة', 'Next upcoming classes')}<span class="ornament-line min-w-6 flex-1" aria-hidden="true"></span></h2>
 	{#if upcoming.length}
-		<div class="mt-3 grid gap-4">{#each upcoming as lesson}<AdminLessonCard {lesson} />{/each}</div>
+		<div class="mt-3 grid gap-4">{#each upcoming as lesson (lesson.id)}<AdminLessonCard {lesson} />{/each}</div>
 	{:else}
 		<p class="arch-card pattern-star-light mt-3 border border-dashed border-gold/40 bg-card px-5 pb-6 pt-6 text-center text-muted-foreground shadow-soft">{i18n.pick('لا توجد حصص قادمة.', 'No upcoming classes.')}</p>
 	{/if}

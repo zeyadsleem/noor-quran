@@ -221,7 +221,7 @@ describe('concurrency: booking claim', () => {
 		const early = await createBooking(dbA, booking({ startMin: 7 * 60 }));
 		expect(early).toMatchObject({ ok: false, error: 'slot_taken' });
 		const dow = dayOfWeek(date);
-		await putAvailability(
+		const saved = await putAvailability(
 			dbA,
 			'nobody',
 			[0, 1, 2, 3, 4, 5, 6].map((day) => ({
@@ -229,8 +229,10 @@ describe('concurrency: booking claim', () => {
 				startMin: 9 * 60,
 				endMin: 21 * 60,
 				isOpen: day !== dow
-			}))
+			})),
+			0
 		);
+		expect(saved).toMatchObject({ ok: true, version: 1 });
 		const closed = await createBooking(dbB, booking());
 		expect(closed).toMatchObject({ ok: false, error: 'slot_taken' });
 		expect(await lessons()).toHaveLength(0);
@@ -246,8 +248,14 @@ describe('concurrency: transitions', () => {
 
 	it('double cancel: exactly one wins, refund exactly once', async () => {
 		const lesson = await bookedLesson();
-		const [c1, c2] = await Promise.all([cancelLesson(dbA, lesson), cancelLesson(dbB, lesson)]);
-		expect([c1, c2].filter(Boolean)).toHaveLength(1);
+		const [c1, c2] = await Promise.all([
+			cancelLesson(dbA, lesson, lesson.version),
+			cancelLesson(dbB, lesson, lesson.version)
+		]);
+		// Both callers see success (one claim, one already-cancelled
+		// replay) but the refund below proves exactly one effect.
+		expect(c1.ok && c2.ok).toBe(true);
+		expect([c1, c2].filter((c) => c.ok && !c.alreadyCancelled)).toHaveLength(1);
 		expect((await subs())[0].usedSessions).toBe(0);
 		const [after] = await lessons();
 		expect(after.status).toBe('cancelled');
@@ -256,19 +264,20 @@ describe('concurrency: transitions', () => {
 	it('cancel vs complete: exactly one transition, refund only if cancel won', async () => {
 		const lesson = await bookedLesson();
 		const [cancelled, completed] = await Promise.all([
-			cancelLesson(dbA, lesson),
-			adminUpdateLesson(dbB, lesson, { status: 'completed' })
+			cancelLesson(dbA, lesson, lesson.version),
+			adminUpdateLesson(dbB, lesson, { status: 'completed', expectedVersion: lesson.version })
 		]);
-		expect([cancelled, completed !== null].filter(Boolean)).toHaveLength(1);
+		const cancelWon = cancelled.ok && !cancelled.alreadyCancelled;
+		expect([cancelWon, completed.ok].filter(Boolean)).toHaveLength(1);
 		const [after] = await lessons();
-		expect(after.status).toBe(cancelled ? 'cancelled' : 'completed');
-		expect((await subs())[0].usedSessions).toBe(cancelled ? 0 : 1);
+		expect(after.status).toBe(cancelWon ? 'cancelled' : 'completed');
+		expect((await subs())[0].usedSessions).toBe(cancelWon ? 0 : 1);
 	});
 
 	it('reschedule vs new booking for the target slot: exactly one wins', async () => {
 		const lesson = await bookedLesson(); // 17:00
 		const [moved, created] = await Promise.all([
-			rescheduleLesson(dbA, lesson, date, 18 * 60),
+			rescheduleLesson(dbA, lesson, date, 18 * 60, lesson.version),
 			createBooking(dbB, booking({ startMin: 18 * 60, studentEmail: 'b@example.com' }))
 		]);
 		expect([moved.ok, created.ok].filter(Boolean)).toHaveLength(1);
@@ -283,8 +292,8 @@ describe('concurrency: transitions', () => {
 	it('double reschedule of the same lesson: exactly one wins', async () => {
 		const lesson = await bookedLesson();
 		const [m1, m2] = await Promise.all([
-			rescheduleLesson(dbA, lesson, date, 18 * 60),
-			rescheduleLesson(dbB, lesson, date, 19 * 60)
+			rescheduleLesson(dbA, lesson, date, 18 * 60, lesson.version),
+			rescheduleLesson(dbB, lesson, date, 19 * 60, lesson.version)
 		]);
 		expect([m1.ok, m2.ok].filter(Boolean)).toHaveLength(1);
 	});
